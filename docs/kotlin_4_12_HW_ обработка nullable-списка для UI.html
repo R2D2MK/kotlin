@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kotlin 4.12 HW — getUserDescriptions</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #e8eaed;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 920px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #434c5e 0%, #5e81ac 100%);
+            color: #eceff4;
+            padding: 38px 30px;
+            text-align: center;
+        }
+        .header h1 { font-size: 2.0em; margin-bottom: 10px; }
+        .header p { font-size: 1.1em; opacity: 0.9; }
+
+        .content { padding: 40px 30px; }
+        .section { margin-bottom: 35px; }
+
+        .section h2 {
+            color: #3b4252;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #88c0d0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .idea-box {
+            background: #eceff4;
+            border-left: 4px solid #5e81ac;
+            padding: 18px;
+            margin: 15px 0;
+            border-radius: 4px;
+            color: #2e3440;
+            line-height: 1.6;
+        }
+
+        .code-block {
+            background: #2b2b2b;
+            color: #a9b7c6;
+            padding: 22px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
+            font-size: 0.87em;
+            line-height: 1.6;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3);
+            white-space: pre;
+            tab-size: 4;
+        }
+        .code-block .keyword { color: #cc7832; font-weight: bold; }
+        .code-block .string { color: #6a8759; }
+        .code-block .comment { color: #808080; font-style: italic; }
+        .code-block .function { color: #ffc66d; }
+        .code-block .type { color: #a9b7c6; }
+        .code-block .num { color: #6897bb; }
+
+        .inline-code {
+            background: #e5e9f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #bf616a;
+            font-size: 0.9em;
+        }
+
+        .solution-card {
+            background: #edf3ed;
+            border: 1px solid #a3be8c;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .solution-card h3 { color: #5a7a4f; margin: 0 0 8px; }
+
+        .insight-card {
+            background: #f7f3e8;
+            border: 1px solid #d0a850;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .insight-card h3 { color: #a07d2c; margin: 0 0 8px; }
+
+        .steps-list { counter-reset: step; list-style: none; padding: 0; margin: 15px 0; }
+        .steps-list li {
+            position: relative;
+            padding: 12px 12px 12px 52px;
+            margin-bottom: 10px;
+            background: #eceff4;
+            border-radius: 8px;
+            line-height: 1.5;
+            color: #2e3440;
+        }
+        .steps-list li:before {
+            counter-increment: step;
+            content: counter(step);
+            position: absolute;
+            left: 12px;
+            top: 12px;
+            width: 28px;
+            height: 28px;
+            background: #5e81ac;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .key-points {
+            background: #eceff4;
+            border-left: 4px solid #5e81ac;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .key-points h3 { color: #3b4252; margin-bottom: 12px; margin-top: 0; }
+        .key-points ul { list-style: none; padding-left: 0; }
+        .key-points li {
+            padding: 8px 0;
+            padding-left: 28px;
+            position: relative;
+            color: #2e3440;
+            line-height: 1.5;
+        }
+        .key-points li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #5e81ac;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .footer {
+            background: #eceff4;
+            padding: 30px;
+            text-align: center;
+            color: #4c566a;
+            border-top: 1px solid #d8dee9;
+        }
+        .footer-note {
+            background: white;
+            border: 1px solid #5e81ac;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            color: #3b4252;
+            line-height: 1.7;
+            text-align: left;
+        }
+        .footer-note h3 { margin-bottom: 10px; text-align: center; color: #5e81ac; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 ДЗ: getUserDescriptions()</h1>
+            <p>Kotlin 4.12 — обработка nullable-списка для UI</p>
+        </div>
+
+        <div class="content">
+
+            <div class="section">
+                <h2>📋 Условие</h2>
+                <div class="idea-box">
+                    Метод <span class="inline-code">getUserDescriptions()</span> получает из репозитория <span class="inline-code">List&lt;UserData?&gt;</span> — список, где сами элементы и поля внутри могут быть null. Нужно вернуть <span class="inline-code">List&lt;String&gt;</span> в формате <span class="inline-code">"Name: Alice, Email: alice@example.com, Age: 30"</span>, заменив null на дефолты.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🗺️ Поток данных</h2>
+                <div class="idea-box">
+                    Задача разбивается на четыре независимых шага — каждый делает одно простое действие:
+                </div>
+                <ol class="steps-list">
+                    <li>Получить данные из репозитория — <span class="inline-code">repository.getUsers()</span></li>
+                    <li>Убрать null-элементы списка — <span class="inline-code">filterNotNull()</span></li>
+                    <li>Для каждого элемента заменить null-поля на дефолты — цикл <span class="inline-code">for</span> + <span class="inline-code">if</span></li>
+                    <li>Собрать строки в нужном формате и вернуть</li>
+                </ol>
+            </div>
+
+            <div class="section">
+                <h2>✅ Решение</h2>
+                <pre class="code-block"><span class="keyword">fun</span> <span class="function">getUserDescriptions</span>(): <span class="type">List</span>&lt;<span class="type">String</span>&gt; {
+
+    <span class="comment">// Шаг 1: получить данные</span>
+    <span class="keyword">val</span> users = repository.<span class="function">getUsers</span>()                 <span class="comment">// List&lt;UserData?&gt;</span>
+
+    <span class="comment">// Шаг 2: убрать null-элементы</span>
+    <span class="keyword">val</span> nonNullUsers = users.<span class="function">filterNotNull</span>()           <span class="comment">// List&lt;UserData&gt; — ? исчез!</span>
+
+    <span class="comment">// Шаг 3 + 4: обойти каждый элемент, заменить null-поля, собрать строки</span>
+    <span class="keyword">val</span> result = <span class="function">mutableListOf</span>&lt;<span class="type">String</span>&gt;()
+    <span class="keyword">for</span> (user <span class="keyword">in</span> nonNullUsers) {
+        <span class="keyword">val</span> name  = <span class="keyword">if</span> (user.name  != <span class="keyword">null</span>) user.name  <span class="keyword">else</span> <span class="string">"Unknown Name"</span>
+        <span class="keyword">val</span> email = <span class="keyword">if</span> (user.email != <span class="keyword">null</span>) user.email <span class="keyword">else</span> <span class="string">"Unknown Email"</span>
+        <span class="keyword">val</span> age   = <span class="keyword">if</span> (user.age   != <span class="keyword">null</span>) user.age   <span class="keyword">else</span> <span class="num">0</span>
+        result.<span class="function">add</span>(<span class="string">"Name: $name, Email: $email, Age: $age"</span>)
+    }
+
+    <span class="keyword">return</span> result
+}</pre>
+            </div>
+
+            <div class="section">
+                <h2>🆕 Новый метод: filterNotNull()</h2>
+                <div class="solution-card">
+                    <h3>Убирает null-элементы из коллекции</h3>
+                    <span class="inline-code">filterNotNull()</span> проходит по списку и возвращает новый список без null-элементов. После него тип меняется: <span class="inline-code">List&lt;UserData?&gt;</span> → <span class="inline-code">List&lt;UserData&gt;</span>. Компилятор теперь знает, что null-элементов нет, и вопросительный знак исчезает.
+                </div>
+                <div class="idea-box">
+                    Как и <span class="inline-code">toList()</span> из backing field — <span class="inline-code">filterNotNull()</span> не меняет оригинал, а создаёт <strong>новый список</strong>. Результат нужно сохранить в переменную — иначе он потеряется.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>💡 Ключевой инсайт сессии</h2>
+                <div class="insight-card">
+                    <h3>«Не понимаю ничего» — это не про знания</h3>
+                    В начале сессии казалось, что «базовые вещи не помню». Но цикл <span class="inline-code">for</span>, <span class="inline-code">mutableListOf</span>, <span class="inline-code">add</span>, <span class="inline-code">if != null</span> — всё написалось без подсказок, как только задача была разбита на кирпичики.
+                    <br><br>
+                    Блокировка возникает, когда мозг видит задачу <strong>целиком</strong> и не находит способа сделать «всё сразу». Антидот — взять <strong>самый первый маленький шаг</strong> и написать только его. Дальше само идёт.
+                    <br><br>
+                    Это тот же принцип, что «иди по улике» в отладке: не смотри на весь баг — смотри на первый факт в выводе.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>📊 Что закрепил</h2>
+                <div class="key-points">
+                    <ul>
+                        <li><span class="inline-code">filterNotNull()</span> — убирает null-элементы, меняет тип <span class="inline-code">List&lt;T?&gt;</span> → <span class="inline-code">List&lt;T&gt;</span></li>
+                        <li>Результат методов коллекции нужно сохранять — они создают новый список, не меняют старый</li>
+                        <li>null-поля заменяются через <span class="inline-code">if (field != null) field else дефолт</span></li>
+                        <li>Цикл + <span class="inline-code">mutableListOf</span> + <span class="inline-code">add</span> — стандартная схема сборки нового списка</li>
+                        <li>Большая задача = набор маленьких шагов, каждый из которых уже знаком</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="footer">
+            <h2 style="color: #3b4252;">🏁 Итог</h2>
+            <div class="footer-note">
+                <h3>Кирпичики были на месте</h3>
+                Задача выглядела непонятной, пока была видна целиком. Как только разбили на четыре независимых шага — каждый написался сразу. Цикл, сохранение в список, проверка на null, форматирование строки — всё это было в голове. Просто нужен был правильный масштаб: один шаг за раз.
+                <br><br>
+                В следующей теме (4.13 Elvis) ты увидишь более короткую запись для <span class="inline-code">if (field != null) field else дефолт</span> — оператор <span class="inline-code">?:</span>. И тогда три строки с дефолтами сожмутся в одну. Но сегодняшняя версия через <span class="inline-code">if</span> — полностью правильная и понятная.
+            </div>
+            <p style="margin-top: 20px; color: #88909e;">Kotlin 4.12 HW | getUserDescriptions | Файл: less_4_12_HW | 2026</p>
+        </div>
+    </div>
+</body>
+</html>

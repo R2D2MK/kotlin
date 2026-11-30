@@ -1,0 +1,332 @@
+<html style="font-family: var(--font-sans);">
+<style>
+  body { margin: 0; padding: 0; }
+  .container { padding: 1.5rem 0; }
+  
+  .search-box {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 1.5rem;
+    align-items: center;
+  }
+  
+  .search-box input {
+    flex: 1;
+    padding: 10px 12px;
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-md);
+    font-size: 14px;
+    font-family: var(--font-sans);
+  }
+  
+  .search-box input:focus {
+    outline: none;
+    border-color: var(--color-border-primary);
+    box-shadow: 0 0 0 2px var(--color-background-info);
+  }
+  
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 1.5rem;
+    border-bottom: 0.5px solid var(--color-border-tertiary);
+  }
+  
+  .tab-btn {
+    padding: 8px 12px;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--color-text-secondary);
+    transition: all 0.2s;
+    font-weight: 500;
+  }
+  
+  .tab-btn.active {
+    color: var(--color-text-primary);
+    border-bottom-color: var(--color-border-info);
+  }
+  
+  .tab-btn:hover {
+    color: var(--color-text-primary);
+  }
+  
+  .shortcuts-grid {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  }
+  
+  .shortcut-card {
+    background: var(--color-background-primary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: var(--border-radius-lg);
+    padding: 1rem 1.25rem;
+    transition: all 0.2s;
+  }
+  
+  .shortcut-card:hover {
+    border-color: var(--color-border-primary);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  }
+  
+  .shortcut-keys {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  
+  .key {
+    background: var(--color-background-secondary);
+    border: 0.5px solid var(--color-border-tertiary);
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-size: 12px;
+    font-weight: 500;
+    font-family: var(--font-mono);
+    color: var(--color-text-primary);
+    white-space: nowrap;
+  }
+  
+  .plus {
+    color: var(--color-text-secondary);
+    margin: 0 2px;
+  }
+  
+  .shortcut-title {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--color-text-primary);
+    margin-bottom: 6px;
+  }
+  
+  .shortcut-desc {
+    font-size: 13px;
+    color: var(--color-text-secondary);
+    line-height: 1.5;
+  }
+  
+  .category-badge {
+    display: inline-block;
+    background: var(--color-background-info);
+    color: var(--color-text-info);
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-top: 8px;
+  }
+  
+  .empty-state {
+    text-align: center;
+    padding: 2rem 1rem;
+    color: var(--color-text-secondary);
+  }
+  
+  .empty-state i {
+    font-size: 32px;
+    margin-bottom: 8px;
+    opacity: 0.5;
+  }
+</style>
+
+<div class="container">
+  <div class="search-box">
+    <i class="ti ti-search" style="color: var(--color-text-secondary); font-size: 18px;"></i>
+    <input type="text" id="searchInput" placeholder="Поиск по названию или клавише..." />
+  </div>
+  
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="all">Все</button>
+    <button class="tab-btn" data-tab="editing">Редактирование</button>
+    <button class="tab-btn" data-tab="navigation">Навигация</button>
+    <button class="tab-btn" data-tab="refactoring">Рефакторинг</button>
+  </div>
+  
+  <div class="shortcuts-grid" id="shortcutsGrid"></div>
+  <div class="empty-state" id="emptyState" style="display: none;">
+    <i class="ti ti-search"></i>
+    <p>Ничего не найдено</p>
+  </div>
+</div>
+
+<script>
+const shortcuts = [
+  {
+    keys: ['Ctrl', 'Alt', 'L'],
+    macKeys: ['Cmd', 'Option', 'L'],
+    title: 'Переформатировать код',
+    desc: 'Автоматически переформатирует выделенный код или весь файл согласно установленным правилам стиля.',
+    category: 'editing'
+  },
+  {
+    keys: ['Ctrl', 'D'],
+    macKeys: ['Cmd', 'D'],
+    title: 'Дублировать строку',
+    desc: 'Дублирует текущую строку или выделенный блок кода и вставляет копию сразу же под оригиналом.',
+    category: 'editing'
+  },
+  {
+    keys: ['Ctrl', 'Y'],
+    macKeys: ['Cmd', 'Backspace'],
+    title: 'Удалить строку',
+    desc: 'Удаляет текущую строку или выделенный блок кода.',
+    category: 'editing'
+  },
+  {
+    keys: ['Ctrl', 'Shift', 'Right'],
+    macKeys: ['Cmd', 'Shift', 'Right'],
+    title: 'Выделить следующее слово',
+    desc: 'Выделяет символы или слово в указанном направлении в нескольких рядах одновременно.',
+    category: 'editing'
+  },
+  {
+    keys: ['Alt', 'Enter'],
+    macKeys: ['Option', 'Enter'],
+    title: 'Быстрые исправления',
+    desc: 'Вызывает меню контекстных действий, замечаний и автоматических исправлений кода.',
+    category: 'editing'
+  },
+  {
+    keys: ['Ctrl', 'Shift', 'Enter'],
+    macKeys: ['Cmd', 'Shift', 'Enter'],
+    title: 'Завершить оператор',
+    desc: 'Автоматически завершает текущий оператор, добавляя нужные скобки или точку с запятой.',
+    category: 'editing'
+  },
+  {
+    keys: ['Ctrl', 'P'],
+    macKeys: ['Cmd', 'P'],
+    title: 'Информация о параметрах',
+    desc: 'Показывает подсказку о параметрах, которые нужно передать в скобки функции.',
+    category: 'navigation'
+  },
+  {
+    keys: ['Ctrl', 'Q'],
+    macKeys: ['Ctrl', 'J'],
+    title: 'Быстрая документация',
+    desc: 'Отображает документацию текущего класса, метода или переменной.',
+    category: 'navigation'
+  },
+  {
+    keys: ['Ctrl', 'G'],
+    macKeys: ['Cmd', 'G'],
+    title: 'Перейти к строке',
+    desc: 'Открывает диалог для перемещения курсора на определённую строку файла.',
+    category: 'navigation'
+  },
+  {
+    keys: ['Ctrl', 'N'],
+    macKeys: ['Cmd', 'O'],
+    title: 'Перейти к классу',
+    desc: 'Быстрый поиск и переход к определённому классу или интерфейсу.',
+    category: 'navigation'
+  },
+  {
+    keys: ['Ctrl', 'Shift', 'N'],
+    macKeys: ['Cmd', 'Shift', 'O'],
+    title: 'Перейти к файлу',
+    desc: 'Быстрый поиск и открытие файла по названию.',
+    category: 'navigation'
+  },
+  {
+    keys: ['Ctrl', 'I'],
+    macKeys: ['Ctrl', 'I'],
+    title: 'Реализовать методы',
+    desc: 'Реализует абстрактные методы интерфейса или абстрактного класса. Генерирует заглушки методов.',
+    category: 'refactoring'
+  },
+  {
+    keys: ['Ctrl', 'O'],
+    macKeys: ['Ctrl', 'O'],
+    title: 'Переопределить методы',
+    desc: 'Переопределяет открытые (open) методы базового класса. Создаёт заготовку с вызовом super().',
+    category: 'refactoring'
+  },
+  {
+    keys: ['Ctrl', 'Alt', 'Shift', 'J'],
+    macKeys: ['Cmd', 'Ctrl', 'G'],
+    title: 'Выделить все вхождения',
+    desc: 'Выделяет все вхождения текущего слова в файле для одновременного редактирования.',
+    category: 'editing'
+  },
+  {
+    keys: ['Ctrl', 'M'],
+    macKeys: ['Cmd', 'M'],
+    title: 'Свернуть/развернуть',
+    desc: 'Сворачивает или разворачивает текущий блок кода (класс, метод, условие).',
+    category: 'navigation'
+  }
+];
+
+let activeTab = 'all';
+let searchQuery = '';
+
+function renderShortcuts() {
+  const grid = document.getElementById('shortcutsGrid');
+  const empty = document.getElementById('emptyState');
+  
+  const filtered = shortcuts.filter(s => {
+    const matchTab = activeTab === 'all' || s.category === activeTab;
+    const matchSearch = searchQuery === '' || 
+      s.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      s.desc.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      s.keys.join('').toLowerCase().includes(searchQuery.toLowerCase());
+    return matchTab && matchSearch;
+  });
+  
+  if (filtered.length === 0) {
+    grid.style.display = 'none';
+    empty.style.display = 'block';
+    return;
+  }
+  
+  grid.style.display = 'grid';
+  empty.style.display = 'none';
+  
+  grid.innerHTML = filtered.map(s => `
+    <div class="shortcut-card">
+      <div class="shortcut-keys">
+        ${s.keys.map((k, i) => `
+          <span class="key">${k}</span>
+          ${i < s.keys.length - 1 ? '<span class="plus">+</span>' : ''}
+        `).join('')}
+      </div>
+      <div style="font-size: 11px; color: var(--color-text-tertiary); margin-bottom: 8px;">
+        macOS: ${s.macKeys.map(k => `<span class="key">${k}</span>`).join('<span class="plus">+</span>')}
+      </div>
+      <div class="shortcut-title">${s.title}</div>
+      <div class="shortcut-desc">${s.desc}</div>
+      <span class="category-badge">${getCategoryName(s.category)}</span>
+    </div>
+  `).join('');
+}
+
+function getCategoryName(cat) {
+  const names = {
+    editing: 'Редактирование',
+    navigation: 'Навигация',
+    refactoring: 'Рефакторинг'
+  };
+  return names[cat] || cat;
+}
+
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeTab = btn.dataset.tab;
+    renderShortcuts();
+  });
+});
+
+document.getElementById('searchInput').addEventListener('input', (e) => {
+  searchQuery = e.target.value;
+  renderShortcuts();
+});
+
+renderShortcuts();
+</script>
+</html>

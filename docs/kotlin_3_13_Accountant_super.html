@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kotlin 3.13 — Практика: бухгалтер и super</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap&subset=cyrillic" rel="stylesheet">
+<style>
+:root{
+  --paper:#EEF2F6;
+  --sheet:#FFFFFF;
+  --ink:#16243A;
+  --ink-soft:#3D4C63;
+  --line:#C9D3E0;
+  --blue:#1F5FD6;
+  --blue-bg:#E3ECFC;
+  --green:#0B6E4A;
+  --green-bg:#DDF3E8;
+  --amber:#8A3B00;
+  --amber-bg:#FDEBD3;
+  --red:#A11A2B;
+  --red-bg:#FBE1E4;
+  --code-bg:#1C2333;
+  --code-ink:#E6EDF3;
+  --sans:"IBM Plex Sans", "Segoe UI", Roboto, Arial, sans-serif;
+  --mono:"JetBrains Mono", Consolas, "Courier New", monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.6}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+/* ---------- hero ---------- */
+.hero{background:var(--ink);color:#F3F6FA;padding:56px 24px 48px}
+.hero-in{max-width:960px;margin:0 auto;display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:center}
+.lesson-no{font-family:var(--mono);font-weight:600;font-size:clamp(64px,12vw,128px);line-height:.9;color:#8AB4F8;letter-spacing:-2px}
+.hero h1{margin:0 0 10px;font-size:clamp(26px,4vw,40px);line-height:1.15;font-weight:700}
+.hero p{margin:0;color:#C9D6E8;max-width:60ch}
+.hero .tags{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px}
+.hero .tags span{font-family:var(--mono);font-size:13px;background:#24375A;color:#E6EDF3;padding:4px 10px;border-radius:6px}
+@media (max-width:640px){.hero-in{grid-template-columns:1fr;gap:8px}}
+
+/* ---------- layout ---------- */
+.wrap{max-width:960px;margin:0 auto;padding:32px 20px 80px}
+nav.toc{background:var(--sheet);border:1px solid var(--line);border-radius:12px;padding:18px 22px;margin-bottom:36px}
+nav.toc h2{margin:0 0 8px;font-size:16px;color:var(--ink-soft);font-weight:600}
+nav.toc ol{margin:0;padding-left:22px;columns:2;column-gap:32px}
+nav.toc li{break-inside:avoid;margin:2px 0}
+nav.toc a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--line)}
+nav.toc a:hover{color:var(--blue);border-color:var(--blue)}
+@media (max-width:640px){nav.toc ol{columns:1}}
+
+section{background:var(--sheet);border:1px solid var(--line);border-radius:14px;padding:28px 28px 24px;margin-bottom:22px}
+section > h2{margin:0 0 14px;font-size:24px;line-height:1.25;display:flex;gap:12px;align-items:baseline}
+section > h2 .n{font-family:var(--mono);color:var(--blue);font-size:18px;min-width:2ch}
+h3{font-size:18px;margin:22px 0 8px}
+p{margin:10px 0;max-width:75ch}
+ul,ol{max-width:75ch}
+code.i{font-family:var(--mono);font-size:.88em;background:#E8EDF4;color:#122544;padding:1px 6px;border-radius:5px}
+@media (max-width:640px){section{padding:22px 16px}}
+
+.part{margin:44px 0 18px;padding-left:4px}
+.part h2{margin:0;font-size:30px}
+.part p{color:var(--ink-soft);margin-top:4px}
+
+/* ---------- code ---------- */
+pre.kt{background:var(--code-bg);color:var(--code-ink);font-family:var(--mono);font-size:14.5px;line-height:1.55;padding:16px 18px;border-radius:10px;overflow-x:auto;margin:12px 0;tab-size:4}
+pre .file{display:block;color:#9FB0C8;font-size:12.5px;margin-bottom:8px;border-bottom:1px solid #33405A;padding-bottom:6px}
+.k{color:#FFA657}.s{color:#A5E3A0}.t{color:#8AB4F8}.num{color:#F5B8E0}.f{color:#FFE08A}.c{color:#9AA8BE;font-style:italic}
+
+/* ---------- console ---------- */
+.console{background:#0F1724;color:#DCE6F2;font-family:var(--mono);font-size:14px;line-height:1.6;padding:14px 18px;border-radius:10px;overflow-x:auto;margin:12px 0;white-space:pre}
+.console .in{color:#FFD866;font-weight:600}
+.console .err{color:#FF9AA5}
+.console .dim{color:#8FA0B8}
+
+/* ---------- callouts ---------- */
+.note{border-radius:10px;padding:14px 16px 14px 18px;margin:14px 0;border-left:5px solid}
+.note b.h{display:block;margin-bottom:2px}
+.note p{margin:4px 0}
+.note.rule{background:var(--blue-bg);border-color:var(--blue);color:#0E2550}
+.note.ok{background:var(--green-bg);border-color:var(--green);color:#0A3D2A}
+.note.warn{background:var(--amber-bg);border-color:var(--amber);color:#4A2000}
+.note.bad{background:var(--red-bg);border-color:var(--red);color:#5A0C17}
+.note code.i{background:rgba(255,255,255,.7)}
+
+/* ---------- hierarchy ---------- */
+.tree{margin:20px 0 6px}
+.tree .parent{max-width:360px;margin:0 auto;border:2px solid var(--blue);border-radius:10px;background:var(--blue-bg);color:#0E2550;padding:12px 16px}
+.tree .stem{width:2px;height:22px;background:var(--blue);margin:0 auto}
+.tree .bar{height:2px;background:var(--blue);margin:0 16.66%}
+.tree .kids{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.tree .kid{position:relative;padding-top:22px}
+.tree .kid::before{content:"";position:absolute;top:0;left:50%;width:2px;height:22px;background:var(--blue)}
+.tree .box{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#F7F9FC;height:100%}
+.tree .nm{font-family:var(--mono);font-weight:600;font-size:15px}
+.tree .ru{font-size:13.5px;color:var(--ink-soft)}
+.tree ul{list-style:none;padding:0;margin:8px 0 0;font-family:var(--mono);font-size:13.5px}
+.tree li.new{color:var(--green);font-weight:600}
+.tree li.inh{color:var(--ink-soft)}
+@media (max-width:640px){
+  .tree .bar{display:none}
+  .tree .kids{grid-template-columns:1fr}
+}
+
+/* ---------- compare ---------- */
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cmp > div > .lbl{font-weight:600;font-size:15px;margin-bottom:-4px}
+.cmp .lbl.bad{color:var(--red)} .cmp .lbl.ok{color:var(--green)}
+@media (max-width:760px){.cmp{grid-template-columns:1fr}}
+
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15.5px}
+.tbl{overflow-x:auto}
+th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+th{background:#E8EDF4;color:var(--ink)}
+
+/* ---------- steps (evolution) ---------- */
+.evo{counter-reset:evo;margin:10px 0}
+.evo > .step{border:1px solid var(--line);border-radius:12px;padding:6px 18px 12px;margin:14px 0;position:relative}
+.evo > .step > h3{margin:12px 0 4px}
+.evo > .step.best{border:2px solid var(--green);background:#F4FBF7}
+.badge{display:inline-block;font-size:13px;font-weight:600;padding:2px 9px;border-radius:20px;margin-left:8px;vertical-align:middle}
+.badge.ok{background:var(--green);color:#fff}
+.badge.mid{background:var(--amber-bg);color:var(--amber)}
+.badge.bad{background:var(--red-bg);color:var(--red)}
+
+/* ---------- trace ---------- */
+ol.trace{list-style:none;padding:0;margin:12px 0}
+ol.trace li{display:grid;grid-template-columns:34px 1fr;gap:10px;margin:8px 0;align-items:start}
+ol.trace li .d{width:28px;height:28px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-family:var(--mono);font-size:13px}
+
+/* ---------- keys ---------- */
+kbd{font-family:var(--mono);font-size:.85em;background:#fff;color:var(--ink);border:1px solid #A9B6C8;border-bottom-width:3px;border-radius:6px;padding:1px 7px}
+
+/* ---------- simulator ---------- */
+.sim{border-radius:12px;overflow:hidden;border:2px solid var(--ink);margin:16px 0}
+.sim-top{background:var(--ink);color:#F3F6FA;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.sim-top b{font-size:15px}
+.sim-top button{font:inherit;font-size:14px;background:#F3F6FA;color:var(--ink);border:0;border-radius:6px;padding:5px 12px;cursor:pointer}
+.sim-out{background:#0F1724;color:#DCE6F2;font-family:var(--mono);font-size:14px;line-height:1.6;padding:14px 16px;height:320px;overflow-y:auto;white-space:pre-wrap;word-break:break-word}
+.sim-out .in{color:#FFD866;font-weight:600}
+.sim-out .err{color:#FF9AA5}
+.sim-out .card{color:#9BE7B4}
+.sim-out .sys{color:#8FA0B8}
+.sim-in{display:flex;background:#1A2333;border-top:1px solid #33405A}
+.sim-in label{color:#8FA0B8;font-family:var(--mono);padding:10px 0 10px 14px}
+.sim-in input{flex:1;background:transparent;border:0;color:#FFD866;font-family:var(--mono);font-size:15px;padding:10px 12px;min-width:0}
+.sim-in input::placeholder{color:#7F8EA6}
+.sim-in button{font:inherit;background:var(--blue);color:#fff;border:0;padding:0 18px;cursor:pointer}
+.sim-in input:disabled{opacity:.5}
+
+details{border:1px solid var(--line);border-radius:10px;margin:10px 0;background:#F7F9FC}
+details summary{cursor:pointer;padding:12px 16px;font-weight:600;font-family:var(--mono);font-size:15px}
+details[open] summary{border-bottom:1px solid var(--line)}
+details > div{padding:4px 14px 8px}
+
+.cheat{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.cheat > div{border:1px solid var(--line);border-radius:10px;padding:12px 16px;background:#F7F9FC}
+.cheat h3{margin:4px 0 6px;font-size:16px}
+.cheat p{margin:4px 0;font-size:15.5px}
+@media (max-width:700px){.cheat{grid-template-columns:1fr}}
+
+footer{text-align:center;color:var(--ink-soft);font-size:14px;margin-top:30px}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-in">
+    <div class="lesson-no">3.13</div>
+    <div>
+      <h1>Практика: карточки товаров, бухгалтер и ключевое слово super</h1>
+      <p>Строим иерархию классов для интернет-магазина, учимся вызывать метод родителя через <b>super</b>, а потом собираем бухгалтера, который в бесконечном цикле ставит товары на приход.</p>
+      <div class="tags"><span>open / override</span><span>super.printInfo()</span><span>print vs println</span><span>while (true) + break</span><span>val x = when {…}</span></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<nav class="toc" aria-label="Содержание">
+  <h2>Содержание</h2>
+  <ol>
+    <li><a href="#s1">Задача: карточки товаров</a></li>
+    <li><a href="#s2">Базовый класс ProductCard</a></li>
+    <li><a href="#s3">Конструктор наследника</a></li>
+    <li><a href="#s4">Переопределяем printInfo</a></li>
+    <li><a href="#s5">super — вызов метода родителя</a></li>
+    <li><a href="#s6">print + println = одна строка</a></li>
+    <li><a href="#s7">Задача: бухгалтер (попробуй сам)</a></li>
+    <li><a href="#s8">Класс Accountant</a></li>
+    <li><a href="#s9">Эволюция цикла: до while (true)</a></li>
+    <li><a href="#s10">Вынос в функцию registerNewItem</a></li>
+    <li><a href="#s11">when, который возвращает карточку</a></li>
+    <li><a href="#s12">Полный код урока</a></li>
+    <li><a href="#s13">Шпаргалка и советы автора</a></li>
+  </ol>
+</nav>
+
+<div class="part"><h2>Часть 1. Карточки товаров</h2><p>Наследование на практике и знакомство с super.</p></div>
+
+<!-- 1 -->
+<section id="s1">
+  <h2><span class="n">1</span>Задача: карточки товаров</h2>
+  <p>Проектируем интернет-магазин. Был один класс <code class="i">ProductCard</code> с полями <b>название, бренд, размер, цена</b> и методом <code class="i">printInfo()</code>. Но магазин продаёт не только обувь — <b>размер есть далеко не у всех товаров</b>.</p>
+  <p>Решение: сделать <code class="i">ProductCard</code> <b>базовым</b> классом. Общие свойства оставить в нём, а специфичные перенести в наследников.</p>
+
+  <div class="tree" role="img" aria-label="Иерархия: ProductCard и три наследника">
+    <div class="parent">
+      <div class="nm">open class ProductCard</div>
+      <div class="ru" style="color:#0E2550">Карточка товара — общее для всех</div>
+      <ul><li>val name: String</li><li>val brand: String</li><li>val price: Int</li><li>open fun printInfo()</li></ul>
+    </div>
+    <div class="stem"></div>
+    <div class="bar"></div>
+    <div class="kids">
+      <div class="kid"><div class="box">
+        <div class="nm">FoodCard</div><div class="ru">Продукты питания</div>
+        <ul><li class="inh">name, brand, price</li><li class="new">+ val caloric: Int</li><li class="inh">override printInfo()</li></ul>
+      </div></div>
+      <div class="kid"><div class="box">
+        <div class="nm">ApplianceCard</div><div class="ru">Бытовая техника</div>
+        <ul><li class="inh">name, brand, price</li><li class="new">+ val wattage: Int</li><li class="inh">override printInfo()</li></ul>
+      </div></div>
+      <div class="kid"><div class="box">
+        <div class="nm">ShoeCard</div><div class="ru">Обувь</div>
+        <ul><li class="inh">name, brand, price</li><li class="new">+ val size: Float</li><li class="inh">override printInfo()</li></ul>
+      </div></div>
+    </div>
+  </div>
+  <p style="font-size:14.5px;color:var(--ink-soft)">Серым — унаследованное, зелёным — новое свойство конкретной категории.</p>
+
+  <div class="note rule"><b class="h">Как решать, что куда</b>
+    <p>Свойство есть у <b>абсолютно всех</b> товаров → в базовый класс. Свойство есть только у <b>одной категории</b> → в наследника (размер — обувь, калории — еда, мощность — техника).</p>
+  </div>
+</section>
+
+<!-- 2 -->
+<section id="s2">
+  <h2><span class="n">2</span>Базовый класс ProductCard</h2>
+  <p>Что изменили в исходном классе:</p>
+  <ul>
+    <li>добавили <code class="i">open</code> перед <code class="i">class</code> — иначе от класса нельзя наследоваться;</li>
+    <li>удалили <code class="i">size</code> из конструктора и из вывода в <code class="i">printInfo()</code>;</li>
+    <li>добавили <code class="i">open</code> перед <code class="i">fun printInfo()</code> — иначе метод нельзя переопределить;</li>
+    <li>заменили <code class="i">println</code> на <code class="i">print</code> и добавили пробел в конце (зачем — в <a href="#s6">разделе 6</a>).</li>
+  </ul>
+<pre class="kt"><span class="file">ProductCard.kt</span>package corporation
+
+open class ProductCard(          // open — класс открыт для наследования
+    val name: String = "noName",
+    val brand: String = "noBrand",
+    val price: Int = 0
+) {
+
+    open fun printInfo() {         // open — метод можно переопределить
+        print("Name: ${this.name} Brand: ${this.brand} Price: ${this.price} ")
+    }
+}</pre>
+</section>
+
+<!-- 3 -->
+<section id="s3">
+  <h2><span class="n">3</span>Конструктор наследника</h2>
+  <p>В наследнике есть два вида параметров первичного конструктора, и они пишутся по-разному:</p>
+  <div class="tbl"><table>
+    <tr><th>Параметр</th><th>Как пишем</th><th>Почему</th></tr>
+    <tr><td><code class="i">name</code>, <code class="i">brand</code>, <code class="i">price</code></td><td><b>Без</b> <code class="i">val</code></td><td>Свойства уже объявлены в родителе. Здесь это просто параметры, которые мы передаём «наверх» в конструктор родителя.</td></tr>
+    <tr><td><code class="i">caloric</code></td><td><b>С</b> <code class="i">val</code></td><td>Это новое свойство, которого у родителя нет. <code class="i">val</code> делает его свойством класса.</td></tr>
+  </table></div>
+<pre class="kt"><span class="file">FoodCard.kt</span>class FoodCard(
+    name: String,        // без val — просто параметр
+    brand: String,
+    price: Int,
+    val caloric: Int     // с val — новое свойство
+) : ProductCard(name, brand, price) {   // передаём параметры родителю
+    ...
+}</pre>
+  <div class="note ok"><b class="h">Позиционно или по именам — как удобнее</b>
+    <p><code class="i">ProductCard(name, brand, price)</code> и <code class="i">ProductCard(name = name, brand = brand, price = price)</code> работают одинаково. Здесь имена и так понятны, но именованные параметры тоже допустимы.</p>
+  </div>
+  <div class="note rule"><b class="h">Экономия времени</b>
+    <p>Остальные наследники сделали копированием: выделить <code class="i">FoodCard</code> → <kbd>Ctrl</kbd>+<kbd>C</kbd>, вставить в пакет <code class="i">corporation</code> → <kbd>Ctrl</kbd>+<kbd>V</kbd> (на Mac <kbd>Cmd</kbd>+<kbd>C</kbd> / <kbd>Cmd</kbd>+<kbd>V</kbd>), ввести новое имя класса. Затем заменить уникальное свойство: <code class="i">caloric</code> → <code class="i">wattage: Int</code> или <code class="i">size: Float</code>.</p>
+  </div>
+</section>
+
+<!-- 4 -->
+<section id="s4">
+  <h2><span class="n">4</span>Переопределяем printInfo</h2>
+  <p>Первая попытка: <kbd>Ctrl</kbd>+<kbd>O</kbd> — а метода <code class="i">printInfo</code> в списке нет.</p>
+  <div class="note bad"><b class="h">Почему метод не виден для переопределения</b>
+    <p>Методы в Kotlin по умолчанию <b>закрыты</b>. Пока в родителе не написано <code class="i">open fun printInfo()</code>, переопределить его нельзя — IDE его даже не предлагает.</p>
+  </div>
+  <p>После добавления <code class="i">open</code>: <kbd>Ctrl</kbd>+<kbd>O</kbd> → выбираем <code class="i">printInfo</code>. IDE сама вставляет строку <code class="i">super.printInfo()</code>. Сначала в уроке её <b>удалили</b> и просто скопировали вывод из родителя, дописав калории:</p>
+<pre class="kt"><span class="file">FoodCard.kt — первая версия (с дублированием)</span>override fun printInfo() {
+    println("Name: $name Brand: $brand Price: $price Caloric: $caloric")
+}</pre>
+  <p>Проверка в <code class="i">main</code> (старый код с работниками временно закомментировали):</p>
+<pre class="kt">val shoes = ShoeCard("Кроссовки", "Nike", 3000, 39f)
+shoes.printInfo()</pre>
+  <p>Программа работает. Но…</p>
+</section>
+
+<!-- 5 -->
+<section id="s5">
+  <h2><span class="n">5</span>super — вызов метода родителя</h2>
+  <p>Посмотри на все три <code class="i">printInfo()</code> у наследников: каждый сначала печатает <b>название, бренд, цену</b> — ровно то же, что делает родитель, — и только потом своё свойство. Это <b>дублирование кода</b>.</p>
+
+  <div class="note rule"><b class="h">Ключевое слово super</b>
+    <p>Родительский класс называют ещё <b>базовым</b> или <b>суперклассом</b>. Запись <code class="i">super.метод()</code> обращается к методу <b>родительского</b> класса. Так можно сначала выполнить то, что делает родитель, а затем добавить свои действия.</p>
+  </div>
+
+  <div class="cmp">
+    <div><div class="lbl bad">Было — дублирование</div>
+<pre class="kt">override fun printInfo() {
+    println("Name: $name Brand: $brand " +
+        "Price: $price Caloric: $caloric")
+}</pre></div>
+    <div><div class="lbl ok">Стало — через super</div>
+<pre class="kt">override fun printInfo() {
+    super.printInfo()   // name, brand, price
+    println("Caloric: $caloric")
+}</pre></div>
+  </div>
+
+  <h3>Как выполняется <code class="i">foodCard.printInfo()</code></h3>
+  <ol class="trace">
+    <li><span class="d">1</span><span>Вызывается переопределённый метод в <code class="i">FoodCard</code>.</span></li>
+    <li><span class="d">2</span><span>Первая строка — <code class="i">super.printInfo()</code>: управление уходит в <code class="i">ProductCard</code>, печатаются название, бренд, цена.</span></li>
+    <li><span class="d">3</span><span>Код возвращается в <code class="i">FoodCard</code> и выполняется дальше: печатаются калории.</span></li>
+  </ol>
+
+  <div class="note warn"><b class="h">Ловушка: двойной вывод</b>
+    <p>Если добавить <code class="i">super.printInfo()</code>, но <b>не удалить</b> старую печать названия/бренда/цены, они выведутся <b>дважды</b>: сначала родителем, потом снова наследником. После <code class="i">super</code> оставляем только уникальное.</p>
+  </div>
+</section>
+
+<!-- 6 -->
+<section id="s6">
+  <h2><span class="n">6</span>print + println = одна строка</h2>
+  <p>После перехода на <code class="i">super</code> размер стал выводиться <b>с новой строки</b>. Причина — в родителе стоял <code class="i">println</code>: он печатает строку и <b>переносит курсор</b>.</p>
+  <div class="cmp">
+    <div><div class="lbl bad">Родитель: println(…)</div>
+<div class="console">Name: Кроссовки Brand: Nike Price: 3000
+Size: 39.0</div></div>
+    <div><div class="lbl ok">Родитель: print(… + " ")</div>
+<div class="console">Name: Кроссовки Brand: Nike Price: 3000 Size: 39.0</div></div>
+  </div>
+  <div class="note ok"><b class="h">Разделение обязанностей</b>
+    <p><b>Родитель</b> печатает общую часть через <code class="i">print</code> и ставит пробел в конце. <b>Наследник</b> допечатывает своё через <code class="i">println</code> — и перенос строки делается уже в самом конце.</p>
+  </div>
+<pre class="kt"><span class="file">ShoeCard.kt и ApplianceCard.kt — итог</span>class ShoeCard(name: String, brand: String, price: Int, val size: Float)
+    : ProductCard(name, brand, price) {
+    override fun printInfo() {
+        super.printInfo()
+        println("Size: $size")
+    }
+}
+
+class ApplianceCard(name: String, brand: String, price: Int, val wattage: Int)
+    : ProductCard(name, brand, price) {
+    override fun printInfo() {
+        super.printInfo()
+        println("Wattage: $wattage")
+    }
+}</pre>
+</section>
+
+<div class="part"><h2>Часть 2. Бухгалтер</h2><p>«Одна из самых сложных задач курса» — нужны почти все пройденные темы.</p></div>
+
+<!-- 7 -->
+<section id="s7">
+  <h2><span class="n">7</span>Задача: бухгалтер</h2>
+  <p>Добавить нового работника — <b>бухгалтера</b>: класс <code class="i">Accountant</code>, наследник <code class="i">Worker</code>, с переопределённым методом <code class="i">work()</code>. Его нужно создать с именем и возрастом и <b>добавить в коллекцию всех работников</b>. Первые три работника отрабатывают как раньше (директор пьёт кофе, консультант обслуживает клиентов, секретарь отвечает на звонки), затем начинает работать бухгалтер.</p>
+  <h3>Как должна работать программа</h3>
+<div class="console">Enter the operation code. 0 - exit, 1 - register new item: <span class="in">1</span>
+Enter the product type. 0 - Food, 1 - Appliance, 2 - Shoe <span class="in">2</span>
+Enter the product name: <span class="in">Кроссовки</span>
+Enter the product brand: <span class="in">Nike</span>
+Enter the product price: <span class="in">3000</span>
+Enter the size: <span class="in">39</span>
+Name: Кроссовки Brand: Nike Price: 3000 Size: 39.0
+Enter the operation code. 0 - exit, 1 - register new item: <span class="in">0</span>
+<span class="dim">— программа завершена —</span></div>
+  <ul>
+    <li>Код операции: <b>0</b> — выход, <b>1</b> — поставить товар на приход (зарегистрировать новый товар).</li>
+    <li>Тип товара: <b>0</b> — еда, <b>1</b> — бытовая техника, <b>2</b> — обувь.</li>
+    <li>После ввода данных создаётся карточка, у неё вызывается <code class="i">printInfo()</code>, и снова спрашивается код операции — так можно принять сколько угодно товаров.</li>
+    <li>Сохранять товар никуда <b>не нужно</b> — только вывести. Хранение сделаем позже.</li>
+    <li>Язык сообщений не важен (в уроке — английский).</li>
+  </ul>
+
+  <h3>Попробуй сам: живой симулятор</h3>
+  <p>Это имитация того, как отработает код из урока. Вводи значения так же, как в консоли IDE. Попробуй ввести буквы вместо числа — увидишь, что сделает <code class="i">readln().toInt()</code>.</p>
+  <div class="sim">
+    <div class="sim-top"><b>Консоль · Accountant.work()</b><button type="button" id="simReset">Перезапустить</button></div>
+    <div class="sim-out" id="simOut" aria-live="polite"></div>
+    <form class="sim-in" id="simForm" autocomplete="off">
+      <label for="simInput">&gt;</label>
+      <input id="simInput" placeholder="введи значение и нажми Enter">
+      <button type="submit">Ввод</button>
+    </form>
+  </div>
+
+  <div class="note warn"><b class="h">Совет автора перед решением</b>
+    <p>Не торопись смотреть решение. Смотри его только если: <b>1)</b> решил задачу сам, или <b>2)</b> не решил, но уверен, что сделал всё возможное. Решений может быть много — если твоё отличается, это не значит, что оно неправильное.</p>
+  </div>
+</section>
+
+<!-- 8 -->
+<section id="s8">
+  <h2><span class="n">8</span>Класс Accountant</h2>
+  <p>Каркас: наследуемся от <code class="i">Worker</code>, имя и возраст передаём в конструктор родителя, переопределяем <code class="i">work()</code>.</p>
+<pre class="kt"><span class="file">Accountant.kt — каркас</span>class Accountant(
+    name: String,
+    age: Int,
+) : Worker(name, age) {
+
+    override fun work() {
+        // здесь будет логика бухгалтера
+    }
+}</pre>
+<pre class="kt"><span class="file">main — добавляем бухгалтера к остальным</span>val accountant = Accountant("Ivan", 30)
+// ... добавить accountant в коллекцию всех работников
+// и вызвать work() у каждого, как и раньше</pre>
+  <div class="note warn"><b class="h">Не забудь</b><p>Добавить бухгалтера в коллекцию работников — иначе его <code class="i">work()</code> просто не вызовется.</p></div>
+</section>
+
+<!-- 9 -->
+<section id="s9">
+  <h2><span class="n">9</span>Эволюция цикла: до while (true)</h2>
+  <p>После каждой операции снова запрашивается код операции — значит, всё делаем <b>в цикле</b>. Выбор ветвления: можно <code class="i">if-else</code>, но <code class="i">when</code> читается понятнее (оба варианта допустимы).</p>
+  <div class="evo">
+    <div class="step">
+      <h3>Шаг 1. Переменная-флаг и пустые скобки <span class="badge bad">плохо читается</span></h3>
+<pre class="kt">var operation = -1             // любое значение, кроме 0 и 1
+while (operation != 0) {
+    print("Enter the operation code. 0 - exit, 1 - register new item: ")
+    operation = readln().toInt()   // не новая переменная, а присваивание
+    when (operation) {
+        0 -&gt; { }                   // ничего не делаем... непонятно почему
+        1 -&gt; { /* поставить на приход */ }
+    }
+}</pre>
+      <p>Как работает: <code class="i">-1 != 0</code> → <code class="i">true</code> → входим в цикл. Ввели 0 → ничего не делаем → проверка <code class="i">0 != 0</code> даёт <code class="i">false</code> → выходим. Ввели 1 → выполняем действие → <code class="i">1 != 0</code> → снова в цикл. Работает, но пустые <code class="i">{ }</code> после нуля сбивают с толку.</p>
+    </div>
+    <div class="step">
+      <h3>Шаг 2. Выходим через break <span class="badge mid">лучше, но…</span></h3>
+<pre class="kt">var operation = -1
+while (operation != 0) {       // IDE подсвечивает: условие всегда true
+    ...
+    when (operation) {
+        0 -&gt; break               // явно: прервать цикл
+        1 -&gt; ...
+    }
+}</pre>
+      <p>Вспоминаем <code class="i">break</code> из темы циклов — так намного понятнее. Но IDE подсвечивает условие жёлтым: <b>оно всегда true</b>. Почему: при нуле мы выходим через <code class="i">break</code>, и условие больше не проверяется; при любом другом числе оно и так true. Момента, когда условие вернёт <code class="i">false</code>, не бывает.</p>
+    </div>
+    <div class="step best">
+      <h3>Шаг 3. Бесконечный цикл <span class="badge ok">итог</span></h3>
+<pre class="kt">override fun work() {
+    while (true) {                    // типичный бесконечный цикл
+        print("Enter the operation code. 0 - exit, 1 - register new item: ")
+        val operation = readln().toInt()  // теперь объявляем прямо внутри
+        when (operation) {
+            0 -&gt; break
+            1 -&gt; registerNewItem()
+            else -&gt; print("Sorry, go home")
+        }
+    }
+}</pre>
+      <p>Раз нужен цикл, который крутится всегда, пока не скажут «стоп», — пишем <code class="i">while (true)</code>. Внешняя переменная со значением <code class="i">-1</code> больше не нужна: <code class="i">operation</code> объявляется внутри цикла как <code class="i">val</code>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section id="s10">
+  <h2><span class="n">10</span>Вынос в функцию registerNewItem</h2>
+  <p>Всю регистрацию товара можно было бы написать прямо в фигурных скобках ветки <code class="i">1 -&gt;</code>. Это <b>не ошибка</b>, но метод <code class="i">work()</code> стал бы громоздким и плохо читаемым. Поэтому осмысленные куски кода выносим в отдельные функции с понятными именами.</p>
+  <h3>Первая часть функции — общие данные</h3>
+  <p>Независимо от типа товара всегда нужны название, бренд и цена:</p>
+<pre class="kt">fun registerNewItem() {
+    print("Enter the product type. 0 - Food, 1 - Appliance, 2 - Shoe ")
+    val productType = readln().toInt()
+    print("Enter the product name: ")
+    val productName = readln()
+    print("Enter the product brand: ")
+    val productBrand = readln()
+    print("Enter the product price: ")
+    val productPrice = readln().toInt()   // ← в уроке сначала забыли toInt()
+    ...
+}</pre>
+  <div class="note bad"><b class="h">Ошибка из урока</b>
+    <p>Автор сначала не привёл цену к <code class="i">Int</code> — и при создании карточки получил ошибку типов: <code class="i">readln()</code> возвращает <code class="i">String</code>, а конструктор ждёт <code class="i">price: Int</code>. Исправление — <code class="i">readln().toInt()</code>.</p>
+  </div>
+</section>
+
+<!-- 11 -->
+<section id="s11">
+  <h2><span class="n">11</span>when, который возвращает карточку</h2>
+  <p>Дальше — в зависимости от типа товара запрашиваем четвёртое свойство и создаём нужную карточку. Решение прошло три стадии:</p>
+  <div class="evo">
+    <div class="step">
+      <h3>Стадия 1. printInfo() в каждой ветке <span class="badge bad">дублирование</span></h3>
+<pre class="kt">when (productType) {
+    0 -&gt; {
+        print("Enter the caloric: ")
+        val caloric = readln().toInt()
+        val card = FoodCard(productName, productBrand, productPrice, caloric)
+        card.printInfo()         // повтор
+    }
+    1 -&gt; { ...; card.printInfo() }   // повтор
+    2 -&gt; { ...; card.printInfo() }   // повтор
+}</pre>
+    </div>
+    <div class="step">
+      <h3>Стадия 2. Переменная снаружи + присваивание <span class="badge mid">работает</span></h3>
+<pre class="kt">var card = ProductCard("", "", 0)   // временная заглушка, только для примера
+when (productType) {
+    0 -&gt; { ...; card = FoodCard(...) }
+    1 -&gt; { ...; card = ApplianceCard(...) }
+    2 -&gt; { ...; card = ShoeCard(...) }
+}
+card.printInfo()                      // один вызов в конце</pre>
+    </div>
+    <div class="step best">
+      <h3>Стадия 3. when как выражение <span class="badge ok">итог</span></h3>
+<pre class="kt">val card = when (productType) {
+    0 -&gt; {
+        print("Enter the caloric: ")
+        val caloric = readln().toInt()
+        FoodCard(                       // последнее выражение ветки —
+            name = productName,         // оно и попадёт в card
+            brand = productBrand,
+            price = productPrice,
+            caloric = caloric
+        )
+    }
+    1 -&gt; {
+        print("Enter the wattage: ")
+        val wattage = readln().toInt()
+        ApplianceCard(name = productName, brand = productBrand,
+                      price = productPrice, wattage = wattage)
+    }
+    else -&gt; {                           // вместо 2 -&gt;
+        print("Enter the size: ")
+        val size = readln().toFloat()     // размер — Float
+        ShoeCard(name = productName, brand = productBrand,
+                 price = productPrice, size = size)
+    }
+}
+card.printInfo()</pre>
+    </div>
+  </div>
+
+  <div class="note rule"><b class="h">Правило 1: when (как и if) может возвращать значение</b>
+    <p>Значение ветки — это её <b>последнее выражение</b>. Поэтому в конце каждой ветки просто создаём объект, без <code class="i">card =</code>. Созданный объект и кладётся в переменную.</p>
+  </div>
+  <div class="note warn"><b class="h">Правило 2: если when возвращает значение — нужен else</b>
+    <p>Пользователь может ввести что угодно, например 4. При ветках <code class="i">0</code>, <code class="i">1</code>, <code class="i">2</code> для четвёрки в <code class="i">card</code> ничего бы не попало — компилятор так сделать не даёт. Поэтому последний вариант пишем как <code class="i">else</code>: тип 2 <b>и любое другое число</b> создают карточку обуви.</p>
+  </div>
+  <div class="note ok"><b class="h">Почему card.printInfo() работает для любой карточки</b>
+    <p>Ветки возвращают разные классы — <code class="i">FoodCard</code>, <code class="i">ApplianceCard</code>, <code class="i">ShoeCard</code>. Их общий родитель — <code class="i">ProductCard</code>, поэтому у <code class="i">card</code> тип <code class="i">ProductCard</code>. А вызывается всё равно <b>переопределённая</b> версия <code class="i">printInfo()</code> того объекта, который реально создан. Так наследование, <code class="i">override</code> и <code class="i">super</code> из первой части работают вместе.</p>
+  </div>
+
+  <h3>Проверка из урока</h3>
+<div class="console">Enter the operation code. 0 - exit, 1 - register new item: <span class="in">1</span>
+Enter the product type. 0 - Food, 1 - Appliance, 2 - Shoe <span class="in">0</span>
+Enter the product name: <span class="in">Чипсы</span>
+Enter the product brand: <span class="in">Lays</span>
+Enter the product price: <span class="in">150</span>
+Enter the caloric: <span class="in">520</span>
+Name: Чипсы Brand: Lays Price: 150 Caloric: 520
+Enter the operation code. 0 - exit, 1 - register new item: <span class="in">0</span></div>
+</section>
+
+<!-- 12 -->
+<section id="s12">
+  <h2><span class="n">12</span>Полный код урока</h2>
+  <p>Нажми на файл, чтобы развернуть.</p>
+  <details><summary>ProductCard.kt</summary><div>
+<pre class="kt">package corporation
+
+open class ProductCard(
+    val name: String = "noName",
+    val brand: String = "noBrand",
+    val price: Int = 0
+) {
+
+    open fun printInfo() {
+        print("Name: ${this.name} Brand: ${this.brand} Price: ${this.price} ")
+    }
+}</pre></div></details>
+  <details><summary>FoodCard.kt</summary><div>
+<pre class="kt">package corporation
+
+class FoodCard(
+    name: String,
+    brand: String,
+    price: Int,
+    val caloric: Int
+) : ProductCard(name, brand, price) {
+    override fun printInfo() {
+        super.printInfo()
+        println("Caloric: $caloric")
+    }
+}</pre></div></details>
+  <details><summary>ApplianceCard.kt</summary><div>
+<pre class="kt">package corporation
+
+class ApplianceCard(
+    name: String,
+    brand: String,
+    price: Int,
+    val wattage: Int
+) : ProductCard(name, brand, price) {
+    override fun printInfo() {
+        super.printInfo()
+        println("Wattage: $wattage")
+    }
+}</pre></div></details>
+  <details><summary>ShoeCard.kt</summary><div>
+<pre class="kt">package corporation
+
+class ShoeCard(
+    name: String,
+    brand: String,
+    price: Int,
+    val size: Float
+) : ProductCard(name, brand, price) {
+    override fun printInfo() {
+        super.printInfo()
+        println("Size: $size")
+    }
+}</pre></div></details>
+  <details><summary>Accountant.kt</summary><div>
+<pre class="kt">package corporation
+
+class Accountant(
+    name: String,
+    age: Int,
+) : Worker(name, age) {
+    override fun work() {
+        while (true) {
+            print("Enter the operation code. 0 - exit, 1 - register new item: ")
+            val operation = readln().toInt()
+            when (operation) {
+                0 -&gt; break
+                1 -&gt; registerNewItem()
+                else -&gt; print("Sorry, go home")
+            }
+        }
+    }
+}
+
+fun registerNewItem() {
+    print("Enter the product type. 0 - Food, 1 - Appliance, 2 - Shoe ")
+    val productType = readln().toInt()
+    print("Enter the product name: ")
+    val productName = readln()
+    print("Enter the product brand: ")
+    val productBrand = readln()
+    print("Enter the product price: ")
+    val productPrice = readln().toInt()
+    val card = when (productType) {
+        0 -&gt; {
+            print("Enter the caloric: ")
+            val caloric = readln().toInt()
+            FoodCard(
+                name = productName,
+                brand = productBrand,
+                price = productPrice,
+                caloric = caloric
+            )
+        }
+
+        1 -&gt; {
+            print("Enter the wattage: ")
+            val wattage = readln().toInt()
+            ApplianceCard(
+                name = productName,
+                brand = productBrand,
+                price = productPrice,
+                wattage = wattage
+            )
+        }
+
+        else -&gt; {
+            print("Enter the size: ")
+            val size = readln().toFloat()
+            ShoeCard(
+                name = productName,
+                brand = productBrand,
+                price = productPrice,
+                size = size
+            )
+        }
+    }
+    card.printInfo()
+}</pre></div></details>
+
+  <h3>Заметки к этому решению</h3>
+  <div class="note rule"><b class="h">registerNewItem() стоит вне класса</b>
+    <p>В этом коде функция объявлена после закрывающей скобки <code class="i">Accountant</code> — то есть это функция верхнего уровня в пакете, а не метод бухгалтера. Работает так же. Если хочется, чтобы она принадлежала именно бухгалтеру (как «отдельный метод» в уроке), её можно перенести внутрь класса, например как <code class="i">private fun registerNewItem()</code>.</p>
+  </div>
+  <div class="note rule"><b class="h">Ветка else в work()</b>
+    <p>При коде, отличном от 0 и 1, печатается «Sorry, go home» без переноса строки, и цикл идёт на новый круг — программа не завершается.</p>
+  </div>
+  <div class="note warn"><b class="h">Ввод не-числа роняет программу</b>
+    <p><code class="i">readln().toInt()</code> бросает исключение, если ввести, например, «abc». В уроке это не обрабатывается — это нормально для текущего этапа. Проверить можно в симуляторе выше.</p>
+  </div>
+</section>
+
+<!-- 13 -->
+<section id="s13">
+  <h2><span class="n">13</span>Шпаргалка и советы автора</h2>
+  <div class="cheat">
+    <div><h3>open</h3><p>Класс и метод в Kotlin по умолчанию закрыты. <code class="i">open class</code> — можно наследоваться, <code class="i">open fun</code> — можно переопределить.</p></div>
+    <div><h3>Конструктор наследника</h3><p>Унаследованные параметры — без <code class="i">val</code>, новые свойства — с <code class="i">val</code>. Унаследованные передаём родителю: <code class="i">: ProductCard(name, brand, price)</code>.</p></div>
+    <div><h3>super.метод()</h3><p>Вызывает реализацию родителя (базового, суперкласса). Сначала общее от родителя, потом своё — без дублирования.</p></div>
+    <div><h3>print vs println</h3><p><code class="i">print</code> — без переноса строки, <code class="i">println</code> — с переносом. Родитель: <code class="i">print</code> + пробел, наследник: <code class="i">println</code>.</p></div>
+    <div><h3>while (true) + break</h3><p>Если условие цикла всегда true, пишем бесконечный цикл и выходим из него через <code class="i">break</code>.</p></div>
+    <div><h3>val x = when {…}</h3><p>Значение ветки — её последнее выражение. Если when возвращает значение, нужен <code class="i">else</code>.</p></div>
+    <div><h3>Выноси в функции</h3><p>Осмысленные куски кода — в отдельные функции с понятным именем (<code class="i">registerNewItem</code>). Метод становится короче и понятнее.</p></div>
+    <div><h3>Горячие клавиши</h3><p><kbd>Ctrl</kbd>+<kbd>O</kbd> — переопределить метод. <kbd>Ctrl</kbd>+<kbd>C</kbd> / <kbd>Ctrl</kbd>+<kbd>V</kbd> на классе — копия с новым именем (Mac: <kbd>Cmd</kbd>).</p></div>
+  </div>
+
+  <div class="note ok" style="margin-top:20px"><b class="h">Советы автора</b>
+    <p>• Если не получилось решить самостоятельно — после просмотра решения <b>удали весь код и напиши заново</b>, чтобы материал отложился.</p>
+    <p>• Если после разбора видно, что твой код можно улучшить, — не ленись и перепиши его оптимальнее.</p>
+    <p>• Иди дальше, только когда сможешь написать эту программу <b>без подсказок</b>: дальше материал будет сложнее, а основы ООП должны быть уверенными. Если что-то забылось — пересмотри соответствующие уроки.</p>
+  </div>
+</section>
+
+<footer>Kotlin · урок 3.13 · Практика: создание бухгалтера. Метод super</footer>
+</main>
+
+<script>
+/* ---------- подсветка Kotlin ---------- */
+(function(){
+  const KW = /^(package|class|open|override|fun|val|var|while|when|else|if|break|true|false|super|this|return|private)$/;
+  const re = /(\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*")|(\b[A-Za-z_]\w*\b)(?=\s*\()|(\b[A-Za-z_]\w*\b)|(\b\d+(?:\.\d+)?f?\b)/g;
+  const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  document.querySelectorAll("pre.kt").forEach(pre=>{
+    const file = pre.querySelector(".file");
+    let fileHTML = "";
+    if (file){ fileHTML = file.outerHTML; file.remove(); }
+    const src = pre.textContent;
+    let out = "", last = 0, m;
+    while ((m = re.exec(src))){
+      out += esc(src.slice(last, m.index));
+      const t = esc(m[0]);
+      if (m[1]) out += '<span class="c">'+t+'</span>';
+      else if (m[2]) out += '<span class="s">'+t+'</span>';
+      else if (m[3]) out += KW.test(m[3]) ? '<span class="k">'+t+'</span>' : (/^[A-Z]/.test(m[3]) ? '<span class="t">'+t+'</span>' : '<span class="f">'+t+'</span>');
+      else if (m[4]) out += KW.test(m[4]) ? '<span class="k">'+t+'</span>' : (/^[A-Z]/.test(m[4]) ? '<span class="t">'+t+'</span>' : t);
+      else if (m[5]) out += '<span class="num">'+t+'</span>';
+      last = re.lastIndex;
+    }
+    out += esc(src.slice(last));
+    pre.innerHTML = fileHTML + out;
+  });
+})();
+
+/* ---------- симулятор бухгалтера ---------- */
+(function(){
+  const out = document.getElementById("simOut");
+  const form = document.getElementById("simForm");
+  const input = document.getElementById("simInput");
+  const PROMPT = {
+    op:"Enter the operation code. 0 - exit, 1 - register new item: ",
+    type:"Enter the product type. 0 - Food, 1 - Appliance, 2 - Shoe ",
+    name:"Enter the product name: ",
+    brand:"Enter the product brand: ",
+    price:"Enter the product price: ",
+    caloric:"Enter the caloric: ",
+    wattage:"Enter the wattage: ",
+    size:"Enter the size: "
+  };
+  let state, d, line;
+
+  function el(cls, text){ const s=document.createElement("span"); if(cls) s.className=cls; s.textContent=text; return s; }
+  function write(text, cls){ line.appendChild(el(cls, text)); scroll(); }
+  function newline(){ line = document.createElement("div"); out.appendChild(line); }
+  function scroll(){ out.scrollTop = out.scrollHeight; }
+  function ask(s){ state = s; newline(); write(PROMPT[s]); }
+  function isInt(v){ return /^[+-]?\d+$/.test(v.trim()) && Math.abs(+v) <= 2147483647; }
+  function isFloat(v){ return /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?[fFdD]?$/.test(v.trim()); }
+  function fmtFloat(v){ const n = parseFloat(v); return Number.isInteger(n) ? n.toFixed(1) : String(Math.fround(n) === n ? n : +Math.fround(n).toPrecision(7)); }
+  function crash(v){
+    newline(); write('Exception in thread "main" java.lang.NumberFormatException: For input string: "'+v+'"', "err");
+    newline(); write("— программа упала: readln().toInt() / toFloat() не смог разобрать ввод —", "sys");
+    end();
+  }
+  function end(){ state = "end"; input.disabled = true; input.placeholder = "нажми «Перезапустить»"; }
+  function start(){
+    out.innerHTML = ""; d = {}; input.disabled = false; input.placeholder = "введи значение и нажми Enter";
+    newline(); write("Director: пьёт кофе · Consultant: обслуживает клиентов · Secretary: отвечает на звонки…", "sys");
+    newline(); write("Accountant начинает работу:", "sys");
+    ask("op");
+  }
+
+  form.addEventListener("submit", e=>{
+    e.preventDefault();
+    if (state === "end") return;
+    const v = input.value; input.value = "";
+    write(v, "in");
+    switch(state){
+      case "op":
+        if (!isInt(v)) return crash(v);
+        if (+v === 0){ newline(); write("— цикл прерван через break, программа завершена —","sys"); return end(); }
+        if (+v === 1) return ask("type");
+        newline(); write("Sorry, go home"); return ask("op");
+      case "type":
+        if (!isInt(v)) return crash(v);
+        d.type = +v; return ask("name");
+      case "name": d.name = v; return ask("brand");
+      case "brand": d.brand = v; return ask("price");
+      case "price":
+        if (!isInt(v)) return crash(v);
+        d.price = +v;
+        return ask(d.type === 0 ? "caloric" : d.type === 1 ? "wattage" : "size");
+      case "caloric": case "wattage":
+        if (!isInt(v)) return crash(v);
+        return card(state === "caloric" ? "Caloric: "+(+v) : "Wattage: "+(+v), state === "caloric" ? "FoodCard" : "ApplianceCard");
+      case "size":
+        if (!isFloat(v)) return crash(v);
+        return card("Size: "+fmtFloat(v), "ShoeCard");
+    }
+  });
+  function card(extra, cls){
+    newline(); write("Name: "+d.name+" Brand: "+d.brand+" Price: "+d.price+" "+extra, "card");
+    write("   // "+cls+(d.type>2||d.type<0 ? " — сработал else" : ""), "sys");
+    d = {}; ask("op");
+  }
+  document.getElementById("simReset").addEventListener("click", ()=>{ start(); input.focus(); });
+  start();
+})();
+</script>
+</body>
+</html>

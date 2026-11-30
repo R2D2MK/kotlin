@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kotlin 4.14 — Try/Catch</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #e8eaed;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 920px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.18);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #4c566a 0%, #bf616a 100%);
+            color: #eceff4;
+            padding: 38px 30px;
+            text-align: center;
+        }
+        .header h1 { font-size: 2.0em; margin-bottom: 10px; }
+        .header p { font-size: 1.1em; opacity: 0.9; }
+        .header .badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.4);
+            padding: 6px 16px;
+            border-radius: 20px;
+            margin-top: 14px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+        .content { padding: 40px 30px; }
+        .section { margin-bottom: 35px; }
+        .section h2 {
+            color: #3b4252;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #88c0d0;
+        }
+        .idea-box {
+            background: #eceff4;
+            border-left: 4px solid #5e81ac;
+            padding: 18px;
+            margin: 15px 0;
+            border-radius: 4px;
+            color: #2e3440;
+            line-height: 1.6;
+        }
+        .key-idea {
+            background: #eceff4;
+            border-left: 5px solid #88c0d0;
+            padding: 18px;
+            margin: 15px 0;
+            border-radius: 4px;
+            color: #2e3440;
+            line-height: 1.6;
+            font-weight: 600;
+        }
+        .code-block {
+            background: #2b2b2b;
+            color: #a9b7c6;
+            padding: 22px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'JetBrains Mono', 'Consolas', monospace;
+            font-size: 0.87em;
+            line-height: 1.6;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.3);
+            white-space: pre;
+            tab-size: 4;
+        }
+        .code-block .keyword  { color: #cc7832; font-weight: bold; }
+        .code-block .string   { color: #6a8759; }
+        .code-block .comment  { color: #808080; font-style: italic; }
+        .code-block .function { color: #ffc66d; }
+        .code-block .type     { color: #a9b7c6; }
+        .code-block .num      { color: #6897bb; }
+        .code-block .exc      { color: #bf616a; font-weight: bold; }
+        .inline-code {
+            background: #e5e9f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #bf616a;
+            font-size: 0.9em;
+        }
+        .danger-card {
+            background: #f7eef0;
+            border: 2px solid #bf616a;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .danger-card h3 { color: #bf616a; margin: 0 0 10px; }
+        .safe-card {
+            background: #edf3ed;
+            border: 2px solid #a3be8c;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .safe-card h3 { color: #5a7a4f; margin: 0 0 10px; }
+        .rule-card {
+            background: #f7f3e8;
+            border: 1px solid #d0a850;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .rule-card h3 { color: #a07d2c; margin: 0 0 8px; }
+        .hierarchy {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0;
+            margin: 18px 0;
+        }
+        .h-level {
+            background: #eceff4;
+            border: 1px solid #88c0d0;
+            border-radius: 8px;
+            padding: 10px 20px;
+            text-align: center;
+            min-width: 260px;
+            font-family: 'Consolas', monospace;
+            color: #2e3440;
+        }
+        .h-level.root { background: #f7eef0; border-color: #bf616a; font-weight: bold; }
+        .h-arrow { color: #88c0d0; font-size: 1.2em; line-height: 1.4; }
+        .h-row { display: flex; gap: 10px; }
+        .table-wrapper { overflow-x: auto; margin: 20px 0; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+        }
+        table th {
+            background: #4c566a;
+            color: #eceff4;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        table td { padding: 12px; border-bottom: 1px solid #e5e9f0; vertical-align: top; line-height: 1.5; }
+        table tr:hover { background: #f5f7fa; }
+        table .mono { font-family: 'Consolas', monospace; color: #bf616a; }
+        .key-points {
+            background: #eceff4;
+            border-left: 4px solid #5e81ac;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .key-points h3 { color: #3b4252; margin-bottom: 12px; margin-top: 0; }
+        .key-points ul { list-style: none; padding-left: 0; }
+        .key-points li {
+            padding: 8px 0;
+            padding-left: 28px;
+            position: relative;
+            color: #2e3440;
+            line-height: 1.5;
+        }
+        .key-points li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #5e81ac;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        .deep-card {
+            background: #313845;
+            color: #d8dee9;
+            border-radius: 8px;
+            padding: 22px;
+            margin: 15px 0;
+        }
+        .deep-card h3 { color: #88c0d0; margin: 0 0 12px; }
+        .deep-card p { line-height: 1.7; margin-bottom: 10px; }
+        .deep-card .dc-inline {
+            background: rgba(255,255,255,0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #ebcb8b;
+        }
+        .interview-card {
+            background: #2e3440;
+            color: #d8dee9;
+            border-radius: 8px;
+            padding: 22px;
+            margin: 15px 0;
+        }
+        .interview-card h3 { color: #a3be8c; margin: 0 0 12px; }
+        .interview-card p { line-height: 1.7; margin-bottom: 10px; }
+        .interview-card .ic-inline {
+            background: rgba(255,255,255,0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #ebcb8b;
+        }
+        .footer {
+            background: #eceff4;
+            padding: 30px;
+            text-align: center;
+            color: #4c566a;
+            border-top: 1px solid #d8dee9;
+        }
+        .footer-note {
+            background: white;
+            border: 1px solid #5e81ac;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            color: #3b4252;
+            line-height: 1.7;
+            text-align: left;
+        }
+        .footer-note h3 { margin-bottom: 10px; text-align: center; color: #5e81ac; }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <div class="header">
+        <h1>🛡️ Try / Catch</h1>
+        <p>Kotlin 4.14 — исключения: бросить, поймать, обработать</p>
+        <div class="badge">🎤 Базовая тема — спрашивают везде</div>
+    </div>
+
+    <div class="content">
+
+        <!-- Что такое исключение -->
+        <div class="section">
+            <h2>💥 Что такое исключение</h2>
+            <div class="idea-box">
+                Исключение (Exception) — нештатная ситуация во время работы программы. Когда она возникает, говорят «было брошено исключение». Программа останавливается и в консоли появляются красные строки со словом <span class="inline-code">Exception</span>.
+            </div>
+            <div class="key-idea">
+                🔑 Исключения — это обычные классы. У них есть иерархия наследования. Объект исключения можно создать, бросить, поймать и работать с ним как с любым другим объектом.
+            </div>
+
+            <h3>Иерархия исключений</h3>
+            <div class="hierarchy">
+                <div class="h-level root">Throwable</div>
+                <div class="h-arrow">↓</div>
+                <div class="h-level">Exception</div>
+                <div class="h-arrow">↓</div>
+                <div class="h-level">RuntimeException</div>
+                <div class="h-arrow">↓</div>
+                <div class="h-row">
+                    <div class="h-level">ArithmeticException</div>
+                    <div class="h-level">NumberFormatException</div>
+                    <div class="h-level">ArrayIndexOutOfBoundsException</div>
+                </div>
+            </div>
+            <div class="idea-box">
+                На вершине — <span class="inline-code">Throwable</span>. Всё остальное наследуется от него. Именно поэтому если указать <span class="inline-code">Throwable</span> в блоке catch — поймаются абсолютно все исключения.
+            </div>
+        </div>
+
+        <!-- throw -->
+        <div class="section">
+            <h2>🚀 Бросить исключение — throw</h2>
+            <pre class="code-block"><span class="comment">// Создание объекта — программа НЕ падает (просто объект в памяти)</span>
+<span class="keyword">val</span> e = <span class="exc">ArithmeticException</span>(<span class="string">"You can't divide by zero"</span>)
+
+<span class="comment">// Бросить исключение — программа ОСТАНАВЛИВАЕТСЯ здесь</span>
+<span class="keyword">throw</span> <span class="exc">ArithmeticException</span>(<span class="string">"You can't divide by zero"</span>)
+
+<span class="function">println</span>(<span class="string">"Этот код никогда не выполнится"</span>)   <span class="comment">// недостижимый код</span></pre>
+            <div class="danger-card">
+                <h3>⚠️ Важно: создать ≠ бросить</h3>
+                <span class="inline-code">val e = ArithmeticException(...)</span> — просто создаёт объект, программа продолжает работать.<br>
+                <span class="inline-code">throw ArithmeticException(...)</span> — бросает его, программа останавливается на этой строке.
+            </div>
+            <div class="idea-box">
+                Некоторые исключения программа бросает сама (деление на 0 → <span class="inline-code">ArithmeticException</span>, неверный ввод → <span class="inline-code">NumberFormatException</span>). Некоторые бросаем мы сами через <span class="inline-code">throw</span> — для защитной проверки ещё до опасной операции.
+            </div>
+        </div>
+
+        <!-- try-catch -->
+        <div class="section">
+            <h2>🛡️ Поймать исключение — try/catch</h2>
+            <pre class="code-block"><span class="keyword">try</span> {
+    <span class="keyword">val</span> a = <span class="function">readln</span>().<span class="function">toInt</span>()
+    <span class="keyword">val</span> b = <span class="function">readln</span>().<span class="function">toInt</span>()
+    <span class="function">println</span>(a / b)                    <span class="comment">// может бросить ArithmeticException</span>
+} <span class="keyword">catch</span> (exception: <span class="exc">ArithmeticException</span>) {
+    <span class="function">println</span>(<span class="string">"Нельзя делить на ноль"</span>)   <span class="comment">// программа НЕ падает</span>
+} <span class="keyword">catch</span> (exception: <span class="exc">NumberFormatException</span>) {
+    <span class="function">println</span>(<span class="string">"Неверный формат ввода"</span>)
+} <span class="keyword">catch</span> (exception: <span class="exc">Throwable</span>) {
+    <span class="function">println</span>(<span class="string">"Общая ошибка"</span>)             <span class="comment">// родительский — всегда ПОСЛЕДНИЙ</span>
+}
+
+<span class="function">println</span>(<span class="string">"После try-catch"</span>)            <span class="comment">// выполнится в любом случае</span></pre>
+
+            <div class="safe-card">
+                <h3>✅ Как работает try/catch</h3>
+                Выполняется код в блоке <span class="inline-code">try</span>. Если исключение не возникло — блоки <span class="inline-code">catch</span> пропускаются. Если возникло — программа не падает, а переходит в подходящий <span class="inline-code">catch</span>. Код после всей конструкции выполняется в любом случае.
+            </div>
+
+            <div class="rule-card">
+                <h3>⚠️ Порядок catch — важен!</h3>
+                Блоки <span class="inline-code">catch</span> проверяются <strong>сверху вниз</strong>. Первый подходящий срабатывает, остальные пропускаются. Если поставить <span class="inline-code">Throwable</span> первым — он поймает всё, нижние блоки никогда не сработают. <strong>Родительский тип — всегда последний.</strong>
+            </div>
+        </div>
+
+        <!-- ДЗ -->
+        <div class="section">
+            <h2>📦 ДЗ: ArrayIndexOutOfBoundsException</h2>
+            <div class="idea-box">
+                <strong>Что это:</strong> выбрасывается при обращении к элементу массива/коллекции по индексу, которого не существует. Если в массиве 3 элемента (индексы 0, 1, 2), то обращение к индексу 3 или 5 → исключение.
+            </div>
+            <pre class="code-block"><span class="keyword">try</span> {
+    <span class="keyword">val</span> array = <span class="function">arrayOf</span>(<span class="string">"A"</span>, <span class="string">"B"</span>, <span class="string">"C"</span>)   <span class="comment">// размер 3, индексы 0..2</span>
+    <span class="keyword">val</span> input = <span class="function">readln</span>().<span class="function">toInt</span>()
+    <span class="function">println</span>(array[input])              <span class="comment">// если input >= 3 → исключение</span>
+} <span class="keyword">catch</span> (exception: <span class="exc">ArrayIndexOutOfBoundsException</span>) {
+    <span class="function">println</span>(<span class="string">"Ошибка: индекс не существует"</span>)
+}</pre>
+            <div class="idea-box">
+                🔑 Это ДЗ было необычным: не просто написать код, но и <strong>самостоятельно загуглить</strong> незнакомое исключение. Это важный навык — в реальной работе часто встречаешь ошибки, которые нужно уметь искать и читать. <span class="inline-code">ArrayIndexOutOfBoundsException</span> — одна из самых частых.
+            </div>
+        </div>
+
+        <!-- Таблица исключений -->
+        <div class="section">
+            <h2>📋 Частые исключения — что означают</h2>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr><th>Исключение</th><th>Когда возникает</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td class="mono">ArithmeticException</td><td>деление на ноль</td></tr>
+                        <tr><td class="mono">NumberFormatException</td><td>попытка преобразовать строку "abc" в число</td></tr>
+                        <tr><td class="mono">ArrayIndexOutOfBoundsException</td><td>обращение к индексу за пределами массива</td></tr>
+                        <tr><td class="mono">NullPointerException</td><td>вызов метода у null (4.12)</td></tr>
+                        <tr><td class="mono">ClassCastException</td><td>неверное приведение типов через as (4.8)</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Глубже -->
+        <div class="section">
+            <h2>🔬 Когда использовать try/catch</h2>
+            <div class="deep-card">
+                <h3>Не везде — только там, где проверка сложна или невозможна</h3>
+                <p>
+                    Если можно легко проверить входные данные (<span class="dc-inline">if (b == 0)</span>) — делайте так, это чище. Try/catch нужен там, где проверка сложная или невозможна: например, чтобы узнать, является ли строка числом, пришлось бы проверять каждый символ вручную. Гораздо проще обернуть <span class="dc-inline">toInt()</span> в try/catch.
+                </p>
+                <p>
+                    <strong>Горячая клавиша IDE:</strong> выдели код → <span class="dc-inline">Ctrl+Alt+T</span> (Win) или <span class="dc-inline">Cmd+Option+T</span> (Mac) → «Surround with try/catch» — IDE сама создаст блок с нужным типом исключения.
+                </p>
+            </div>
+        </div>
+
+        <!-- Итог -->
+        <div class="section">
+            <h2>📊 Что важно из урока</h2>
+            <div class="key-points">
+                <ul>
+                    <li>Исключения — обычные классы с иерархией (вершина: <span class="inline-code">Throwable</span>)</li>
+                    <li>Создать объект исключения ≠ бросить его</li>
+                    <li><span class="inline-code">throw</span> — бросает исключение, программа останавливается</li>
+                    <li><span class="inline-code">try { ... } catch (e: Type) { ... }</span> — поймать и обработать</li>
+                    <li>Несколько <span class="inline-code">catch</span> — проверяются сверху вниз, первый подходящий срабатывает</li>
+                    <li>Родительский тип (<span class="inline-code">Throwable</span>/<span class="inline-code">Exception</span>) — всегда <strong>последним</strong></li>
+                    <li>Код после try/catch выполняется в любом случае</li>
+                    <li><span class="inline-code">ArrayIndexOutOfBoundsException</span> — при обращении к несуществующему индексу</li>
+                    <li>Try/catch — не везде, а там где проверка сложна или невозможна</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Собеседование -->
+        <div class="section">
+            <h2>🎤 Вопрос с собеседования</h2>
+            <div class="interview-card">
+                <h3>«Что такое исключения и как работает try/catch?»</h3>
+                <p>
+                    Исключения — иерархия классов для описания нештатных ситуаций. Вершина иерархии — <span class="ic-inline">Throwable</span>. Бросаются через <span class="ic-inline">throw</span> (явно или автоматически при ошибке), обрабатываются через <span class="ic-inline">try/catch</span>.
+                </p>
+                <p>
+                    В блоке <span class="ic-inline">try</span> — опасный код. Если возникает исключение, управление передаётся в первый подходящий <span class="ic-inline">catch</span>. Блоки проверяются сверху вниз — поэтому родительские типы ставятся последними, иначе дочерние никогда не сработают.
+                </p>
+                <p>
+                    <strong>Когда использовать:</strong> когда проверку выполнить сложно или невозможно (например, парсинг строки в число). Если проверить легко (<span class="ic-inline">if (b == 0)</span>) — лучше проверять явно.
+                </p>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="footer">
+        <h2 style="color: #3b4252;">🏁 Итог</h2>
+        <div class="footer-note">
+            <h3>Падение программы — не магия</h3>
+            Один из главных инсайтов урока: аварийное завершение программы — это просто реакция на брошенное исключение. Ничего непоправимого. Ты можешь бросить исключение сам, поймать чужое, обработать его и продолжить работу. Это инструмент, а не катастрофа.
+            <br><br>
+            И ещё одно: умение гуглить исключения — такой же важный навык, как умение их писать. В карьере разработчика ты будешь встречать незнакомые исключения постоянно, и первый шаг всегда один — прочитать его название и найти, в каких случаях оно возникает. Этому ДЗ учило именно этому.
+        </div>
+        <p style="margin-top: 20px; color: #88909e;">Kotlin 4.14 | Try/Catch | далее — Nothing в 4.15 | 2026</p>
+    </div>
+
+</div>
+</body>
+</html>

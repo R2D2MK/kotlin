@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kotlin 3.21 — Практика: Памятка</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0f766e 0%, #0ea5e9 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0f766e 0%, #0ea5e9 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+        .header h1 { font-size: 2.2em; margin-bottom: 10px; text-shadow: 2px 2px 4px rgba(0,0,0,0.2); }
+        .header p { font-size: 1.15em; opacity: 0.95; }
+
+        .badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.25);
+            border: 1px solid rgba(255,255,255,0.5);
+            padding: 6px 16px;
+            border-radius: 20px;
+            margin-top: 12px;
+            font-weight: bold;
+            font-size: 0.95em;
+        }
+
+        .content { padding: 40px 30px; }
+        .section { margin-bottom: 35px; }
+
+        .section h2 {
+            color: #0f766e;
+            font-size: 1.6em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #0ea5e9;
+        }
+
+        .task-label {
+            display: inline-block;
+            background: #0f766e;
+            color: white;
+            padding: 3px 12px;
+            border-radius: 6px;
+            font-size: 0.85em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .code-block {
+            background: #2b2b2b;
+            color: #a9b7c6;
+            padding: 22px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.6;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3);
+            white-space: pre;
+            tab-size: 4;
+        }
+        .code-block .keyword { color: #cc7832; font-weight: bold; }
+        .code-block .string { color: #6a8759; }
+        .code-block .comment { color: #808080; font-style: italic; }
+        .code-block .function { color: #ffc66d; }
+        .code-block .type { color: #a9b7c6; }
+        .code-block .num { color: #6897bb; }
+
+        .inline-code {
+            background: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #d63384;
+            font-size: 0.9em;
+        }
+
+        .idea-box {
+            background: #ecfeff;
+            border-left: 4px solid #0ea5e9;
+            padding: 18px;
+            margin: 15px 0;
+            border-radius: 4px;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .lesson-card {
+            background: #f0fdfa;
+            border: 2px solid #0f766e;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .lesson-card h3 { color: #0f766e; margin-bottom: 8px; font-size: 1.05em; }
+
+        .table-wrapper { overflow-x: auto; margin: 20px 0; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        table th {
+            background: #0f766e;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        table td { padding: 12px; border-bottom: 1px solid #eee; vertical-align: top; }
+        table tr:hover { background: #f8f9fa; }
+
+        .key-points {
+            background: #ecfeff;
+            border-left: 4px solid #0ea5e9;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .key-points h3 { color: #0f766e; margin-bottom: 12px; }
+        .key-points ul { list-style: none; padding-left: 0; }
+        .key-points li {
+            padding: 8px 0;
+            padding-left: 28px;
+            position: relative;
+            color: #333;
+            line-height: 1.5;
+        }
+        .key-points li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #0f766e;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 30px;
+            text-align: center;
+            color: #666;
+            border-top: 1px solid #eee;
+        }
+        .footer-win {
+            background: #f0fdfa;
+            border: 2px solid #0f766e;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            color: #0f766e;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Практика: Абстрактные классы</h1>
+            <p>Kotlin 3.21 — памятка по тренировке</p>
+            <div class="badge">✅ Все 3 задания пройдены самостоятельно</div>
+        </div>
+
+        <div class="content">
+
+            <!-- Задание 1 -->
+            <div class="section">
+                <div class="task-label">ЗАДАНИЕ 1 · база</div>
+                <h2>🐾 Animal → Dog, Cat</h2>
+                <p style="color:#555; margin-bottom:10px;">Навык: абстрактный класс + абстрактный метод + override.</p>
+                <pre class="code-block"><span class="keyword">abstract</span> <span class="keyword">class</span> <span class="type">Animal</span>(<span class="keyword">val</span> name: <span class="type">String</span>) {
+    <span class="keyword">abstract</span> <span class="keyword">fun</span> <span class="function">sound</span>(): <span class="type">String</span>
+}
+
+<span class="keyword">class</span> <span class="type">Dog</span>(name: <span class="type">String</span>) : <span class="type">Animal</span>(name) {   <span class="comment">// name без val — просто пробрасываем</span>
+    <span class="keyword">override</span> <span class="keyword">fun</span> <span class="function">sound</span>(): <span class="type">String</span> = <span class="string">"Гав"</span>
+}
+
+<span class="keyword">class</span> <span class="type">Cat</span>(name: <span class="type">String</span>) : <span class="type">Animal</span>(name) {
+    <span class="keyword">override</span> <span class="keyword">fun</span> <span class="function">sound</span>(): <span class="type">String</span> = <span class="string">"Мяу"</span>
+}</pre>
+                <div class="lesson-card">
+                    <h3>🔑 Главный урок</h3>
+                    <span class="inline-code">val name</span> в родителе = свойство класса. <span class="inline-code">name</span> в наследнике (без <span class="inline-code">val</span>) = просто параметр, который пробрасываем в родителя. Дублировать <span class="inline-code">val</span> нельзя — будет конфликт.
+                </div>
+            </div>
+
+            <!-- Задание 2 -->
+            <div class="section">
+                <div class="task-label">ЗАДАНИЕ 2 · средний</div>
+                <h2>📨 Notification → Email, SMS</h2>
+                <p style="color:#555; margin-bottom:10px;">Навык: разница <strong>abstract vs open</strong> + super + protected.</p>
+                <pre class="code-block"><span class="keyword">abstract</span> <span class="keyword">class</span> <span class="type">Notification</span>(<span class="keyword">protected</span> <span class="keyword">val</span> recipient: <span class="type">String</span>) {
+    <span class="keyword">abstract</span> <span class="keyword">fun</span> <span class="function">channel</span>(): <span class="type">String</span>          <span class="comment">// общей логики нет → abstract</span>
+
+    <span class="keyword">open</span> <span class="keyword">fun</span> <span class="function">send</span>(message: <span class="type">String</span>) {            <span class="comment">// общая логика ЕСТЬ → open с телом</span>
+        <span class="function">println</span>(<span class="string">"Отправляю через </span>${<span class="function">channel</span>()}<span class="string"> для </span>$recipient<span class="string">: </span>$message<span class="string">"</span>)
+    }
+
+    <span class="keyword">protected</span> <span class="keyword">fun</span> <span class="function">mask</span>(text: <span class="type">String</span>): <span class="type">String</span> = text.<span class="function">take</span>(<span class="num">3</span>) + <span class="string">"***"</span>
+}
+
+<span class="keyword">class</span> <span class="type">EmailNotification</span>(recipient: <span class="type">String</span>) : <span class="type">Notification</span>(recipient) {
+    <span class="keyword">override</span> <span class="keyword">fun</span> <span class="function">channel</span>(): <span class="type">String</span> = <span class="string">"Email"</span>
+    <span class="comment">// send() НЕ трогаем — наследуем как есть</span>
+}
+
+<span class="keyword">class</span> <span class="type">SmsNotification</span>(recipient: <span class="type">String</span>) : <span class="type">Notification</span>(recipient) {
+    <span class="keyword">override</span> <span class="keyword">fun</span> <span class="function">channel</span>(): <span class="type">String</span> = <span class="string">"SMS"</span>
+    <span class="keyword">override</span> <span class="keyword">fun</span> <span class="function">send</span>(message: <span class="type">String</span>) {
+        <span class="keyword">super</span>.<span class="function">send</span>(<span class="function">mask</span>(message))      <span class="comment">// дополняем родителя через super</span>
+    }
+}</pre>
+                <div class="lesson-card">
+                    <h3>🔑 Главный урок (ядро всей темы)</h3>
+                    <span class="inline-code">Email</span> просто наследует <span class="inline-code">send()</span>. <span class="inline-code">SMS</span> его переопределяет и зовёт <span class="inline-code">super.send(...)</span>. Вот она, разница: <strong>open</strong> = есть что переиспользовать через <span class="inline-code">super</span>; <strong>abstract</strong> = переиспользовать нечего, каждый пишет с нуля.
+                </div>
+                <div class="idea-box">
+                    💡 <strong>Строки:</strong> <span class="inline-code">text.take(3)</span> = «взять первые 3 символа», возвращает <span class="inline-code">String</span>. А <span class="inline-code">text[0]</span> вернул бы один <span class="inline-code">Char</span> — для подстроки не годится.
+                </div>
+            </div>
+
+            <!-- Задание 3 -->
+            <div class="section">
+                <div class="task-label">ЗАДАНИЕ 3 · связка</div>
+                <h2>🏦 BankAccount → Basic, Premium</h2>
+                <p style="color:#555; margin-bottom:10px;">Навык: инкапсуляция (private поле) + абстракция в одном классе.</p>
+                <pre class="code-block"><span class="keyword">abstract</span> <span class="keyword">class</span> <span class="type">BankAccount</span>(<span class="keyword">private</span> <span class="keyword">var</span> balance: <span class="type">Int</span>) {
+    <span class="keyword">fun</span> <span class="function">deposit</span>(amount: <span class="type">Int</span>) {
+        <span class="keyword">if</span> (amount > <span class="num">0</span>) balance += amount   <span class="comment">// меняет поле, ничего не возвращает</span>
+    }
+
+    <span class="keyword">fun</span> <span class="function">getBalance</span>(): <span class="type">Int</span> = balance       <span class="comment">// единственный, кто возвращает</span>
+
+    <span class="keyword">abstract</span> <span class="keyword">fun</span> <span class="function">monthlyFee</span>(): <span class="type">Int</span>          <span class="comment">// у каждого счёта своя комиссия</span>
+
+    <span class="keyword">fun</span> <span class="function">applyMonthlyFee</span>() {
+        balance -= <span class="function">monthlyFee</span>()             <span class="comment">// apply = ПРИМЕНИТЬ = списать с поля</span>
+    }
+}
+
+<span class="keyword">class</span> <span class="type">BasicAccount</span>(balance: <span class="type">Int</span>) : <span class="type">BankAccount</span>(balance) {
+    <span class="keyword">override</span> <span class="keyword">fun</span> <span class="function">monthlyFee</span>(): <span class="type">Int</span> = <span class="num">100</span>
+}
+
+<span class="keyword">class</span> <span class="type">PremiumAccount</span>(balance: <span class="type">Int</span>) : <span class="type">BankAccount</span>(balance) {
+    <span class="keyword">override</span> <span class="keyword">fun</span> <span class="function">monthlyFee</span>(): <span class="type">Int</span> = <span class="num">0</span>
+}</pre>
+                <div class="lesson-card">
+                    <h3>🔑 Главный урок</h3>
+                    Методы, которые <strong>меняют состояние</strong> (<span class="inline-code">deposit</span>, <span class="inline-code">applyMonthlyFee</span>) правят поле и <strong>ничего не возвращают</strong>. Возвращает только «читающий» <span class="inline-code">getBalance()</span>. Ловушка была: <span class="inline-code">return balance - monthlyFee()</span> считает, но не списывает.
+                </div>
+            </div>
+
+            <!-- Сводка навыков -->
+            <div class="section">
+                <h2>📊 Что закрепил за тренировку</h2>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Навык</th>
+                                <th>Где проявился</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><span class="inline-code">abstract class</span> нельзя создать</td><td>Animal, Notification, BankAccount</td></tr>
+                            <tr><td><span class="inline-code">abstract fun</span> — обязан реализовать</td><td>sound(), channel(), monthlyFee()</td></tr>
+                            <tr><td><span class="inline-code">override</span></td><td>во всех наследниках</td></tr>
+                            <tr><td><strong>abstract vs open</strong> + <span class="inline-code">super</span></td><td>SmsNotification.send()</td></tr>
+                            <tr><td><span class="inline-code">protected</span> доступен наследнику</td><td>mask(), recipient</td></tr>
+                            <tr><td>Проброс параметра без <span class="inline-code">val</span></td><td>name, recipient, balance</td></tr>
+                            <tr><td>Инкапсуляция + абстракция вместе</td><td>BankAccount (private var balance)</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Частые опечатки -->
+            <div class="section">
+                <h2>⚠️ Свои частые опечатки (на заметку)</h2>
+                <div class="key-points">
+                    <ul>
+                        <li><span class="inline-code">bstract</span> вместо <span class="inline-code">abstract</span> — терялась первая буква (несколько раз). Глаз уже научился ловить.</li>
+                        <li>Читать ВСЕГДА <strong>первую</strong> ошибку компилятора — одна опечатка роняет каскад ложных ошибок ниже.</li>
+                        <li>Не путать <strong>что передаём в конструктор</strong>: recipient (кому), а не канал.</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="footer">
+            <h2 style="color: #0f766e;">🏆 Итог тренировки</h2>
+            <div class="footer-win">
+                Все три задания решены <strong>самостоятельно</strong>, с минимумом подсказок.<br><br>
+                Два момента сделал <strong>сам, без наводки:</strong> применил <span class="inline-code">take(3)</span> для строк и сразу понял логику «метод меняет поле, а не возвращает».<br><br>
+                <strong>Это уже не повторение за образцом — это понимание механики.</strong>
+            </div>
+            <p style="margin-top: 20px; color: #999;">Kotlin 3.21 | Практика | Файл: practice_3_21_abstract.kt | 2026</p>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kotlin 3.23 — Класс Any и метод toString</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0891b2 0%, #4f46e5 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0891b2 0%, #4f46e5 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+        .header h1 { font-size: 2.2em; margin-bottom: 10px; text-shadow: 2px 2px 4px rgba(0,0,0,0.2); }
+        .header p { font-size: 1.15em; opacity: 0.95; }
+
+        .content { padding: 40px 30px; }
+        .section { margin-bottom: 35px; }
+
+        .section h2 {
+            color: #0891b2;
+            font-size: 1.6em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #4f46e5;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .idea-box {
+            background: #ecfeff;
+            border-left: 4px solid #0891b2;
+            padding: 18px;
+            margin: 15px 0;
+            border-radius: 4px;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .code-block {
+            background: #2b2b2b;
+            color: #a9b7c6;
+            padding: 22px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.6;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3);
+            white-space: pre;
+            tab-size: 4;
+        }
+        .code-block .keyword { color: #cc7832; font-weight: bold; }
+        .code-block .string { color: #6a8759; }
+        .code-block .comment { color: #808080; font-style: italic; }
+        .code-block .function { color: #ffc66d; }
+        .code-block .type { color: #a9b7c6; }
+        .code-block .num { color: #6897bb; }
+
+        .inline-code {
+            background: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #d63384;
+            font-size: 0.9em;
+        }
+
+        .output-block {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 16px;
+            border-radius: 8px;
+            font-family: 'JetBrains Mono', 'Consolas', monospace;
+            font-size: 0.85em;
+            line-height: 1.6;
+            margin: 12px 0;
+            white-space: pre-wrap;
+            word-break: break-all;
+            overflow-x: auto;
+        }
+        .output-block .muted { color: #6a9955; }
+
+        .shortcut {
+            display: inline-block;
+            background: #2b2b2b;
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-family: 'Consolas', monospace;
+            font-weight: bold;
+            border: 1px solid #555;
+            box-shadow: 0 2px 0 #555;
+            font-size: 0.95em;
+        }
+
+        .compare-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 15px 0;
+        }
+        @media (max-width: 600px) { .compare-grid { grid-template-columns: 1fr; } }
+        .bad-box { background: #fff5f5; border: 2px solid #ff6b6b; border-radius: 8px; padding: 15px; }
+        .bad-box .label { color: #ff6b6b; font-weight: bold; margin-bottom: 8px; }
+        .good-box { background: #f0fff4; border: 2px solid #38b000; border-radius: 8px; padding: 15px; }
+        .good-box .label { color: #2d8500; font-weight: bold; margin-bottom: 8px; }
+
+        .table-wrapper { overflow-x: auto; margin: 20px 0; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        table th {
+            background: #0891b2;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        table td { padding: 12px; border-bottom: 1px solid #eee; vertical-align: top; }
+        table tr:hover { background: #f8f9fa; }
+
+        .key-points {
+            background: #ecfeff;
+            border-left: 4px solid #0891b2;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .key-points h3 { color: #0891b2; margin-bottom: 12px; }
+        .key-points ul { list-style: none; padding-left: 0; }
+        .key-points li {
+            padding: 8px 0;
+            padding-left: 28px;
+            position: relative;
+            color: #333;
+            line-height: 1.5;
+        }
+        .key-points li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #0891b2;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .mentor-card {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            color: #e2e8f0;
+            border-radius: 8px;
+            padding: 24px;
+            margin: 15px 0;
+        }
+        .mentor-card h3 { color: #67e8f9; margin-bottom: 12px; font-size: 1.2em; }
+        .mentor-card h4 { color: #a5b4fc; margin: 16px 0 8px; font-size: 1.05em; }
+        .mentor-card p { line-height: 1.7; margin-bottom: 10px; }
+        .mentor-card .mc-inline {
+            background: rgba(255,255,255,0.12);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #fcd34d;
+        }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 30px;
+            text-align: center;
+            color: #666;
+            border-top: 1px solid #eee;
+        }
+        .footer-task {
+            background: #ecfeff;
+            border: 2px solid #0891b2;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            color: #0891b2;
+            line-height: 1.6;
+        }
+        .footer-task h3 { margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧬 Класс Any и метод toString</h1>
+            <p>Kotlin 3.23 — общий предок всех классов</p>
+        </div>
+
+        <div class="content">
+
+            <!-- Что увидели -->
+            <div class="section">
+                <h2>👀 С чего начали: странный вывод</h2>
+                <p style="color:#555; margin-bottom:10px;">Передали объект в <span class="inline-code">println</span> и посмотрели, что выведется:</p>
+                <pre class="code-block"><span class="keyword">fun</span> <span class="function">main</span>() {
+    <span class="keyword">val</span> accountant: <span class="type">Any</span> = <span class="type">Accountant</span>(id = <span class="num">101</span>, <span class="string">"Christian"</span>, <span class="num">30</span>)
+    <span class="function">println</span>(accountant)
+}</pre>
+                <p style="color:#555; margin:10px 0;">В консоли — нечто нечитаемое:</p>
+                <div class="output-block">corporation.Accountant<span class="muted">@4f3f5b24</span>
+       ↑ пакет.Класс      ↑ хэшкод объекта</div>
+                <div class="idea-box">
+                    Сначала <strong>пакет и класс</strong> (<span class="inline-code">corporation.Accountant</span>), потом <strong>@ и хэшкод</strong> — внутренний идентификатор объекта в памяти. Полезной информации ноль.
+                </div>
+            </div>
+
+            <!-- Откуда методы -->
+            <div class="section">
+                <h2>🔍 Откуда взялись методы, которые мы не писали</h2>
+                <p style="color:#555; margin-bottom:10px;">Поставили точку после объекта — и увидели методы <span class="inline-code">toString()</span>, <span class="inline-code">equals()</span>, <span class="inline-code">hashCode()</span>. Но мы их нигде не создавали. Откуда?</p>
+                <div class="idea-box">
+                    💡 <strong>Главное открытие темы:</strong> в Kotlin <strong>абсолютно все классы неявно наследуются от класса <span class="inline-code">Any</span></strong>. Это общий предок всех классов — даже если ты нигде не написал <span class="inline-code">: Any</span>, он там есть по умолчанию.
+                    <br><br>
+                    Именно от <span class="inline-code">Any</span> каждый класс получает три метода «в подарок»: <span class="inline-code">toString()</span>, <span class="inline-code">equals()</span>, <span class="inline-code">hashCode()</span>.
+                </div>
+                <pre class="code-block"><span class="comment">// эти две записи означают одно и то же:</span>
+<span class="keyword">class</span> <span class="type">Accountant</span> { ... }
+<span class="keyword">class</span> <span class="type">Accountant</span> : <span class="type">Any</span>() { ... }   <span class="comment">// : Any() подразумевается всегда</span></pre>
+            </div>
+
+            <!-- toString по умолчанию -->
+            <div class="section">
+                <h2>⚙️ Почему toString() выводит ерунду</h2>
+                <div class="idea-box">
+                    Тот нечитаемый вывод <span class="inline-code">пакет.Класс@хэшкод</span> — это и есть <strong>реализация <span class="inline-code">toString()</span> по умолчанию</strong>, доставшаяся от <span class="inline-code">Any</span>. Она ничего не знает о наших полях (<span class="inline-code">id</span>, <span class="inline-code">name</span>), поэтому печатает то, что знает: класс и адрес в памяти.
+                    <br><br>
+                    Чтобы выводить <strong>нужную</strong> информацию — метод нужно <strong>переопределить</strong>.
+                </div>
+            </div>
+
+            <!-- Переопределение -->
+            <div class="section">
+                <h2>✅ Переопределяем toString()</h2>
+                <p style="color:#555; margin-bottom:10px;">Нажимаем <span class="shortcut">Ctrl + O</span> → выбираем <span class="inline-code">toString</span> → IntelliJ вставит заготовку. Заполняем своими полями:</p>
+                <pre class="code-block"><span class="keyword">override</span> <span class="keyword">fun</span> <span class="function">toString</span>(): <span class="type">String</span> {
+    <span class="keyword">return</span> <span class="string">"Id: </span>$id<span class="string"> Name: </span>$name<span class="string"> Age: </span>$age<span class="string"> Position: </span>${position.title}<span class="string">"</span>
+}</pre>
+                <p style="color:#555; margin:10px 0;">Теперь <span class="inline-code">println(accountant)</span> выводит понятное:</p>
+                <div class="output-block">Id: 101 Name: Christian Age: 30 Position: Accountant</div>
+            </div>
+
+            <!-- toString вызывается сам -->
+            <div class="section">
+                <h2>🪄 toString() вызывается автоматически</h2>
+                <div class="idea-box">
+                    <span class="inline-code">println</span> умеет печатать только текст. Поэтому, получив объект, она <strong>сама</strong> зовёт у него <span class="inline-code">toString()</span>, чтобы превратить объект в строку. Писать <span class="inline-code">.toString()</span> вручную не нужно.
+                </div>
+                <div class="compare-grid">
+                    <div class="good-box">
+                        <div class="label">✅ Достаточно</div>
+                        <div class="inline-code">println(accountant)</div>
+                    </div>
+                    <div class="good-box">
+                        <div class="label">✅ То же самое (но длиннее)</div>
+                        <div class="inline-code">println(accountant.toString())</div>
+                    </div>
+                </div>
+                <p style="color:#555; margin-top:10px;">Обе строки дают одинаковый результат. Первая короче — её и используем.</p>
+            </div>
+
+            <!-- В родителе -->
+            <div class="section">
+                <h2>🏛️ Переопределяем в родителе — выгодно</h2>
+                <div class="idea-box">
+                    Если переопределить <span class="inline-code">toString()</span> в <strong>родительском классе</strong> <span class="inline-code">Worker</span> — все наследники получат эту реализацию автоматически. Не нужно дублировать код в каждом классе.
+                </div>
+                <pre class="code-block"><span class="keyword">open</span> <span class="keyword">fun</span> <span class="function">printInfo</span>() {
+    <span class="function">println</span>(<span class="keyword">this</span>)              <span class="comment">// this = текущий объект; println сам зовёт toString()</span>
+}
+
+<span class="keyword">override</span> <span class="keyword">fun</span> <span class="function">toString</span>(): <span class="type">String</span> {
+    <span class="keyword">return</span> <span class="string">"Id: </span>$id<span class="string"> Name: </span>$name<span class="string"> Age: </span>$age<span class="string"> Position: </span>${position.title}<span class="string">"</span>
+}</pre>
+                <div class="idea-box">
+                    💡 <strong>Фишка:</strong> <span class="inline-code">printInfo()</span> больше не дублирует строку вывода — он просто печатает <span class="inline-code">this</span>, а вся логика форматирования живёт в одном месте, в <span class="inline-code">toString()</span>. Меняешь формат один раз — меняется везде.
+                </div>
+            </div>
+
+            <!-- this -->
+            <div class="section">
+                <h2>🎯 Что такое this</h2>
+                <div class="idea-box">
+                    <span class="inline-code">this</span> — это <strong>сам объект</strong>, у которого сейчас вызвали метод. Если у тебя <span class="inline-code">accountant.printInfo()</span>, то внутри <span class="inline-code">printInfo()</span> слово <span class="inline-code">this</span> = тот самый <span class="inline-code">accountant</span>.
+                    <br><br>
+                    Поэтому <span class="inline-code">println(this)</span> = «напечатай меня самого» → <span class="inline-code">println</span> зовёт <span class="inline-code">this.toString()</span> → получаем красивую строку.
+                </div>
+            </div>
+
+            <!-- Три метода Any -->
+            <div class="section">
+                <h2>📋 Три метода от Any</h2>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Метод</th>
+                                <th>Зачем нужен</th>
+                                <th>По умолчанию</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="inline-code">toString()</span></td>
+                                <td>Представить объект в виде строки</td>
+                                <td>пакет.Класс@хэшкод</td>
+                            </tr>
+                            <tr>
+                                <td><span class="inline-code">equals()</span></td>
+                                <td>Сравнить два объекта на равенство</td>
+                                <td>Сравнивает по ссылке (тот же объект в памяти?)</td>
+                            </tr>
+                            <tr>
+                                <td><span class="inline-code">hashCode()</span></td>
+                                <td>Числовой «отпечаток» объекта</td>
+                                <td>Число на основе адреса в памяти</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p style="color:#555;">На этом уроке разбирали <span class="inline-code">toString()</span>; <span class="inline-code">equals()</span> и <span class="inline-code">hashCode()</span> — темы дальше.</p>
+            </div>
+
+            <!-- Главное -->
+            <div class="section">
+                <h2>⚡ Главное за урок</h2>
+                <div class="key-points">
+                    <ul>
+                        <li><span class="inline-code">Any</span> — общий предок ВСЕХ классов в Kotlin (наследуется неявно)</li>
+                        <li>От <span class="inline-code">Any</span> каждый класс получает <span class="inline-code">toString()</span>, <span class="inline-code">equals()</span>, <span class="inline-code">hashCode()</span></li>
+                        <li>Стандартный <span class="inline-code">toString()</span> выводит <span class="inline-code">пакет.Класс@хэшкод</span> — нечитаемо</li>
+                        <li>Переопределяем через <span class="inline-code">override</span> (<span class="shortcut">Ctrl + O</span>) — выводим нужные поля</li>
+                        <li><span class="inline-code">println(obj)</span> вызывает <span class="inline-code">toString()</span> сам — <span class="inline-code">.toString()</span> писать не обязательно</li>
+                        <li>Переопределение в родителе <span class="inline-code">Worker</span> → наследники получают его бесплатно</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- РАЗБОР ОТ НАСТАВНИКА -->
+            <div class="section">
+                <h2>🧑‍🏫 Разбор от наставника (тема непростая — читай это)</h2>
+                <div class="mentor-card">
+                    <h3>Если запутался — вот вся тема одной картинкой</h3>
+                    <p>
+                        Представь, что <span class="mc-inline">Any</span> — это <strong>базовая «комплектация»</strong>, которая идёт с любым классом, как розетки и окна идут с любой квартирой. Ты въезжаешь — они уже есть, ты их не заказывал. <span class="mc-inline">toString()</span>, <span class="mc-inline">equals()</span>, <span class="mc-inline">hashCode()</span> — это и есть та базовая комплектация от <span class="mc-inline">Any</span>.
+                    </p>
+
+                    <h4>Зачем вообще нужен toString()?</h4>
+                    <p>
+                        Объект внутри программы — это набор данных в памяти. Чтобы <strong>показать</strong> его человеку (в консоли, в логе, в сообщении), его надо превратить в <strong>текст</strong>. Вот за этот перевод «объект → текст» и отвечает <span class="mc-inline">toString()</span>. Без переопределения он переводит криво (адрес в памяти), с переопределением — так, как нужно тебе.
+                    </p>
+
+                    <h4>Почему «по умолчанию» выводится хэшкод, а не имена?</h4>
+                    <p>
+                        Потому что <span class="mc-inline">Any</span> — общий для <strong>всех</strong> классов на свете. Он физически не может знать, что у твоего <span class="mc-inline">Accountant</span> есть поле <span class="mc-inline">name</span>, а у какого-нибудь <span class="mc-inline">Car</span> — поле <span class="mc-inline">speed</span>. Он знает только то, что есть у любого объекта: класс и адрес. Поэтому их и печатает. А поля знаешь только <strong>ты</strong> — поэтому ты и дописываешь их в <span class="mc-inline">override</span>.
+                    </p>
+
+                    <h4>Почему override, а не просто fun?</h4>
+                    <p>
+                        Метод <span class="mc-inline">toString()</span> уже существует (достался от <span class="mc-inline">Any</span>). Ты не создаёшь новый — ты <strong>заменяешь существующий</strong> на свою версию. Замена существующего метода = <span class="mc-inline">override</span> (переопределение). Это ровно та же механика, что с <span class="mc-inline">open</span>-методами из темы наследования.
+                    </p>
+
+                    <h4>Связь трёх записей — главный момент</h4>
+                    <p>
+                        Запомни цепочку: <span class="mc-inline">println(obj)</span> → внутри само вызывается <span class="mc-inline">obj.toString()</span> → возвращается твоя строка → она печатается.
+                        <br><br>
+                        Поэтому <span class="mc-inline">println(this)</span>, <span class="mc-inline">println(this.toString())</span> и <span class="mc-inline">println(accountant)</span> — это всё одна и та же цепочка, просто записанная короче или длиннее. Метод <span class="mc-inline">toString()</span> почти никогда не зовут руками — его зовут за тебя.
+                    </p>
+
+                    <h4>Где это пригодится по-настоящему</h4>
+                    <p>
+                        Каждый раз, когда захочешь распечатать объект для отладки («что у меня сейчас в этой переменной?») — переопределённый <span class="mc-inline">toString()</span> сэкономит тебе кучу времени. Вместо <span class="mc-inline">@4f3f5b24</span> ты сразу видишь <span class="mc-inline">Id: 101 Name: Christian</span>. Это первое, что делают в реальных классах.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Сравнение с Java -->
+            <div class="section">
+                <h2>☕ Чем отличается от Java</h2>
+                <div class="idea-box">
+                    • В Java общий предок называется <span class="inline-code">Object</span> (а не <span class="inline-code">Any</span>), но идея та же — все классы наследуют его неявно.<br>
+                    • Методы те же: <span class="inline-code">toString()</span>, <span class="inline-code">equals()</span>, <span class="inline-code">hashCode()</span>.<br>
+                    • В Kotlin для переопределения обязательно слово <span class="inline-code">override</span>; в Java ставят аннотацию <span class="inline-code">@Override</span> (необязательную).<br>
+                    • Забегая вперёд: в Kotlin есть <span class="inline-code">data class</span>, который генерирует <span class="inline-code">toString()</span> с полями <strong>автоматически</strong> — но это следующая тема.
+                </div>
+            </div>
+
+        </div>
+
+        <div class="footer">
+            <h2 style="color: #0891b2;">🎯 Закрепить</h2>
+            <div class="footer-task">
+                <h3>Практическая задача:</h3>
+                Создай <span class="inline-code">class Book(val title: String, val author: String, val year: Int)</span>. Сначала напечатай объект без переопределения — посмотри на <span class="inline-code">@хэшкод</span>. Потом переопредели <span class="inline-code">toString()</span>, чтобы выводилось <span class="inline-code">«title» — author, year</span>. Проверь, что <span class="inline-code">println(book)</span> и <span class="inline-code">println(book.toString())</span> дают одинаковый результат. Объясни себе вслух, почему.
+            </div>
+            <p style="margin-top: 20px; color: #999;">Kotlin 3.23 | Класс Any и toString | 2026</p>
+        </div>
+    </div>
+</body>
+</html>

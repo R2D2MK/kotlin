@@ -1,0 +1,308 @@
+<style>
+  * { margin: 0; padding: 0; }
+  .container { font-family: var(--font-mono); font-size: 13px; line-height: 1.6; background: #1e1e1e; color: #d4d4d4; padding: 1.5rem; border-radius: 8px; }
+  .question-block { margin-bottom: 1.5rem; border-left: 3px solid #9cdcfe; padding-left: 1rem; }
+  .q-number { font-size: 14px; font-weight: 600; color: #9cdcfe; margin-bottom: 0.3rem; }
+  .q-text { color: #d4d4d4; margin-bottom: 0.5rem; }
+  .answer { background: #252526; padding: 0.8rem; border-left: 3px solid #4ec9b0; margin-top: 0.5rem; border-radius: 4px; }
+  .answer-title { color: #4ec9b0; font-weight: 600; margin-bottom: 0.3rem; font-size: 12px; }
+  .kw { color: #569cd6; } .str { color: #ce9178; } .num { color: #b5cea8; } .com { color: #6a9955; } .fn { color: #dcdcaa; } .cls { color: #4ec9b0; } .var { color: #9cdcfe; } .op { color: #d4d4d4; }
+  pre { white-space: pre-wrap; word-wrap: break-word; font-size: 11px; margin-top: 0.3rem; }
+  .difficulty { display: inline-block; padding: 0.2rem 0.5rem; border-radius: 3px; font-size: 11px; margin-left: 0.5rem; }
+  .easy { background: #2f3f2f; color: #4ec9b0; }
+  .medium { background: #3f3f2f; color: #ffc107; }
+  .hard { background: #3f2f2f; color: #f44747; }
+</style>
+
+<div class="container">
+  <h2 style="color: #9cdcfe; margin-bottom: 1.5rem; font-size: 18px;">📚 15 ВОПРОСОВ ДЛЯ САМОПРОВЕРКИ</h2>
+
+  <!-- Q1 -->
+  <div class="question-block">
+    <div class="q-number">1️⃣ Наследование - базовое <span class="difficulty easy">ЛЁГКО</span></div>
+    <div class="q-text">Зачем нужно ключевое слово <span class="kw">open</span> перед классом ProductCard?</div>
+    <div class="answer">
+      <div class="answer-title">✅ ОТВЕТ:</div>
+      <pre>По умолчанию в Kotlin классы ЗАКРЫТЫ для наследования.
+open делает класс ОТКРЫТЫМ для потомков.
+Без open: class FoodCard : ProductCard — ошибка!
+С open: class FoodCard : ProductCard — работает!</pre>
+    </div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="question-block">
+    <div class="q-number">2️⃣ Полиморфизм <span class="difficulty easy">ЛЁГКО</span></div>
+    <div class="q-text">Почему в цикле <span class="str">for (card in cards)</span> может вызваться разный <span class="fn">printInfo</span>()?</div>
+    <div class="answer">
+      <div class="answer-title">✅ ОТВЕТ:</div>
+      <pre>Потому что cards содержит разные типы:
+- FoodCard → printInfo() выводит с калориями
+- ApplianceCard → printInfo() выводит с ватами
+- ShoeCard → printInfo() выводит с размером
+
+Это ПОЛИМОРФИЗМ - один метод, разные реализации!</pre>
+    </div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="question-block">
+    <div class="q-number">3️⃣ Override <span class="difficulty easy">ЛЁГКО</span></div>
+    <div class="q-text">Что означает ключевое слово <span class="kw">override</span> в FoodCard?</div>
+    <div class="answer">
+      <div class="answer-title">✅ ОТВЕТ:</div>
+      <pre>override означает: "Я переопределяю метод родителя"
+printInfo() есть в ProductCard
+FoodCard переопределяет его = свои действия
+Но сначала вызывает super.printInfo()
+= сначала базовая инфо, потом своя</pre>
+    </div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="question-block">
+    <div class="q-number">4️⃣ Enum <span class="difficulty easy">ЛЁГКО</span></div>
+    <div class="q-text">Почему в коде используется Enum ProductType вместо обычных String?</div>
+    <div class="answer">
+      <div class="answer-title">✅ ОТВЕТ:</div>
+      <pre>String: "FOOD", "APPLIANCE", "SHOE" → опечатки!
+Enum: ProductType.FOOD → типобезопасно!
+
+Плюсы Enum:
+• IDE подсказывает (автодополнение)
+• Нет опечаток
+• Невозможно передать неверное значение
+• Проверяется на этапе компиляции</pre>
+    </div>
+  </div>
+
+  <!-- Q5 -->
+  <div class="question-block">
+    <div class="q-number">5️⃣ valueOf() <span class="difficulty medium">СРЕДНЕ</span></div>
+    <div class="q-text">Что делает <span class="fn">ProductType.valueOf</span>(<span class="str">"FOOD"</span>)?</div>
+    <div class="answer">
+      <div class="answer-title">✅ ОТВЕТ:</div>
+      <pre>Преобразует String в Enum:
+valueOf("FOOD") → ProductType.FOOD
+
+Где это нужно?
+При чтении из файла данные приходят как String
+Нужно преобразовать в Enum для when
+
+Пример:
+val type = properties.last()  // "FOOD" (String)
+val productType = ProductType.valueOf(type)  // Enum</pre>
+    </div>
+  </div>
+
+  <!-- Q6 -->
+  <div class="question-block">
+    <div class="q-number">6️⃣ Сериализация <span class="difficulty medium">СРЕДНЕ</span></div>
+    <div class="q-text">Что происходит в <span class="fn">saveProductCardToFile</span>()?</div>
+    <div class="answer">
+      <div class="answer-title">✅ ОТВЕТ:</div>
+      <pre>Сериализация = преобразование объекта в текст
+
+Был:  FoodCard("Milk", "Brand", 100, 50)
+Стал: "Milk%Brand%100%50%FOOD\n"
+
+Разделители:
+% = разделяет поля
+\n = разделяет товары
+
+Этот текст сохраняется в файл!</pre>
+    </div>
+  </div>
+
+  <!-- Q7 -->
+  <div class="question-block">
+    <div class="q-number">7️⃣ Десериализация <span class="difficulty medium">СРЕДНЕ</span></div>
+    <div class="q-text">Что происходит в <span class="fn">loadAllCards</span>()?</div>
+    <div class="answer">
+      <div class="answer-title">✅ ОТВЕТ:</div>
+      <pre>Десериализация = преобразование текста в объекты
+
+Был:  "Milk%Brand%100%50%FOOD\n"
+Стал: FoodCard("Milk", "Brand", 100, 50)
+
+Процесс:
+1. readText() → читает файл
+2. split("\n") → по строкам
+3. split("%") → по полям
+4. Преобразуем типы (toInt, toFloat)
+5. valueOf(type) → String → Enum
+6. when → создаём правильный объект</pre>
+    </div>
+  </div>
+
+  <!-- Q8 -->
+  <div class="question-block">
+    <div class="q-number">8️⃣ DRY Принцип (Рефакторинг 3.18) <span class="difficulty easy">ЛЁГКО</span></div>
+    <div class="q-text">Почему <span class="fn">showAllItems</span>() вызывает <span class="fn">loadAllCards</span>() вместо копирования её кода?</div>
+    <div class="answer">
+      <div class="answer-title">✅ ОТВЕТ:</div>
+      <pre>DRY = Don't Repeat Yourself
+
+ПЛОХО: дублировать парсинг в двух функциях
+ХОРОШО: написать один раз в loadAllCards()
+       использовать везде
+
+Плюсы:
+• Меньше кода
+• Проще исправлять ошибки
+• Одна логика везде</pre>
+    </div>
+  </div>
+
+  <!-- Q9 -->
+  <div class="question-block">
+    <div class="q-number">9️⃣ Закон де Моргана <span class="difficulty hard">СЛОЖНО</span></div>
+    <div class="q-text">Зачем в <span class="fn">removeProductCard</span>() используется <span class="fn">.toList</span>()? Почему не просто <span class="str">for (card in cards)</span>?</div>
+    <div class="answer">
+      <div class="answer-title">✅ ОТВЕТ:</div>
+      <pre>Закон де Моргана: !(A && B) ≡ (!A || !B)
+
+ПРОБЛЕМА:
+for (card in cards) {
+    cards.remove(card)  ❌ Удаляешь ВО ВРЕМЯ итерации!
+}
+Итератор теряется → ConcurrentModificationException
+
+РЕШЕНИЕ:
+for (card in cards.toList()) {  ✅ Копия!
+    cards.remove(card)         ✅ Удаляй из оригинала
+}
+
+Итерируем по КОПИИ, удаляем из ОРИГИНАЛА
+= безопасность!</pre>
+    </div>
+  </div>
+
+  <!-- Q10 -->
+  <div class="question-block">
+    <div class="q-number">🔟 Касты (as) <span class="difficulty hard">СЛОЖНО</span></div>
+    <div class="q-text">Для чего нужна строка <span class="str">(productCard as FoodCard).caloric</span> в <span class="fn">saveProductCardToFile</span>()?</div>
+    <div class="answer">
+      <div class="answer-title">✅ ОТВЕТ:</div>
+      <pre>Это ОБРАЗОВАТЕЛЬНАЯ строка!
+
+productCard это ProductCard (родитель)
+Но МЫ ЗНАЕМ, что это FoodCard (потомок)
+
+as = явная каста (приведение типа)
+Говорим: "Kotlin, это точно FoodCard!"
+
+Зачем нужна?
+• Доступ к специфичному свойству (.caloric)
+• Показывает понимание наследования
+• Демонстрирует разницу между явной и умной кастой
+
+В when Kotlin УМЕН → сам знает тип
+Но as показывает явное преобразование</pre>
+    </div>
+  </div>
+
+  <!-- Q11 -->
+  <div class="question-block">
+    <div class="q-number">1️⃣1️⃣ When expression <span class="difficulty medium">СРЕДНЕ</span></div>
+    <div class="q-text">Почему в коде используется <span class="kw">when</span> вместо <span class="kw">if-else</span>?</div>
+    <div class="answer">
+      <div class="answer-title">✅ ОТВЕТ:</div>
+      <pre>When удобнее для множества вариантов:
+
+if-else версия (плохо):
+if (type == "FOOD") { ... }
+else if (type == "APPLIANCE") { ... }
+else if (type == "SHOE") { ... }
+
+when версия (идеально):
+when (type) {
+    ProductType.FOOD -> { ... }
+    ProductType.APPLIANCE -> { ... }
+    ProductType.SHOE -> { ... }
+}
+
+Plus: когда перебирает все варианты Enum
+IDE подсказует, если что-то забыл!</pre>
+    </div>
+  </div>
+
+  <!-- Q12 -->
+  <div class="question-block">
+    <div class="q-number">1️⃣2️⃣ Data class <span class="difficulty medium">СРЕДНЕ</span></div>
+    <div class="q-text">Почему <span class="cls">ShoeCard</span> это <span class="kw">data class</span>, а остальные - обычные?</div>
+    <div class="answer">
+      <div class="answer-title">✅ ОТВЕТ:</div>
+      <pre>Data class автоматически создаёт:
+• equals() - сравнение объектов
+• hashCode() - для работы в Set/Map
+• toString() - красивый вывод
+• copy() - копирование с изменениями
+
+В проекте это может быть остатком кода.
+Функционально не критично, но показывает знание Kotlin!</pre>
+    </div>
+  </div>
+
+  <!-- Q13 -->
+  <div class="question-block">
+    <div class="q-number">1️⃣3️⃣ MutableList vs List <span class="difficulty easy">ЛЁГКО</span></div>
+    <div class="q-text">В чём разница между <span class="cls">List</span>&lt;T&gt; и <span class="cls">MutableList</span>&lt;T&gt;?</div>
+    <div class="answer">
+      <div class="answer-title">✅ ОТВЕТ:</div>
+      <pre>List - неизменяемый (immutable)
+✅ Можно читать: list[0], for (x in list)
+❌ Нельзя менять: list.add(), list.remove()
+
+MutableList - изменяемый (mutable)
+✅ Можно читать: list[0], for (x in list)
+✅ Можно менять: list.add(), list.remove()
+
+В проекте:
+loadAllCards() возвращает MutableList
+Чтобы removeProductCard() мог удалять!</pre>
+    </div>
+  </div>
+
+  <!-- Q14 -->
+  <div class="question-block">
+    <div class="q-number">1️⃣4️⃣ File API <span class="difficulty medium">СРЕДНЕ</span></div>
+    <div class="q-text">Что делают методы <span class="fn">readText</span>(), <span class="fn">writeText</span>(), <span class="fn">appendText</span>()?</div>
+    <div class="answer">
+      <div class="answer-title">✅ ОТВЕТ:</div>
+      <pre>readText() - прочитать весь файл сразу
+Возвращает String со всем содержимым
+
+writeText(text) - перезаписать файл
+Удаляет старое, пишет новое
+ВНИМАНИЕ: deleteAllCards() использует это!
+
+appendText(text) - добавить в конец
+Не удаляет старое, добавляет к концу
+registerNewItem() использует это!</pre>
+    </div>
+  </div>
+
+  <!-- Q15 -->
+  <div class="question-block">
+    <div class="q-number">1️⃣5️⃣ Архитектура проекта <span class="difficulty hard">СЛОЖНО</span></div>
+    <div class="q-text">Какие были бы плюсы переделать проект, добавив слой Repository между Accountant и File?</div>
+    <div class="answer">
+      <div class="answer-title">✅ ОТВЕТ:</div>
+      <pre>Сейчас: Accountant напрямую работает с File
+Проблема: Accountant перегружен (слишком много ответственности)
+
+Repository паттерн:
+Accountant → Repository → File
+
+Плюсы:
+• Single Responsibility Principle (SRP)
+• Легче тестировать
+• Легче менять источник данных (File → Database)
+• Чище архитектура
+
+Это тема будущих уроков (ООП, паттерны)!</pre>
+    </div>
+  </div>
+
+</div>

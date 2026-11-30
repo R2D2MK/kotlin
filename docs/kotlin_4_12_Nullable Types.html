@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kotlin 4.12 — Nullable Types</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #e8eaed;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 920px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #434c5e 0%, #5e81ac 100%);
+            color: #eceff4;
+            padding: 38px 30px;
+            text-align: center;
+        }
+        .header h1 { font-size: 2.0em; margin-bottom: 10px; }
+        .header p { font-size: 1.1em; opacity: 0.9; }
+        .header .badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.45);
+            padding: 6px 16px;
+            border-radius: 20px;
+            margin-top: 14px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .content { padding: 40px 30px; }
+        .section { margin-bottom: 35px; }
+
+        .section h2 {
+            color: #3b4252;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #88c0d0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .idea-box {
+            background: #eceff4;
+            border-left: 4px solid #5e81ac;
+            padding: 18px;
+            margin: 15px 0;
+            border-radius: 4px;
+            color: #2e3440;
+            line-height: 1.6;
+        }
+
+        .key-idea {
+            background: #eceff4;
+            border-left: 5px solid #88c0d0;
+            padding: 18px;
+            margin: 15px 0;
+            border-radius: 4px;
+            color: #2e3440;
+            line-height: 1.6;
+            font-weight: 600;
+        }
+
+        .code-block {
+            background: #2b2b2b;
+            color: #a9b7c6;
+            padding: 22px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
+            font-size: 0.87em;
+            line-height: 1.6;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3);
+            white-space: pre;
+            tab-size: 4;
+        }
+        .code-block .keyword { color: #cc7832; font-weight: bold; }
+        .code-block .string { color: #6a8759; }
+        .code-block .comment { color: #808080; font-style: italic; }
+        .code-block .function { color: #ffc66d; }
+        .code-block .type { color: #a9b7c6; }
+        .code-block .num { color: #6897bb; }
+        .code-block .danger { color: #bf616a; font-weight: bold; }
+        .code-block .safe { color: #a3be8c; font-weight: bold; }
+
+        .inline-code {
+            background: #e5e9f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #bf616a;
+            font-size: 0.9em;
+        }
+
+        .danger-card {
+            background: #f7eef0;
+            border: 2px solid #bf616a;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .danger-card h3 { color: #bf616a; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+
+        .safe-card {
+            background: #edf3ed;
+            border: 2px solid #a3be8c;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .safe-card h3 { color: #5a7a4f; margin: 0 0 10px; display: flex; align-items: center; gap: 8px; }
+
+        .table-wrapper { overflow-x: auto; margin: 20px 0; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+        }
+        table th {
+            background: #4c566a;
+            color: #eceff4;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        table td { padding: 12px; border-bottom: 1px solid #e5e9f0; vertical-align: top; line-height: 1.5; }
+        table tr:hover { background: #f5f7fa; }
+        table .mono { font-family: 'Consolas', monospace; color: #bf616a; }
+        table .ok { color: #5a7a4f; font-weight: bold; }
+        table .no { color: #bf616a; font-weight: bold; }
+
+        .key-points {
+            background: #eceff4;
+            border-left: 4px solid #5e81ac;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .key-points h3 { color: #3b4252; margin-bottom: 12px; margin-top: 0; }
+        .key-points ul { list-style: none; padding-left: 0; }
+        .key-points li {
+            padding: 8px 0;
+            padding-left: 28px;
+            position: relative;
+            color: #2e3440;
+            line-height: 1.5;
+        }
+        .key-points li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #5e81ac;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .deep-card {
+            background: #313845;
+            color: #d8dee9;
+            border-radius: 8px;
+            padding: 22px;
+            margin: 15px 0;
+        }
+        .deep-card h3 { color: #88c0d0; margin: 0 0 12px; font-size: 1.12em; }
+        .deep-card p { line-height: 1.7; margin-bottom: 10px; }
+        .deep-card .dc-inline {
+            background: rgba(255,255,255,0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #ebcb8b;
+        }
+
+        .interview-card {
+            background: #2e3440;
+            color: #d8dee9;
+            border-radius: 8px;
+            padding: 22px;
+            margin: 15px 0;
+        }
+        .interview-card h3 { color: #a3be8c; margin: 0 0 12px; font-size: 1.12em; }
+        .interview-card p { line-height: 1.7; margin-bottom: 10px; }
+        .interview-card .ic-inline {
+            background: rgba(255,255,255,0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #ebcb8b;
+        }
+
+        .footer {
+            background: #eceff4;
+            padding: 30px;
+            text-align: center;
+            color: #4c566a;
+            border-top: 1px solid #d8dee9;
+        }
+        .footer-note {
+            background: white;
+            border: 1px solid #5e81ac;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            color: #3b4252;
+            line-height: 1.7;
+            text-align: left;
+        }
+        .footer-note h3 { margin-bottom: 10px; text-align: center; color: #5e81ac; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>❓ Nullable Types</h1>
+            <p>Kotlin 4.12 — отсутствие объекта как явное, безопасное значение</p>
+            <div class="badge">🎤 Одна из ключевых фич Kotlin на собеседовании</div>
+        </div>
+
+        <div class="content">
+
+            <!-- Проблема -->
+            <div class="section">
+                <h2>🎬 Откуда взялась задача</h2>
+                <div class="idea-box">
+                    Директор хочет кофе → нужен секретарь → метод <span class="inline-code">findAssistant()</span> должен что-то вернуть, если секретаря нет. Создать «фейкового» секретаря с нулевыми полями — плохая идея: это путаница, нарушение чистого кода, и объект с пустыми полями — не то же самое, что <strong>отсутствие</strong> объекта.
+                    <br><br>
+                    Нужно настоящее «ничего» — и в Kotlin оно называется <strong>null</strong>.
+                </div>
+                <div class="key-idea">
+                    🔑 null — это не «объект с пустыми полями». Это явное обозначение того, что переменная ни на что не ссылается. Объект не был создан.
+                </div>
+            </div>
+
+            <!-- Объявление nullable -->
+            <div class="section">
+                <h2>❓ Nullable-тип: как объявить</h2>
+                <div class="idea-box">
+                    По умолчанию все типы в Kotlin — <strong>ненулевые</strong>. Написать <span class="inline-code">val x: Assistant = null</span> — ошибка компиляции. Если хочешь, чтобы переменная могла хранить null, нужно явно это обозначить: добавить <span class="inline-code">?</span> после типа.
+                </div>
+                <pre class="code-block"><span class="keyword">val</span> assistant: <span class="type">Assistant</span> = <span class="keyword">null</span>   <span class="comment">// ❌ ошибка: тип не nullable</span>
+<span class="keyword">val</span> assistant: <span class="type">Assistant</span>? = <span class="keyword">null</span>  <span class="comment">// ✅ OK: тип nullable, может быть null</span></pre>
+                <div class="key-idea">
+                    🔑 <span class="inline-code">Assistant</span> — гарантированно не null. <span class="inline-code">Assistant?</span> — либо объект типа Assistant, либо null. Вопросительный знак — это контракт компилятору: «здесь может ничего не быть».
+                </div>
+                <div class="idea-box">
+                    Возвращаемый тип метода тоже может быть nullable: <span class="inline-code">fun findAssistant(): Assistant?</span> — честно говорит вызывающей стороне: «получишь либо секретаря, либо null». Это и есть чистый код: поведение метода понятно из его сигнатуры.
+                </div>
+            </div>
+
+            <!-- Методы из урока -->
+            <div class="section">
+                <h2>💻 Код из урока</h2>
+                <pre class="code-block"><span class="keyword">fun</span> <span class="function">findAssistant</span>(): <span class="type">Assistant</span>? {
+    <span class="keyword">for</span> (worker <span class="keyword">in</span> _workers) {
+        <span class="keyword">if</span> (worker <span class="keyword">is</span> <span class="type">Assistant</span>) {
+            <span class="keyword">return</span> worker     <span class="comment">// нашли — возвращаем</span>
+        }
+    }
+    <span class="keyword">return</span> <span class="keyword">null</span>          <span class="comment">// не нашли — честно говорим об этом</span>
+}
+
+<span class="keyword">fun</span> <span class="function">findDirector</span>(): <span class="type">Director</span>? {
+    <span class="keyword">for</span> (worker <span class="keyword">in</span> _workers) {
+        <span class="keyword">if</span> (worker <span class="keyword">is</span> <span class="type">Director</span>) {
+            <span class="keyword">return</span> worker
+        }
+    }
+    <span class="keyword">return</span> <span class="keyword">null</span>
+}</pre>
+            </div>
+
+            <!-- NullPointerException -->
+            <div class="section">
+                <h2>💥 Что происходит при вызове метода у null</h2>
+                <div class="danger-card">
+                    <h3>💀 NullPointerException (NPE)</h3>
+                    Если вызвать метод или обратиться к свойству переменной, в которой лежит null — программа завершится с ошибкой <strong>NullPointerException</strong>. Это одна из самых частых ошибок в программировании в принципе. В Java она происходит внезапно. В Kotlin — компилятор не даст вам даже скомпилировать опасный код.
+                </div>
+                <div class="key-idea">
+                    🔑 В Kotlin компилятор знает, какие переменные nullable, и просто не даст вызвать метод напрямую без защиты. Это и есть главное преимущество nullable-системы: ошибки ловятся на этапе написания кода, а не на этапе выполнения.
+                </div>
+            </div>
+
+            <!-- Три способа -->
+            <div class="section">
+                <h2>🛡️ Три способа работы с nullable</h2>
+
+                <div class="danger-card">
+                    <h3>💀 1. Небезопасный вызов (!!) — никогда не использовать</h3>
+                    <span class="inline-code">assistant!!.printInfo()</span> — говорит компилятору: «я ручаюсь, что здесь не null». Компилятор успокаивается. Но если там всё-таки окажется null — NPE, программа падает. Использовать нельзя. Нужно знать, что он существует, чтобы понимать его опасность, когда встречаешь в чужом коде.
+                </div>
+
+                <div class="safe-card">
+                    <h3>✅ 2. Безопасный вызов (?.) — предпочтительный способ</h3>
+                    <span class="inline-code">assistant?.printInfo()</span> — «если assistant не null, вызови метод; если null — ничего не делай». Программа не падает, код становится коротким. Именно это предлагает IntelliJ IDEA.
+                </div>
+
+                <div class="safe-card">
+                    <h3>✅ 3. Явная проверка (if != null) — когда нужно передать nullable как параметр</h3>
+                    Если метод принимает ненулевой тип, а у тебя nullable — не обойтись без явной проверки. После неё компилятор понимает (смарт-каст), что в блоке <span class="inline-code">if</span> переменная точно не null.
+                </div>
+
+                <pre class="code-block"><span class="keyword">val</span> assistant = <span class="type">WorkersRepository</span>.<span class="function">findAssistant</span>()  <span class="comment">// тип: Assistant?</span>
+<span class="keyword">val</span> director  = <span class="type">WorkersRepository</span>.<span class="function">findDirector</span>()   <span class="comment">// тип: Director?</span>
+
+<span class="comment">// Способ 1 — небезопасный (НИКОГДА ТАК НЕ ДЕЛАТЬ)</span>
+assistant<span class="danger">!!</span>.printInfo()     <span class="comment">// если null — NPE 💀</span>
+
+<span class="comment">// Способ 2 — безопасный вызов</span>
+assistant<span class="safe">?</span>.printInfo()      <span class="comment">// если null — ничего, если есть — вызов ✅</span>
+director<span class="safe">?</span>.printInfo()
+
+<span class="comment">// Способ 3 — явная проверка (нужна, чтобы передать в метод с non-null параметром)</span>
+<span class="keyword">if</span> (assistant != <span class="keyword">null</span>) {
+    director<span class="safe">?</span>.<span class="function">takeCoffee</span>(assistant)   <span class="comment">// здесь assistant — уже non-null (смарт-каст)</span>
+}</pre>
+
+                <div class="idea-box">
+                    Зачем явная проверка в третьем случае: <span class="inline-code">takeCoffee(assistant: Assistant)</span> принимает ненулевой тип. Передать туда <span class="inline-code">Assistant?</span> напрямую нельзя. Но после <span class="inline-code">if (assistant != null)</span> компилятор через <strong>смарт-каст</strong> знает, что внутри блока <span class="inline-code">assistant</span> — точно Assistant, не null, и разрешает передачу.
+                </div>
+            </div>
+
+            <!-- Сравнение -->
+            <div class="section">
+                <h2>📊 Сводная таблица</h2>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr><th>Синтаксис</th><th>Что означает</th><th>Безопасно?</th><th>Когда использовать</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="mono">Type</td>
+                                <td>обычный тип, никогда не null</td>
+                                <td class="ok">✅</td>
+                                <td>по умолчанию, везде</td>
+                            </tr>
+                            <tr>
+                                <td class="mono">Type?</td>
+                                <td>nullable, может быть null</td>
+                                <td class="ok">✅</td>
+                                <td>когда значение может отсутствовать</td>
+                            </tr>
+                            <tr>
+                                <td class="mono">obj?.method()</td>
+                                <td>вызов если не null, иначе ничего</td>
+                                <td class="ok">✅</td>
+                                <td>основной способ работы с nullable</td>
+                            </tr>
+                            <tr>
+                                <td class="mono">if (obj != null)</td>
+                                <td>явная проверка + смарт-каст</td>
+                                <td class="ok">✅</td>
+                                <td>когда нужно передать в non-null параметр</td>
+                            </tr>
+                            <tr>
+                                <td class="mono">obj!!.method()</td>
+                                <td>«гарантирую не null» — небезопасно</td>
+                                <td class="no">❌</td>
+                                <td>никогда (только читать в чужом коде)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Глубже -->
+            <div class="section">
+                <h2>🔬 Почему это важно: Kotlin vs Java</h2>
+                <div class="deep-card">
+                    <h3>Null safety — фундамент безопасности Kotlin</h3>
+                    <p>
+                        В Java <strong>любая</strong> ссылочная переменная может быть null — и компилятор об этом не предупредит. NullPointerException в Java называют «Billion Dollar Mistake» (Тони Хоар, создатель null, сам признал это ошибкой).
+                    </p>
+                    <p>
+                        Kotlin решил проблему на уровне системы типов: <span class="dc-inline">Assistant</span> и <span class="dc-inline">Assistant?</span> — <strong>разные типы</strong>. Компилятор знает, где null возможен, и не даст вызвать метод без защиты. Большинство NPE превращаются в ошибку компиляции, а не в падение программы в продакшне.
+                    </p>
+                    <p>
+                        Это одна из причин, почему Kotlin стал официальным языком Android, а Google активно его продвигает.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Итог -->
+            <div class="section">
+                <h2>📋 Что важно из урока</h2>
+                <div class="key-points">
+                    <ul>
+                        <li><span class="inline-code">null</span> — отсутствие объекта, а не объект с пустыми полями</li>
+                        <li>По умолчанию все типы ненулевые: <span class="inline-code">Type</span> гарантированно не null</li>
+                        <li><span class="inline-code">Type?</span> — nullable: может быть объект или null</li>
+                        <li>Вызов метода у null → <strong>NullPointerException</strong>, программа падает</li>
+                        <li>Kotlin не даст скомпилировать небезопасный вызов у nullable без защиты</li>
+                        <li><span class="inline-code">obj?.method()</span> — безопасный вызов: если null, ничего не делает</li>
+                        <li><span class="inline-code">if (obj != null)</span> → смарт-каст: компилятор знает что не null внутри блока</li>
+                        <li><span class="inline-code">obj!!</span> — небезопасный вызов, использовать нельзя</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Собеседование -->
+            <div class="section">
+                <h2>🎤 Вопрос с собеседования</h2>
+                <div class="interview-card">
+                    <h3>«Что такое nullable-типы в Kotlin и как они отличаются от Java?»</h3>
+                    <p>
+                        В Kotlin существуют два отдельных типа: <span class="ic-inline">T</span> (никогда не null) и <span class="ic-inline">T?</span> (может быть null). Компилятор не позволит вызвать метод у nullable-переменной без проверки — большинство NPE становятся ошибками компиляции, а не рантайма.
+                    </p>
+                    <p>
+                        В Java все ссылочные переменные могут быть null без каких-либо предупреждений от компилятора, что делает NullPointerException одной из самых частых ошибок.
+                    </p>
+                    <p>
+                        <strong>Способы работы с nullable:</strong> безопасный вызов <span class="ic-inline">?.</span> (ничего не делает при null), явная проверка <span class="ic-inline">if (obj != null)</span> со смарт-кастом, и небезопасный <span class="ic-inline">!!</span> (не использовать).
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="footer">
+            <h2 style="color: #3b4252;">🏁 Итог</h2>
+            <div class="footer-note">
+                <h3>Null — не враг, если о нём знаешь заранее</h3>
+                Проблема null не в том, что он существует — иногда «ничего» это правильный ответ (секретарь уволился). Проблема в том, когда о возможности null не предупреждают.
+                <br><br>
+                Kotlin решает это честно: хочешь передать возможную пустоту — скажи об этом явно через <span class="inline-code">?</span>. Тогда все, кто использует твой код, видят контракт в сигнатуре и не будут удивлены. А компилятор следит, чтобы с nullable работали безопасно — через <span class="inline-code">?.</span> или проверку, но не через <span class="inline-code">!!</span>.
+            </div>
+            <p style="margin-top: 20px; color: #88909e;">Kotlin 4.12 | Nullable Types | далее — Elvis и Unit в 4.13 | 2026</p>
+        </div>
+    </div>
+</body>
+</html>

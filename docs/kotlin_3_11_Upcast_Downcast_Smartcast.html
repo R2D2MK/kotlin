@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kotlin 3.11 — Upcast, Downcast, Smart cast</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f6f3ec; --card:#ffffff; --ink:#1b1a17; --muted:#4a463f; --line:#d9d2c3;
+  --up:#1f6f4a; --up-bg:#e3f2ea;       /* вверх — зелёный */
+  --down:#9a3412; --down-bg:#fdebdc;   /* вниз — терракота */
+  --smart:#1e4fa8; --smart-bg:#e4ecfb; /* смарт — синий */
+  --err:#a1121b; --err-bg:#fde4e6;
+  --code-bg:#1c1f26; --code-ink:#e8e6e1;
+  --kw:#ff9f6b; --ty:#7fd1ff; --st:#b7e08a; --cm:#9aa3b2; --fn:#ffd479;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#16171b; --card:#20222a; --ink:#f1efe9; --muted:#c9c4b8; --line:#373a44;
+    --up:#7fdcac; --up-bg:#163327; --down:#ffb38a; --down-bg:#3a2216;
+    --smart:#9cbcff; --smart-bg:#1a2744; --err:#ff9aa2; --err-bg:#3d1a1e;
+    --code-bg:#0f1115;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#16171b; --card:#20222a; --ink:#f1efe9; --muted:#c9c4b8; --line:#373a44;
+  --up:#7fdcac; --up-bg:#163327; --down:#ffb38a; --down-bg:#3a2216;
+  --smart:#9cbcff; --smart-bg:#1a2744; --err:#ff9aa2; --err-bg:#3d1a1e; --code-bg:#0f1115;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.65 Manrope,"Segoe UI",Arial,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:0 20px 80px}
+h1,h2,h3{font-family:Unbounded,"Arial Black",sans-serif;line-height:1.15;margin:0}
+h2{font-size:clamp(1.35rem,3.4vw,1.8rem);margin:64px 0 18px;display:flex;gap:14px;align-items:baseline}
+h2 .n{font-size:.8em;color:var(--muted);font-weight:500}
+h3{font-size:1.05rem;margin:26px 0 10px}
+p{margin:0 0 14px;max-width:72ch}
+code{font-family:"JetBrains Mono",Consolas,monospace;font-size:.88em;background:var(--card);border:1px solid var(--line);padding:1px 6px;border-radius:5px;color:var(--ink)}
+
+/* HERO */
+.hero{padding:56px 0 30px;border-bottom:2px solid var(--ink)}
+.hero .tag{font-family:"JetBrains Mono",monospace;font-size:.85rem;color:var(--muted);margin-bottom:18px}
+.hero h1{font-size:clamp(2.1rem,7vw,4rem);font-weight:800;letter-spacing:-.02em}
+.hero h1 span{display:block}
+.hero h1 .u{color:var(--up)} .hero h1 .d{color:var(--down)} .hero h1 .s{color:var(--smart)}
+.hero .lead{font-size:1.12rem;margin-top:22px;color:var(--muted)}
+
+/* diagram */
+.diagram{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:26px 0;overflow-x:auto}
+.diagram svg{display:block;min-width:620px;width:100%;height:auto}
+.box{fill:var(--card);stroke:var(--ink);stroke-width:1.6}
+.box-parent{fill:var(--up-bg);stroke:var(--up);stroke-width:2}
+.t-title{font:700 15px Unbounded,sans-serif;fill:var(--ink)}
+.t-mem{font:400 12.5px "JetBrains Mono",monospace;fill:var(--muted)}
+.edge{stroke:var(--ink);stroke-width:1.5;fill:none}
+.arrow-up{stroke:var(--up);stroke-width:3;fill:none}
+.arrow-down{stroke:var(--down);stroke-width:3;fill:none}
+.lbl-up{font:700 13px Manrope,sans-serif;fill:var(--up)}
+.lbl-down{font:700 13px Manrope,sans-serif;fill:var(--down)}
+
+/* code */
+pre{background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:16px 18px;overflow-x:auto;font:400 14px/1.6 "JetBrains Mono",Consolas,monospace;margin:14px 0 20px}
+pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+.k{color:var(--kw)} .ty{color:var(--ty)} .s{color:var(--st)} .c{color:var(--cm);font-style:italic} .f{color:var(--fn)}
+.bad{background:rgba(255,80,90,.22);border-bottom:2px wavy #ff6b75}
+.ok{background:rgba(120,220,150,.18)}
+.sm{background:rgba(70,200,120,.28);border-radius:3px;padding:0 2px}
+.code-title{font:600 .8rem "JetBrains Mono",monospace;color:var(--muted);margin:18px 0 -8px}
+
+/* callouts */
+.note{border-left:5px solid var(--ink);background:var(--card);padding:14px 18px;border-radius:0 12px 12px 0;margin:18px 0}
+.note.up{border-color:var(--up);background:var(--up-bg)}
+.note.down{border-color:var(--down);background:var(--down-bg)}
+.note.smart{border-color:var(--smart);background:var(--smart-bg)}
+.note.err{border-color:var(--err);background:var(--err-bg)}
+.note b.h{display:block;margin-bottom:4px}
+.note.up b.h{color:var(--up)} .note.down b.h{color:var(--down)} .note.smart b.h{color:var(--smart)} .note.err b.h{color:var(--err)}
+.note p:last-child{margin-bottom:0}
+
+/* waiter analogy */
+.scenes{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:18px 0}
+.scene{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.scene .emo{font-size:2.2rem;line-height:1}
+.scene h3{margin:10px 0 6px}
+.scene .type{font-family:"JetBrains Mono",monospace;font-size:.85rem;padding:2px 8px;border-radius:6px;display:inline-block;margin-bottom:8px}
+.scene.a .type{background:var(--down-bg);color:var(--down)}
+.scene.b .type{background:var(--up-bg);color:var(--up)}
+.scene ul{margin:0;padding-left:18px}
+
+/* lens widget */
+.lens{background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:20px;margin:22px 0}
+.lens .ctrl{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
+.lens button{font:600 14px "JetBrains Mono",monospace;padding:8px 14px;border-radius:9px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer}
+.lens button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.members{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.mem{font:400 14px "JetBrains Mono",monospace;padding:9px 12px;border-radius:9px;border:1px solid var(--line);transition:.25s}
+.mem.on{background:var(--up-bg);color:var(--ink);border-color:var(--up)}
+.mem.off{background:var(--err-bg);color:var(--muted);text-decoration:line-through;border-color:transparent}
+.lens .expl{margin-top:14px;font-size:.95rem;color:var(--muted)}
+
+/* table */
+.tbl{overflow-x:auto;margin:18px 0}
+table{border-collapse:collapse;width:100%;min-width:560px;background:var(--card);border-radius:12px;overflow:hidden}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--ink);color:var(--paper);font:600 .9rem Manrope,sans-serif}
+td:first-child{font-weight:700;white-space:nowrap}
+.r-up td:first-child{color:var(--up)} .r-down td:first-child{color:var(--down)} .r-smart td:first-child{color:var(--smart)}
+
+/* timeline for smart cast */
+.flow{display:grid;gap:10px;margin:16px 0}
+.step{display:grid;grid-template-columns:42px 1fr;gap:12px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.step .num{width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;font:700 14px Unbounded,sans-serif}
+.step.ok .num{background:var(--up)} .step.fail .num{background:var(--err)}
+.step p{margin:0}
+
+/* quiz */
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:10px 0}
+summary{cursor:pointer;font-weight:700}
+details[open] summary{margin-bottom:8px}
+.dict{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:16px 0}
+.dict div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.dict b{font-family:"JetBrains Mono",monospace;font-size:1.05rem;display:block}
+.dict span{color:var(--muted);font-size:.93rem}
+footer{margin-top:60px;padding-top:20px;border-top:2px solid var(--ink);color:var(--muted);font-size:.9rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="tag">Kotlin · Наследование · урок 3.11 · пакет corporation</div>
+  <h1><span class="u">Upcast ↑</span><span class="d">Downcast ↓</span><span class="s">Smart cast ✓</span></h1>
+  <p class="lead">Один и тот же объект может «терять» и «обретать» методы — в зависимости от того, <b>через какой тип</b> мы на него смотрим. Сам объект при этом не меняется.</p>
+</header>
+
+<!-- 0. Иерархия -->
+<h2><span class="n">00</span>Наша иерархия классов</h2>
+<p>В файле <code>corporation</code> есть родительский класс <code>Worker</code> и три наследника. У родителя только свойства <code>name</code> и <code>age</code>, а у каждого наследника — свои особые методы.</p>
+
+<div class="diagram">
+<svg viewBox="0 0 760 360" role="img" aria-label="Иерархия: Worker — родитель для Director, Consultant, Assistant">
+  <defs>
+    <marker id="tri" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.2"/></marker>
+    <marker id="au" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--up)"/></marker>
+    <marker id="ad" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--down)"/></marker>
+  </defs>
+  <!-- parent -->
+  <rect class="box-parent" x="280" y="18" width="200" height="86" rx="12"/>
+  <text class="t-title" x="380" y="48" text-anchor="middle">Worker</text>
+  <text class="t-mem" x="380" y="72" text-anchor="middle">name</text>
+  <text class="t-mem" x="380" y="90" text-anchor="middle">age</text>
+  <!-- edges -->
+  <path class="edge" d="M130 210 V160 H380 V106" marker-end="url(#tri)"/>
+  <path class="edge" d="M380 210 V106"/>
+  <path class="edge" d="M630 210 V160 H380"/>
+  <!-- children -->
+  <rect class="box" x="20" y="210" width="220" height="120" rx="12"/>
+  <text class="t-title" x="130" y="240" text-anchor="middle">Director</text>
+  <text class="t-mem" x="130" y="266" text-anchor="middle">+ name, age</text>
+  <text class="t-mem" x="130" y="288" text-anchor="middle">getConsultantWork(c)</text>
+  <text class="t-mem" x="130" y="308" text-anchor="middle">takeCoffee(a)</text>
+
+  <rect class="box" x="270" y="210" width="220" height="120" rx="12"/>
+  <text class="t-title" x="380" y="240" text-anchor="middle">Consultant</text>
+  <text class="t-mem" x="380" y="266" text-anchor="middle">+ name, age</text>
+  <text class="t-mem" x="380" y="288" text-anchor="middle">serveCustomers()</text>
+  <text class="t-mem" x="380" y="308" text-anchor="middle">sayHello()</text>
+
+  <rect class="box" x="520" y="210" width="220" height="120" rx="12"/>
+  <text class="t-title" x="630" y="240" text-anchor="middle">Assistant</text>
+  <text class="t-mem" x="630" y="266" text-anchor="middle">+ name, age</text>
+  <text class="t-mem" x="630" y="288" text-anchor="middle">bringCoffee()</text>
+  <!-- up/down arrows -->
+  <path class="arrow-up" d="M40 196 Q40 60 266 50" marker-end="url(#au)"/>
+  <text class="lbl-up" x="22" y="110">UPCAST ↑</text>
+  <text class="lbl-up" x="22" y="128" style="font-weight:400">автоматически</text>
+  <path class="arrow-down" d="M494 52 Q720 60 720 196" marker-end="url(#ad)"/>
+  <text class="lbl-down" x="636" y="110">DOWNCAST ↓</text>
+  <text class="lbl-down" x="636" y="128" style="font-weight:400">вручную, через as</text>
+</svg>
+</div>
+
+<!-- 1. Тип переменной -->
+<h2><span class="n">01</span>Какого типа переменная?</h2>
+<p>Если создаём экземпляр класса <code>Director</code>, логично, что и тип переменной — <code>Director</code>. Можно указать его явно — ошибки не будет. Среда разработки подсветит такой тип серым: он и так очевиден.</p>
+<pre><code><span class="k">val</span> director: <span class="ty">Director</span>     = <span class="ty">Director</span>(<span class="s">"Maxim"</span>, <span class="s">33</span>)
+<span class="k">val</span> consultant: <span class="ty">Consultant</span> = <span class="ty">Consultant</span>(<span class="s">"Max"</span>)
+<span class="k">val</span> assistant: <span class="ty">Assistant</span>   = <span class="ty">Assistant</span>(<span class="s">"Helen"</span>, <span class="s">20</span>)
+<span class="c">// всё работает, все методы доступны</span></code></pre>
+
+<p>А теперь вопрос: если <code>Assistant</code> наследуется от <code>Worker</code>, можно ли сказать, что секретарь <b>является</b> работником? Да! Значит, его можно положить в переменную родительского типа.</p>
+
+<!-- 2. Upcast -->
+<h2><span class="n">02</span><span style="color:var(--up)">Upcast</span> — приведение к родителю</h2>
+<pre><code><span class="k">val</span> director:   <span class="ty">Worker</span> = <span class="ty">Director</span>(<span class="s">"Maxim"</span>, <span class="s">33</span>)
+<span class="k">val</span> consultant: <span class="ty">Worker</span> = <span class="ty">Consultant</span>(<span class="s">"Max"</span>)
+<span class="k">val</span> assistant:  <span class="ty">Worker</span> = <span class="ty">Assistant</span>(<span class="s">"Helen"</span>, <span class="s">20</span>)
+
+<span class="f">println</span>(director.<span class="ok">name</span>)                <span class="c">// ✅ name есть у Worker</span>
+<span class="f">println</span>(consultant.<span class="ok">age</span>)               <span class="c">// ✅ age есть у Worker</span>
+consultant.<span class="bad">serveCustomers</span>()           <span class="c">// ❌ у Worker такого метода нет</span>
+assistant.<span class="bad">bringCoffee</span>()               <span class="c">// ❌ у Worker такого метода нет</span>
+director.<span class="bad">getConsultantWork</span>(consultant) <span class="c">// ❌</span></code></pre>
+
+<div class="note up">
+  <b class="h">Главное про upcast</b>
+  <p>Любой объект можно положить в переменную его родительского типа. Это делается <b>автоматически</b>, никаких ключевых слов не нужно.</p>
+  <p>Но после этого мы работаем с ним <b>как с обычным Worker</b>: доступны только поля и методы родителя (<code>name</code>, <code>age</code>). Методы директора, консультанта и секретаря «исчезают» — хотя внутри объекта они по-прежнему есть.</p>
+</div>
+
+<h3>Пример из жизни: официант 🍽️</h3>
+<div class="scenes">
+  <div class="scene a">
+    <div class="emo">🍽️</div>
+    <h3>В ресторане</h3>
+    <div class="type">тип: Официант</div>
+    <ul><li>позвать к столику</li><li>заказать еду ✅</li></ul>
+  </div>
+  <div class="scene b">
+    <div class="emo">🚶</div>
+    <h3>На улице</h3>
+    <div class="type">тип: Человек (upcast)</div>
+    <ul><li>поздороваться, спросить дорогу, познакомиться ✅</li><li>попросить принести еды ❌ — эффект непредсказуемый</li></ul>
+  </div>
+  <div class="scene a">
+    <div class="emo">🍽️</div>
+    <h3>Снова в ресторане</h3>
+    <div class="type">тип: Официант (downcast)</div>
+    <ul><li>можно опять заказывать еду ✅</li></ul>
+  </div>
+</div>
+<p>Это <b>тот же самый человек</b> — тот же экземпляр класса «Официант». Меняется только то, <b>как мы к нему обращаемся</b>.</p>
+
+<!-- Interactive -->
+<div class="lens">
+  <h3 style="margin-top:0">🔎 Попробуй: через какой тип смотрим на объект <code>Director("Maxim", 33)</code>?</h3>
+  <div class="ctrl" role="group" aria-label="Тип переменной">
+    <button data-t="Worker" aria-pressed="true">val director: Worker</button>
+    <button data-t="Director" aria-pressed="false">director as Director</button>
+  </div>
+  <div class="members">
+    <div class="mem on"  data-need="Worker">name</div>
+    <div class="mem on"  data-need="Worker">age</div>
+    <div class="mem off" data-need="Director">getConsultantWork(c)</div>
+    <div class="mem off" data-need="Director">takeCoffee(a)</div>
+  </div>
+  <p class="expl" id="expl"></p>
+</div>
+
+<!-- 3. Downcast -->
+<h2><span class="n">03</span><span style="color:var(--down)">Downcast</span> — приведение к наследнику</h2>
+<p>Если мы <b>уверены</b>, что в переменной типа <code>Worker</code> лежит, например, секретарь — можно явно привести её к дочернему типу ключевым словом <code>as</code>. Выражение берём в скобки:</p>
+<pre><code>(assistant <span class="k">as</span> <span class="ty">Assistant</span>).<span class="f">bringCoffee</span>()   <span class="c">// ✅ теперь метод доступен</span></code></pre>
+
+<p>С директором то же самое. Но тут появляется вторая проблема — <b>параметр</b>. Метод <code>getConsultantWork</code> принимает именно <code>Consultant</code>, а не любого работника, поэтому <code>consultant</code> типа <code>Worker</code> передать нельзя:</p>
+<pre><code>(director <span class="k">as</span> <span class="ty">Director</span>).<span class="f">getConsultantWork</span>(<span class="bad">consultant</span>)
+<span class="c">//                                      ❌ требуется Consultant, передан Worker</span>
+
+(director <span class="k">as</span> <span class="ty">Director</span>).<span class="f">getConsultantWork</span>(consultant <span class="k">as</span> <span class="ty">Consultant</span>)
+<span class="c">// ✅ привели и директора, и параметр</span></code></pre>
+
+<div class="note down">
+  <b class="h">Главное про downcast</b>
+  <p>Делается <b>только вручную</b> через <code>as</code>. Вся ответственность — на тебе: компилятор не проверяет, что в переменной действительно лежит объект нужного типа.</p>
+</div>
+
+<!-- 4. ClassCastException -->
+<h2><span class="n">04</span>Ошибка: неправильный downcast 💥</h2>
+<p>Что будет, если обратиться к директору как к секретарю?</p>
+<pre><code><span class="k">val</span> director: <span class="ty">Worker</span> = <span class="ty">Director</span>(<span class="s">"Maxim"</span>, <span class="s">33</span>)
+
+(director <span class="k">as</span> <span class="ty">Assistant</span>).<span class="f">bringCoffee</span>()   <span class="c">// компилируется… но падает при запуске</span></code></pre>
+<div class="flow">
+  <div class="step ok"><div class="num">1</div><p><b>Компиляция — ок.</b> Компилятор видит лишь переменную типа <code>Worker</code> и не знает, кто там внутри — директор или секретарь. <code>Assistant</code> — наследник <code>Worker</code>, значит такое приведение в принципе возможно. Красной ошибки нет.</p></div>
+  <div class="step fail"><div class="num">2</div><p><b>Запуск — падение.</b> На самом деле там лежит <code>Director</code>, и программа завершается в этой строке.</p></div>
+</div>
+<div class="note err">
+  <b class="h">ClassCastException — исключение при приведении типа</b>
+  <p>В логе будет сообщение вида: <code>class Director cannot be cast to class Assistant</code> — класс Director не может быть приведён к типу Assistant.</p>
+</div>
+
+<!-- 5. Smart cast -->
+<h2><span class="n">05</span><span style="color:var(--smart)">Smart cast</span> — умное приведение</h2>
+<p>В итоговом коде IDE подсвечивает некоторые переменные <b style="color:var(--up)">зелёным</b> — и там уже <b>не нужно</b> писать <code>as</code>. Почему?</p>
+<pre><code>(assistant <span class="k">as</span> <span class="ty">Assistant</span>).<span class="f">bringCoffee</span>()
+(director <span class="k">as</span> <span class="ty">Director</span>).<span class="f">getConsultantWork</span>(consultant <span class="k">as</span> <span class="ty">Consultant</span>)
+<span class="sm">director</span>.<span class="f">takeCoffee</span>(<span class="sm">assistant</span>)   <span class="c">// ✅ без as! smart cast</span></code></pre>
+
+<div class="flow">
+  <div class="step"><div class="num">1</div><p>Строкой выше мы сделали downcast: <code>director as Director</code>.</p></div>
+  <div class="step fail"><div class="num">✗</div><p>Если там лежал <b>не</b> директор (например, консультант) — программа упадёт с ошибкой прямо там, и до следующей строки мы <b>вообще не дойдём</b>.</p></div>
+  <div class="step ok"><div class="num">✓</div><p>Если всё прошло успешно — значит, там <b>точно</b> директор. Компилятор это понимает и дальше сам считает переменную типом <code>Director</code>. Явное приведение больше не нужно.</p></div>
+</div>
+<div class="note smart">
+  <b class="h">Почему работает <code>director.takeCoffee(assistant)</code></b>
+  <p><code>director</code> — smart cast к <code>Director</code> (после <code>director as Director</code>), поэтому метод <code>takeCoffee</code> доступен.</p>
+  <p><code>assistant</code> — smart cast к <code>Assistant</code> (после <code>assistant as Assistant</code>), поэтому его можно передать в параметр, где требуется секретарь.</p>
+  <p>То же с <code>consultant</code>: после <code>consultant as Consultant</code> ниже у него можно вызывать <code>sayHello()</code> или <code>serveCustomers()</code> напрямую.</p>
+</div>
+
+<!-- 6. Финальный код -->
+<h2><span class="n">06</span>Итоговый код урока</h2>
+<p class="code-title">corporation / main.kt</p>
+<pre><code><span class="k">package</span> corporation
+
+<span class="k">fun</span> <span class="f">main</span>() {
+    <span class="k">val</span> director: <span class="ty">Worker</span> = <span class="ty">Director</span>(<span class="s">"Maxim"</span>, <span class="s">33</span>)     <span class="c">// upcast</span>
+    <span class="k">val</span> consultant: <span class="ty">Worker</span> = <span class="ty">Consultant</span>(<span class="s">"Max"</span>)        <span class="c">// upcast</span>
+<span class="c">//  consultant.serveCustomers()   ❌ у Worker нет такого метода</span>
+    <span class="k">val</span> assistant: <span class="ty">Worker</span> = <span class="ty">Assistant</span>(<span class="s">"Helen"</span>, <span class="s">20</span>)   <span class="c">// upcast</span>
+
+    (assistant <span class="k">as</span> <span class="ty">Assistant</span>).<span class="f">bringCoffee</span>()                       <span class="c">// downcast</span>
+    (director <span class="k">as</span> <span class="ty">Director</span>).<span class="f">getConsultantWork</span>(consultant <span class="k">as</span> <span class="ty">Consultant</span>) <span class="c">// downcast ×2</span>
+    <span class="sm">director</span>.<span class="f">takeCoffee</span>(<span class="sm">assistant</span>)                              <span class="c">// smart cast</span>
+
+<span class="c">//  (director as Assistant).bringCoffee()   💥 ClassCastException</span>
+}</code></pre>
+<p>Сам по себе такой код смысла не имеет: мы намеренно делаем upcast, а потом сразу downcast — только чтобы увидеть механику. Практические примеры — в следующем уроке. Домашнего задания к этому уроку нет.</p>
+
+<!-- 7. Шпаргалка -->
+<h2><span class="n">07</span>Шпаргалка</h2>
+<div class="dict">
+  <div><b>cast</b><span>приведение к типу. На сленге: «<i>закастовать</i> к типу»</span></div>
+  <div><b style="color:var(--up)">upcast</b><span>дословно «приведение вверх» — к родителю</span></div>
+  <div><b style="color:var(--down)">downcast</b><span>«приведение вниз» — к наследнику</span></div>
+  <div><b style="color:var(--smart)">smart cast</b><span>компилятор сам понял тип после успешной проверки</span></div>
+</div>
+<div class="tbl"><table>
+  <tr><th>Что</th><th>Как пишется</th><th>Кто делает</th><th>Что доступно / риск</th></tr>
+  <tr class="r-up"><td>Upcast ↑</td><td><code>val w: Worker = Director(…)</code></td><td>Автоматически</td><td>Только члены родителя (<code>name</code>, <code>age</code>). Безопасно всегда.</td></tr>
+  <tr class="r-down"><td>Downcast ↓</td><td><code>(w as Director).метод()</code></td><td>Ты, вручную, через <code>as</code></td><td>Все методы наследника. Ошибся с типом → <b>ClassCastException</b> при запуске.</td></tr>
+  <tr class="r-smart"><td>Smart cast ✓</td><td><code>w.метод()</code> после <code>w as Director</code></td><td>Компилятор</td><td>Подсветка зелёным, <code>as</code> больше не нужен.</td></tr>
+</table></div>
+
+<!-- 8. Проверь себя -->
+<h2><span class="n">08</span>Проверь себя</h2>
+<details><summary>Почему у <code>val director: Worker = Director(…)</code> нельзя вызвать <code>takeCoffee()</code>, хотя это директор?</summary>
+<p>Потому что произошёл upcast: мы работаем с объектом через тип <code>Worker</code>, а у Worker есть только <code>name</code> и <code>age</code>. Метод у объекта есть, но через «линзу» родителя его не видно.</p></details>
+<details><summary>Нужно ли писать <code>as</code> для upcast?</summary>
+<p>Нет. Upcast выполняется автоматически — достаточно положить объект в переменную родительского типа.</p></details>
+<details><summary>Почему <code>(director as Assistant)</code> компилируется, но падает?</summary>
+<p>Компилятор не знает, что реально лежит в переменной типа <code>Worker</code>, а <code>Assistant</code> — наследник <code>Worker</code>, так что приведение теоретически возможно. В момент запуска выясняется, что там <code>Director</code> → <code>ClassCastException</code>.</p></details>
+<details><summary>Почему в <code>getConsultantWork(consultant)</code> была ошибка даже после приведения директора?</summary>
+<p>Метод требует параметр типа <code>Consultant</code>, а <code>consultant</code> имел тип <code>Worker</code>. Пришлось привести и параметр: <code>consultant as Consultant</code>.</p></details>
+<details><summary>Почему в последней строке не нужен <code>as</code>?</summary>
+<p>Smart cast: выше уже был downcast этих переменных. Если бы он не удался — программа упала бы раньше. Раз дошли до этой строки — типы точно верные, и компилятор это учитывает.</p></details>
+<details><summary>Меняется ли сам объект при upcast/downcast?</summary>
+<p>Нет. Объект остаётся тем же экземпляром (как официант остаётся тем же человеком). Меняется только тип, через который мы к нему обращаемся, а значит — набор доступных свойств и методов.</p></details>
+
+<footer>Kotlin · урок 3.11 · Upcast / Downcast / Smart cast — переходи дальше, только если понятно, почему у одних и тех же объектов то появляются, то исчезают методы.</footer>
+</div>
+
+<script>
+(function(){
+  var btns=document.querySelectorAll('.lens button');
+  var mems=document.querySelectorAll('.mem');
+  var expl=document.getElementById('expl');
+  var text={
+    Worker:'Upcast: объект — директор, но смотрим на него как на Worker. Видны только name и age.',
+    Director:'Downcast через as: снова смотрим как на Director — все методы директора вернулись.'
+  };
+  function set(t){
+    btns.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.t===t?'true':'false')});
+    mems.forEach(function(m){
+      var on = m.dataset.need==='Worker' || t==='Director';
+      m.className='mem '+(on?'on':'off');
+    });
+    expl.textContent=text[t];
+  }
+  btns.forEach(function(b){b.addEventListener('click',function(){set(b.dataset.t)})});
+  set('Worker');
+})();
+</script>
+</body>
+</html>

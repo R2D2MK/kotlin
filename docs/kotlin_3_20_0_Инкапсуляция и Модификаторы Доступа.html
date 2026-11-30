@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kotlin 3.20 - Инкапсуляция и Модификаторы Доступа</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 40px 30px;
+        }
+        
+        .section {
+            margin-bottom: 35px;
+        }
+        
+        .section h2 {
+            color: #667eea;
+            font-size: 1.8em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .rule-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+            font-size: 1.1em;
+            font-weight: 500;
+            color: #333;
+        }
+        
+        .code-block {
+            background: #2b2b2b;
+            color: #a9b7c6;
+            padding: 22px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
+            font-size: 0.92em;
+            line-height: 1.6;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3);
+            white-space: pre;
+            tab-size: 4;
+        }
+        
+        .code-block .keyword { color: #cc7832; font-weight: bold; }
+        .code-block .string { color: #6a8759; }
+        .code-block .comment { color: #808080; font-style: italic; }
+        .code-block .function { color: #ffc66d; }
+        .code-block .type { color: #a9b7c6; }
+        .code-block .num { color: #6897bb; }
+        
+        .modifier {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            margin: 0 3px;
+        }
+        
+        .example-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-left: 4px solid #667eea;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+        
+        .example-item strong {
+            color: #667eea;
+        }
+        
+        .table-wrapper {
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        table th {
+            background: #667eea;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        table td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .check {
+            color: #27ae60;
+            font-weight: bold;
+        }
+        
+        .cross {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+        
+        .key-points {
+            background: #e8f4f8;
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        
+        .key-points h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .key-points ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .key-points li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+            color: #333;
+        }
+        
+        .key-points li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #667eea;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        
+        .footer {
+            background: #f8f9fa;
+            padding: 30px;
+            text-align: center;
+            color: #666;
+            border-top: 1px solid #eee;
+        }
+        
+        .footer-task {
+            background: #dff0d8;
+            border: 2px solid #27ae60;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            color: #27ae60;
+        }
+        
+        .footer-task h3 {
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Инкапсуляция и Модификаторы Доступа</h1>
+            <p>Kotlin 3.20 — Основы защиты кода</p>
+        </div>
+        
+        <div class="content">
+            <!-- Основная идея -->
+            <div class="section">
+                <h2>📌 Основная Идея</h2>
+                <div class="rule-box">
+                    <strong>Инкапсуляция</strong> — защита кода от неправильного использования. Скрывай то, что не нужно видеть другим.
+                    <br><br>
+                    <strong>Золотое правило:</strong> Всё что можно сделать приватным — делай приватным. Делай публичным только если это понадобится в других классах.
+                </div>
+            </div>
+            
+            <!-- PRIVATE -->
+            <div class="section">
+                <h2>🔒 PRIVATE — не видно вообще</h2>
+                <p>Доступна только внутри этого класса. Никто снаружи не видит и не может использовать.</p>
+                
+                <pre class="code-block"><span class="keyword">private</span> <span class="keyword">val</span> fileProductCard = <span class="function">File</span>(<span class="string">"product_cards.txt"</span>)
+<span class="keyword">private</span> <span class="keyword">fun</span> <span class="function">saveEmployeeCardToFile</span>(employeeCard: Worker) { }
+<span class="keyword">private</span> <span class="keyword">fun</span> <span class="function">fireEmployee</span>() { }
+<span class="keyword">private</span> <span class="keyword">fun</span> <span class="function">showAllEmployees</span>() { }
+<span class="keyword">private</span> <span class="keyword">fun</span> <span class="function">loadAllCardsEmployees</span>() { }
+<span class="keyword">private</span> <span class="keyword">fun</span> <span class="function">registerNewItem</span>() { }
+<span class="keyword">private</span> <span class="keyword">fun</span> <span class="function">saveProductCardToFile</span>(productCard: ProductCard) { }
+<span class="keyword">private</span> <span class="keyword">fun</span> <span class="function">loadAllCards</span>() { }
+<span class="keyword">private</span> <span class="keyword">fun</span> <span class="function">removeProductCard</span>() { }</pre>
+                
+                <div class="example-item">
+                    ✓ Все внутренние функции и файлы сделали приватными — это правильно!
+                </div>
+            </div>
+            
+            <!-- PUBLIC -->
+            <div class="section">
+                <h2>🌍 PUBLIC — видно везде (по умолчанию)</h2>
+                <p>Доступна везде: в других классах, других пакетах, везде. Если не напишешь модификатор — будет публичной.</p>
+                
+                <pre class="code-block"><span class="keyword">public</span> <span class="keyword">val</span> fileEmployees = <span class="function">File</span>(<span class="string">"employee_cards.txt"</span>)
+<span class="comment">// или просто:</span>
+<span class="keyword">val</span> fileEmployees = <span class="function">File</span>(<span class="string">"employee_cards.txt"</span>)  <span class="comment">// public по умолчанию</span></pre>
+            </div>
+            
+            <!-- PROTECTED -->
+            <div class="section">
+                <h2>👨‍👧‍👦 PROTECTED — видна только наследникам ⚠️</h2>
+                <p>Видна только для классов-наследников. В других местах не видна.</p>
+                
+                <pre class="code-block"><span class="keyword">protected</span> <span class="keyword">val</span> id: Int,
+<span class="keyword">protected</span> <span class="keyword">val</span> name: String,
+<span class="keyword">protected</span> <span class="keyword">val</span> age: Int = <span class="num">0</span>,
+<span class="keyword">protected</span> <span class="keyword">val</span> position: String = <span class="string">"Assistant"</span></pre>
+                
+                <div class="rule-box">
+                    ⚠️ <strong>Важно!</strong> Protected видна ТОЛЬКО наследнику. Даже другим экземплярам того же класса НЕ видна!
+                </div>
+                
+                <div class="example-item">
+                    <strong>Из опыта урока:</strong> Попробовали protected для Worker — не подошло. Пришлось вернуться на public.
+                </div>
+            </div>
+            
+            <!-- Практический пример -->
+            <div class="section">
+                <h2>💡 Практический Пример</h2>
+                
+                <pre class="code-block"><span class="keyword">class</span> <span class="function">Person</span>(
+    <span class="keyword">private</span> <span class="keyword">val</span> name: String,
+    <span class="keyword">private</span> <span class="keyword">val</span> age: Int,
+    <span class="keyword">private</span> <span class="keyword">val</span> height: Int,
+    <span class="keyword">private</span> <span class="keyword">val</span> weight: Int
+) {
+    <span class="keyword">fun</span> <span class="function">sayHello</span>() {
+        println(<span class="string">"Hello! My name is $name and I am $age years old"</span>)
+    }
+
+    <span class="keyword">fun</span> <span class="function">run</span>() {
+        repeat(10) {
+            print(<span class="string">"Running..."</span>)
+        }
+        println()
+    }
+
+    <span class="keyword">fun</span> <span class="function">printInfo</span>() {
+        println(<span class="string">"Name: $name Age: $age Height: $height Weight: $weight"</span>)
+    }
+}</pre>
+                
+                <div class="key-points">
+                    <h3>Логика этого класса:</h3>
+                    <ul>
+                        <li><strong>Данные</strong> (name, age, height, weight) — <span class="modifier">private</span><br>
+                        Внутренние данные, никто снаружи не трогает</li>
+                        <li><strong>Методы</strong> (sayHello, run, printInfo) — <span class="modifier">public</span><br>
+                        Это то, что Person может делать, это его "способности"</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Как выбрать -->
+            <div class="section">
+                <h2>🔑 Как Решить: Private vs Public?</h2>
+                
+                <div class="example-item">
+                    <strong>Делай PRIVATE если:</strong><br>
+                    • Это внутренние данные класса<br>
+                    • Это служебный метод (помощник)<br>
+                    • Не нужен в других классах
+                </div>
+                
+                <div class="example-item">
+                    <strong>Делай PUBLIC если:</strong><br>
+                    • Это основная функция класса<br>
+                    • Другие классы должны это использовать<br>
+                    • Это часть "интерфейса" класса
+                </div>
+            </div>
+            
+            <!-- Таблица -->
+            <div class="section">
+                <h2>📋 Таблица Видимости</h2>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Модификатор</th>
+                                <th>В классе</th>
+                                <th>Для наследников</th>
+                                <th>В других классах</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>private</strong></td>
+                                <td><span class="check">✅</span></td>
+                                <td><span class="cross">❌</span></td>
+                                <td><span class="cross">❌</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>protected</strong></td>
+                                <td><span class="check">✅</span></td>
+                                <td><span class="check">✅</span></td>
+                                <td><span class="cross">❌</span></td>
+                            </tr>
+                            <tr>
+                                <td><strong>public</strong></td>
+                                <td><span class="check">✅</span></td>
+                                <td><span class="check">✅</span></td>
+                                <td><span class="check">✅</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- На что обратить внимание -->
+            <div class="section">
+                <h2>⚡ На Что Обратить Внимание</h2>
+                <div class="key-points">
+                    <h3>Главное помни:</h3>
+                    <ul>
+                        <li>По умолчанию всё <strong>public</strong> — если ничего не напишешь, будет доступно везде</li>
+                        <li><strong>Private файлы и функции</strong> — все служебные функции делай private</li>
+                        <li><strong>Protected НЕ видна между экземплярами</strong> — это информация для наследников, не защита</li>
+                        <li><strong>Пишется перед типом:</strong> private val, private fun, public val</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <h2>📚 Резюме</h2>
+            <p style="margin: 15px 0; line-height: 1.8;">
+                <strong>private</strong> — видно только внутри класса<br>
+                <strong>protected</strong> — видно только наследникам (на практике редко)<br>
+                <strong>public</strong> — видно везде (по умолчанию)
+            </p>
+            <div class="footer-task">
+                <h3>🎯 Практическая Задача (30 мин):</h3>
+                Посмотри на свой класс Worker или ProductCard. Определи:<br>
+                • Какие поля должны быть <strong>приватными</strong> (внутренние данные)<br>
+                • Какие методы должны быть <strong>приватными</strong> (служебные функции)<br>
+                • Переделай все модификаторы по правилу: по умолчанию private, потом открываешь только необходимое
+            </div>
+            <p style="margin-top: 20px; color: #999;">
+                Kotlin 3.20 | Конспект | 2026
+            </p>
+        </div>
+    </div>
+</body>
+</html>

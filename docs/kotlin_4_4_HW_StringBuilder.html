@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kotlin 4.4 HW — TextMerger (StringBuilder)</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #e8eaed;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 920px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #3b4252 0%, #4c566a 100%);
+            color: #eceff4;
+            padding: 38px 30px;
+            text-align: center;
+        }
+        .header h1 { font-size: 2.0em; margin-bottom: 10px; }
+        .header p { font-size: 1.1em; opacity: 0.85; }
+
+        .content { padding: 40px 30px; }
+        .section { margin-bottom: 35px; }
+
+        .section h2 {
+            color: #3b4252;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #88c0d0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section h3 { color: #5e81ac; font-size: 1.12em; margin: 18px 0 10px; }
+
+        .idea-box {
+            background: #eceff4;
+            border-left: 4px solid #5e81ac;
+            padding: 18px;
+            margin: 15px 0;
+            border-radius: 4px;
+            color: #2e3440;
+            line-height: 1.6;
+        }
+
+        .code-block {
+            background: #2b2b2b;
+            color: #a9b7c6;
+            padding: 22px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.6;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3);
+            white-space: pre;
+            tab-size: 4;
+        }
+        .code-block .keyword { color: #cc7832; font-weight: bold; }
+        .code-block .string { color: #6a8759; }
+        .code-block .comment { color: #808080; font-style: italic; }
+        .code-block .function { color: #ffc66d; }
+        .code-block .type { color: #a9b7c6; }
+        .code-block .num { color: #6897bb; }
+
+        .inline-code {
+            background: #e5e9f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #bf616a;
+            font-size: 0.9em;
+        }
+
+        .compare-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin: 15px 0;
+        }
+        @media (max-width: 600px) { .compare-grid { grid-template-columns: 1fr; } }
+        .bad-box { background: #f7eef0; border: 1px solid #bf616a; border-radius: 8px; padding: 15px; }
+        .bad-box .label { color: #bf616a; font-weight: bold; margin-bottom: 8px; }
+        .good-box { background: #edf3ed; border: 1px solid #a3be8c; border-radius: 8px; padding: 15px; }
+        .good-box .label { color: #5a7a4f; font-weight: bold; margin-bottom: 8px; }
+
+        .table-wrapper { overflow-x: auto; margin: 20px 0; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+        }
+        table th {
+            background: #4c566a;
+            color: #eceff4;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        table td { padding: 12px; border-bottom: 1px solid #e5e9f0; vertical-align: top; }
+        table tr:hover { background: #f5f7fa; }
+
+        .key-points {
+            background: #eceff4;
+            border-left: 4px solid #5e81ac;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .key-points h3 { color: #3b4252; margin-bottom: 12px; margin-top: 0; }
+        .key-points ul { list-style: none; padding-left: 0; }
+        .key-points li {
+            padding: 8px 0;
+            padding-left: 28px;
+            position: relative;
+            color: #2e3440;
+            line-height: 1.5;
+        }
+        .key-points li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #5e81ac;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .deep-card {
+            background: #313845;
+            color: #d8dee9;
+            border-radius: 8px;
+            padding: 22px;
+            margin: 15px 0;
+        }
+        .deep-card h3 { color: #88c0d0; margin: 0 0 12px; font-size: 1.12em; }
+        .deep-card p { line-height: 1.7; margin-bottom: 10px; }
+        .deep-card .dc-inline {
+            background: rgba(255,255,255,0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #ebcb8b;
+        }
+
+        .footer {
+            background: #eceff4;
+            padding: 30px;
+            text-align: center;
+            color: #4c566a;
+            border-top: 1px solid #d8dee9;
+        }
+        .footer-note {
+            background: white;
+            border: 1px solid #5e81ac;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            color: #3b4252;
+            line-height: 1.7;
+            text-align: left;
+        }
+        .footer-note h3 { margin-bottom: 10px; text-align: center; color: #5e81ac; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📝 ДЗ: TextMerger</h1>
+            <p>Kotlin 4.4 — оптимизация склейки строк через StringBuilder</p>
+        </div>
+
+        <div class="content">
+
+            <div class="section">
+                <h2>📋 Условие</h2>
+                <div class="idea-box">
+                    Класс <span class="inline-code">TextMerger</span> объединяет много строк в один блок. В исходной версии — простая конкатенация (<span class="inline-code">+=</span>), которая медленно работает на больших объёмах.
+                    <br><br>
+                    <strong>Цель:</strong> переписать <span class="inline-code">mergeText</span> на <span class="inline-code">StringBuilder</span> так, чтобы 10 000 строк объединялись быстрее, чем за 100 мс.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🐛 Что было не так</h2>
+                <pre class="code-block"><span class="keyword">fun</span> <span class="function">mergeText</span>(lines: <span class="type">List</span>&lt;<span class="type">String</span>&gt;): <span class="type">String</span> {
+    <span class="keyword">var</span> result = <span class="string">""</span>
+    <span class="keyword">for</span> (line <span class="keyword">in</span> lines) {
+        result += line + <span class="string">"\n"</span>   <span class="comment">// на каждой итерации — НОВАЯ строка</span>
+    }
+    <span class="keyword">return</span> result
+}</pre>
+                <div class="deep-card">
+                    <h3>Почему медленно</h3>
+                    <p>
+                        Строки <strong>неизменяемы</strong>. <span class="dc-inline">result += ...</span> не дополняет старую строку, а создаёт <strong>новую</strong>, оставляя предыдущую мусором в памяти.
+                    </p>
+                    <p>
+                        10 000 итераций → ~10 000 мусорных строк. Сборщик мусора вынужден их убирать, на это уходят ресурсы → программа тормозит.
+                    </p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>✅ Решение</h2>
+                <pre class="code-block"><span class="keyword">package</span> less_4_4_HW
+
+<span class="keyword">class</span> <span class="type">TextMerger</span> {
+    <span class="keyword">fun</span> <span class="function">mergeText</span>(lines: <span class="type">List</span>&lt;<span class="type">String</span>&gt;): <span class="type">String</span> {
+        <span class="keyword">val</span> result = <span class="type">StringBuilder</span>()        <span class="comment">// один буфер (val — объект не переназначаем)</span>
+        <span class="keyword">for</span> (line <span class="keyword">in</span> lines) {
+            result.<span class="function">append</span>(<span class="string">"</span>$line<span class="string">\n"</span>)         <span class="comment">// дописываем в тот же буфер, без мусора</span>
+        }
+        <span class="keyword">return</span> result.<span class="function">toString</span>()           <span class="comment">// в конце — одна финальная строка</span>
+    }
+}</pre>
+            </div>
+
+            <div class="section">
+                <h2>⚖️ Было → стало</h2>
+                <div class="compare-grid">
+                    <div class="bad-box">
+                        <div class="label">❌ Конкатенация</div>
+                        <div class="inline-code">var result = ""<br>result += line + "\n"</div>
+                    </div>
+                    <div class="good-box">
+                        <div class="label">✅ StringBuilder</div>
+                        <div class="inline-code">val result = StringBuilder()<br>result.append("$line\n")</div>
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th>+= (было)</th>
+                                <th>StringBuilder (стало)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Объектов в памяти</td><td>~10 000 мусорных строк</td><td>1 буфер</td></tr>
+                            <tr><td>Скорость на 10к</td><td>медленно</td><td>&lt; 100 мс</td></tr>
+                            <tr><td>Нагрузка на сборщик мусора</td><td>высокая</td><td>минимальная</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🔑 Почему val, а не var</h2>
+                <div class="idea-box">
+                    Буфер кладём в <span class="inline-code">val</span>: переменная <strong>всегда указывает на один и тот же объект</strong> <span class="inline-code">StringBuilder</span>, мы его не переприсваиваем. Меняется только <em>внутреннее содержимое</em> через <span class="inline-code">append()</span>. Если бы писали <span class="inline-code">result = что-то_другое</span> — тогда нужен <span class="inline-code">var</span>. Здесь этого нет, поэтому <span class="inline-code">val</span> точнее по смыслу (и IDE это подсказывает).
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>📊 Что закрепил</h2>
+                <div class="key-points">
+                    <ul>
+                        <li>Склейка строк <span class="inline-code">+=</span> в цикле → много мусорных объектов → медленно</li>
+                        <li><span class="inline-code">StringBuilder()</span> — изменяемый буфер, один объект на весь цикл</li>
+                        <li><span class="inline-code">append()</span> дописывает; <span class="inline-code">toString()</span> в конце даёт финальную строку</li>
+                        <li>Буфер храним в <span class="inline-code">val</span> — объект один, меняется его содержимое</li>
+                        <li>Результат идентичен старому, но в разы быстрее</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="footer">
+            <h2 style="color: #3b4252;">🏁 Итог</h2>
+            <div class="footer-note">
+                <h3>Теория 4.4 — на практике</h3>
+                Это ДЗ — прямое подтверждение того, что разбирали в уроке: строки неизменяемы, склейка в цикле засоряет память, а <span class="inline-code">StringBuilder</span> решает проблему одним буфером.
+                <br><br>
+                Маленькая задача, но важная: ты увидел разницу не в теории, а на измеримом результате — 10 000 строк за &lt;100 мс вместо тормозов.
+            </div>
+            <p style="margin-top: 20px; color: #88909e;">Kotlin 4.4 HW | TextMerger / StringBuilder | Файл: less_4_4_HW | 2026</p>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kotlin 3.16 + 3.17 — Сериализация и удаление из списка</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #e8eaed;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 920px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.18);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #3b4252 0%, #4c566a 50%, #5e81ac 100%);
+            color: #eceff4;
+            padding: 38px 30px;
+            text-align: center;
+        }
+        .header h1 { font-size: 2.0em; margin-bottom: 10px; }
+        .header p { font-size: 1.1em; opacity: 0.9; }
+        .header .badges { margin-top: 14px; }
+        .header .badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.4);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9em;
+            margin: 4px;
+        }
+        .content { padding: 40px 30px; }
+        .lesson-divider {
+            background: linear-gradient(135deg, #4c566a, #5e81ac);
+            color: #eceff4;
+            padding: 14px 24px;
+            border-radius: 8px;
+            font-size: 1.2em;
+            font-weight: 600;
+            margin: 35px 0 25px;
+        }
+        .section { margin-bottom: 30px; }
+        .section h2 {
+            color: #3b4252;
+            font-size: 1.4em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #88c0d0;
+        }
+        .section h3 { color: #5e81ac; font-size: 1.08em; margin: 18px 0 10px; }
+        .idea-box {
+            background: #eceff4;
+            border-left: 4px solid #5e81ac;
+            padding: 18px;
+            margin: 15px 0;
+            border-radius: 4px;
+            color: #2e3440;
+            line-height: 1.6;
+        }
+        .code-block {
+            background: #2b2b2b;
+            color: #a9b7c6;
+            padding: 22px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'JetBrains Mono', 'Consolas', monospace;
+            font-size: 0.87em;
+            line-height: 1.6;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.3);
+            white-space: pre;
+            tab-size: 4;
+        }
+        .code-block .keyword  { color: #cc7832; font-weight: bold; }
+        .code-block .string   { color: #6a8759; }
+        .code-block .comment  { color: #808080; font-style: italic; }
+        .code-block .function { color: #ffc66d; }
+        .code-block .type     { color: #a9b7c6; }
+        .code-block .num      { color: #6897bb; }
+        .inline-code {
+            background: #e5e9f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #bf616a;
+            font-size: 0.9em;
+        }
+        .warn-card {
+            background: #f7eef0;
+            border: 1px solid #bf616a;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .warn-card h3 { color: #bf616a; margin: 0 0 8px; }
+        .safe-card {
+            background: #edf3ed;
+            border: 1px solid #a3be8c;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .safe-card h3 { color: #5a7a4f; margin: 0 0 8px; }
+        .info-card {
+            background: #f7f3e8;
+            border: 1px solid #d0a850;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .info-card h3 { color: #a07d2c; margin: 0 0 8px; }
+        .before-after {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin: 15px 0;
+        }
+        @media (max-width: 640px) { .before-after { grid-template-columns: 1fr; } }
+        .ba-box { border-radius: 8px; padding: 15px; }
+        .ba-before { background: #f7eef0; border: 1px solid #bf616a; }
+        .ba-before .lbl { color: #bf616a; font-weight: bold; margin-bottom: 8px; }
+        .ba-after  { background: #edf3ed; border: 1px solid #a3be8c; }
+        .ba-after .lbl  { color: #5a7a4f; font-weight: bold; margin-bottom: 8px; }
+        .ba-box pre {
+            font-family: 'Consolas', monospace;
+            font-size: 0.82em;
+            color: #2e3440;
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+        .deep-card {
+            background: #313845;
+            color: #d8dee9;
+            border-radius: 8px;
+            padding: 22px;
+            margin: 15px 0;
+        }
+        .deep-card h3 { color: #88c0d0; margin: 0 0 12px; }
+        .deep-card p { line-height: 1.7; margin-bottom: 10px; }
+        .deep-card .dc-inline {
+            background: rgba(255,255,255,0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #ebcb8b;
+        }
+        .flow-steps { margin: 15px 0; }
+        .flow-step {
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+            padding: 12px 0;
+            border-bottom: 1px solid #e5e9f0;
+        }
+        .flow-step:last-child { border-bottom: none; }
+        .step-num {
+            min-width: 32px;
+            height: 32px;
+            background: #5e81ac;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.9em;
+            flex-shrink: 0;
+        }
+        .step-content { flex: 1; color: #2e3440; line-height: 1.6; }
+        .step-content strong { color: #3b4252; }
+        .table-wrapper { overflow-x: auto; margin: 20px 0; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+        }
+        table th {
+            background: #4c566a;
+            color: #eceff4;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        table td { padding: 12px; border-bottom: 1px solid #e5e9f0; vertical-align: top; line-height: 1.5; }
+        table tr:hover { background: #f5f7fa; }
+        table .mono { font-family: 'Consolas', monospace; color: #bf616a; }
+        table .ok { color: #5a7a4f; font-weight: bold; }
+        table .no { color: #bf616a; font-weight: bold; }
+        .key-points {
+            background: #eceff4;
+            border-left: 4px solid #5e81ac;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .key-points h3 { color: #3b4252; margin-bottom: 12px; margin-top: 0; }
+        .key-points ul { list-style: none; padding-left: 0; }
+        .key-points li {
+            padding: 8px 0;
+            padding-left: 28px;
+            position: relative;
+            color: #2e3440;
+            line-height: 1.5;
+        }
+        .key-points li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #5e81ac;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        .footer {
+            background: #eceff4;
+            padding: 30px;
+            text-align: center;
+            color: #4c566a;
+            border-top: 1px solid #d8dee9;
+        }
+        .footer-note {
+            background: white;
+            border: 1px solid #5e81ac;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            color: #3b4252;
+            line-height: 1.7;
+            text-align: left;
+        }
+        .footer-note h3 { margin-bottom: 10px; text-align: center; color: #5e81ac; }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <div class="header">
+        <h1>💾 Сериализация и удаление</h1>
+        <p>Kotlin 3.16 + 3.17 — данные в файл и обратно, безопасное удаление</p>
+        <div class="badges">
+            <div class="badge">3.16 Сериализация / Десериализация</div>
+            <div class="badge">3.17 Удаление из списка</div>
+        </div>
+    </div>
+
+    <div class="content">
+
+        <!-- ======= 3.16 ======= -->
+        <div class="lesson-divider">📦 Урок 3.16 — Ручная сериализация и десериализация</div>
+
+        <div class="section">
+            <h2>🔤 Что такое сериализация</h2>
+            <div class="idea-box">
+                <strong>Сериализация</strong> — превращение объекта в строку (или байты) для сохранения в файл или передачи по сети.<br>
+                <strong>Десериализация</strong> — обратный процесс: строка из файла → объект в памяти.<br><br>
+                В Kotlin есть библиотеки, которые делают это автоматически. Но здесь мы делаем <strong>вручную</strong> — чтобы понять как это работает под капотом.
+            </div>
+
+            <div class="deep-card">
+                <h3>Аналогия из жизни</h3>
+                <p>Представь, что у тебя есть карточка товара: название, бренд, цена, калорийность. Чтобы сохранить её в текстовый файл, ты записываешь: <span class="dc-inline">Молоко%Простоквашино%89%57</span>. Знак <span class="dc-inline">%</span> — разделитель между полями. Это и есть сериализация.</p>
+                <p>Чтобы потом прочитать — разбиваешь строку по <span class="dc-inline">%</span> и восстанавливаешь объект. Это десериализация.</p>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📤 Сериализация: объект → строка → файл</h2>
+            <div class="flow-steps">
+                <div class="flow-step">
+                    <div class="step-num">1</div>
+                    <div class="step-content"><strong>Взять каждое поле объекта</strong> и собрать строку через разделитель</div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-num">2</div>
+                    <div class="step-content"><strong>Добавить тип объекта</strong> в конец строки — чтобы при чтении знать, какой класс создавать</div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-num">3</div>
+                    <div class="step-content"><strong>Записать строку в файл</strong> через <span class="inline-code">appendText()</span> или <span class="inline-code">writeText()</span></div>
+                </div>
+            </div>
+            <pre class="code-block"><span class="keyword">fun</span> <span class="function">saveProductCardToFile</span>(productCard: <span class="type">ProductCard</span>) {
+    <span class="comment">// Общие поля — есть у всех карточек</span>
+    content.<span class="function">append</span>(<span class="string">"${productCard.name}%${productCard.brand}%${productCard.price}%"</span>)
+
+    <span class="comment">// Уникальное поле — зависит от типа карточки</span>
+    <span class="keyword">when</span> (productCard) {
+        <span class="keyword">is</span> <span class="type">FoodCard</span>      -> content.<span class="function">append</span>(<span class="string">"${productCard.caloric}%"</span>)
+        <span class="keyword">is</span> <span class="type">ApplianceCard</span>  -> content.<span class="function">append</span>(<span class="string">"${productCard.wattage}%"</span>)
+        <span class="keyword">is</span> <span class="type">ShoeCard</span>       -> content.<span class="function">append</span>(<span class="string">"${productCard.size}%"</span>)
+        <span class="keyword">is</span> <span class="type">ClothesCard</span>    -> content.<span class="function">append</span>(<span class="string">"${productCard.material}%"</span>)
+    }
+
+    <span class="comment">// Тип — обязательно в конце, чтобы знать что читать</span>
+    content.<span class="function">append</span>(<span class="string">"${productCard.productType}\n"</span>)
+}</pre>
+            <div class="info-card">
+                <h3>💡 Почему тип записывается последним</h3>
+                При чтении мы читаем строку, берём <span class="inline-code">properties.last()</span> — тип товара — и только потом решаем, как интерпретировать <span class="inline-code">properties[3]</span>: это калорийность, ватты, размер или материал?
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📥 Десериализация: файл → строка → объект</h2>
+            <div class="flow-steps">
+                <div class="flow-step">
+                    <div class="step-num">1</div>
+                    <div class="step-content"><strong>Прочитать файл</strong> как текст, разбить по <span class="inline-code">\n</span> — каждая строка = один объект</div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-num">2</div>
+                    <div class="step-content"><strong>Разбить строку по разделителю</strong> <span class="inline-code">%</span> — получить массив свойств</div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-num">3</div>
+                    <div class="step-content"><strong>Прочитать тип</strong> из последнего элемента через <span class="inline-code">valueOf()</span></div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-num">4</div>
+                    <div class="step-content"><strong>Создать нужный объект</strong> через <span class="inline-code">when</span> по типу</div>
+                </div>
+            </div>
+            <pre class="code-block"><span class="keyword">fun</span> <span class="function">loadAllCards</span>(): <span class="type">MutableList</span>&lt;<span class="type">ProductCard</span>&gt; {
+    <span class="keyword">val</span> cards = <span class="function">mutableListOf</span>&lt;<span class="type">ProductCard</span>&gt;()
+    <span class="keyword">val</span> content = file.<span class="function">readText</span>().<span class="function">trim</span>()
+    <span class="keyword">if</span> (content.<span class="function">isEmpty</span>()) <span class="keyword">return</span> cards
+
+    <span class="keyword">for</span> (line <span class="keyword">in</span> content.<span class="function">split</span>(<span class="string">"\n"</span>)) {
+        <span class="keyword">val</span> properties = line.<span class="function">split</span>(<span class="string">"%"</span>)       <span class="comment">// разбить по разделителю</span>
+        <span class="keyword">val</span> name    = properties[<span class="num">0</span>]
+        <span class="keyword">val</span> brand   = properties[<span class="num">1</span>]
+        <span class="keyword">val</span> price   = properties[<span class="num">2</span>].<span class="function">toInt</span>()
+        <span class="keyword">val</span> typeStr = properties.<span class="function">last</span>()           <span class="comment">// тип — всегда последний</span>
+        <span class="keyword">val</span> type    = <span class="type">ProductType</span>.<span class="function">valueOf</span>(typeStr) <span class="comment">// String → Enum</span>
+
+        <span class="keyword">val</span> card = <span class="keyword">when</span> (type) {
+            <span class="type">ProductType</span>.FOOD      -> <span class="type">FoodCard</span>(name, brand, price, properties[<span class="num">3</span>].<span class="function">toInt</span>())
+            <span class="type">ProductType</span>.APPLIANCE -> <span class="type">ApplianceCard</span>(name, brand, price, properties[<span class="num">3</span>].<span class="function">toInt</span>())
+            <span class="type">ProductType</span>.SHOE      -> <span class="type">ShoeCard</span>(name, brand, price, properties[<span class="num">3</span>].<span class="function">toFloat</span>())
+            <span class="type">ProductType</span>.CLOTHES   -> <span class="type">ClothesCard</span>(name, brand, price, properties[<span class="num">3</span>])
+        }
+        cards.<span class="function">add</span>(card)
+    }
+    <span class="keyword">return</span> cards
+}</pre>
+        </div>
+
+        <div class="section">
+            <h2>🔠 Enum и valueOf()</h2>
+            <div class="idea-box">
+                <span class="inline-code">enum class</span> — перечисление фиксированных значений. Не строка, не число, а отдельный тип. Компилятор знает все возможные значения и предупредит, если забыл обработать одно из них в <span class="inline-code">when</span>.
+            </div>
+            <pre class="code-block"><span class="keyword">enum class</span> <span class="type">ProductType</span> {
+    FOOD, APPLIANCE, SHOE, CLOTHES
+}
+
+<span class="comment">// valueOf() — единственный способ преобразовать String → Enum</span>
+<span class="keyword">val</span> type = <span class="type">ProductType</span>.<span class="function">valueOf</span>(<span class="string">"FOOD"</span>)   <span class="comment">// → ProductType.FOOD</span>
+<span class="keyword">val</span> type = <span class="type">ProductType</span>.<span class="function">valueOf</span>(<span class="string">"food"</span>)   <span class="comment">// → Exception! Регистр важен</span></pre>
+            <div class="warn-card">
+                <h3>⚠️ valueOf() чувствителен к регистру</h3>
+                <span class="inline-code">"FOOD"</span> → работает. <span class="inline-code">"food"</span> или <span class="inline-code">"Food"</span> → выбросит <span class="inline-code">IllegalArgumentException</span>. Поэтому при сохранении в файл используй <span class="inline-code">productType.name</span> или <span class="inline-code">toString()</span> — они возвращают имя в том же регистре, в котором оно объявлено в enum.
+            </div>
+        </div>
+
+        <!-- ======= 3.17 ======= -->
+        <div class="lesson-divider">🗑️ Урок 3.17 — Безопасное удаление из списка</div>
+
+        <div class="section">
+            <h2>💥 Проблема: ConcurrentModificationException</h2>
+            <div class="warn-card">
+                <h3>❌ Нельзя изменять коллекцию прямо во время итерации по ней</h3>
+                Это одна из самых частых ошибок начинающих разработчиков. Программа падает в runtime без предупреждения на этапе компиляции.
+            </div>
+            <div class="before-after">
+                <div class="ba-box ba-before">
+                    <div class="lbl">❌ Падает — ConcurrentModificationException</div>
+                    <pre>for (order in orders) {
+    if (order.status == "done") {
+        orders.remove(order) // CRASH!
+    }
+}</pre>
+                </div>
+                <div class="ba-after">
+                    <div class="lbl">✅ Безопасно — итерация по копии</div>
+                    <pre>for (order in orders.toList()) {
+    if (order.status == "done") {
+        orders.remove(order) // OK
+    }
+}</pre>
+                </div>
+            </div>
+            <div class="deep-card">
+                <h3>Почему .toList() решает проблему</h3>
+                <p>
+                    <span class="dc-inline">toList()</span> делает <strong>снимок</strong> коллекции в момент вызова — это другой объект в памяти. Цикл <span class="dc-inline">for</span> проходит по этой неизменяемой копии. А <span class="dc-inline">remove()</span> работает с оригиналом. Две коллекции не мешают друг другу.
+                </p>
+                <p>
+                    Аналогия: ты читаешь список дел из бумажного блокнота и вычёркиваешь из другой копии. Читаемый список не меняется — читать удобно.
+                </p>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>✅ Полное решение с двумя условиями</h2>
+            <pre class="code-block"><span class="keyword">fun</span> <span class="function">removeCompletedOrders</span>(
+    orders: <span class="type">List</span>&lt;<span class="type">Order</span>&gt;,
+    typeToRemove: <span class="type">String</span>
+): <span class="type">List</span>&lt;<span class="type">Order</span>&gt; {
+    <span class="keyword">val</span> result = orders.<span class="function">toMutableList</span>()       <span class="comment">// делаем изменяемую копию</span>
+
+    <span class="keyword">for</span> (order <span class="keyword">in</span> result.<span class="function">toList</span>()) {          <span class="comment">// итерируем по снимку</span>
+        <span class="keyword">if</span> (order.status == <span class="string">"completed"</span>          <span class="comment">// оба условия</span>
+            && order.type == typeToRemove) {
+            result.<span class="function">remove</span>(order)                <span class="comment">// удаляем из оригинала</span>
+        }
+    }
+
+    <span class="keyword">return</span> result
+}</pre>
+            <div class="info-card">
+                <h3>💡 Про оператор &&</h3>
+                <span class="inline-code">&&</span> — логическое «И». Удаление происходит только если <strong>оба</strong> условия выполнены одновременно: и статус «выполнен», и тип совпадает. Если хотя бы одно условие ложь — <span class="inline-code">remove</span> не вызывается.
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📋 Способы удаления из коллекции</h2>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr><th>Метод</th><th>Что делает</th><th>Безопасен при итерации?</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="mono">remove(element)</td>
+                            <td>удаляет первое вхождение объекта</td>
+                            <td class="no">❌ только с toList()</td>
+                        </tr>
+                        <tr>
+                            <td class="mono">removeAt(index)</td>
+                            <td>удаляет по индексу</td>
+                            <td class="no">❌ только с toList()</td>
+                        </tr>
+                        <tr>
+                            <td class="mono">removeIf { условие }</td>
+                            <td>удаляет все подходящие элементы</td>
+                            <td class="ok">✅ внутри уже безопасно</td>
+                        </tr>
+                        <tr>
+                            <td class="mono">clear()</td>
+                            <td>удаляет все элементы</td>
+                            <td class="ok">✅ вне цикла</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="idea-box">
+                <span class="inline-code">removeIf { }</span> — более современный способ (ты уже встречал его в Library ДЗ к 4.6). Он заменяет цикл + toList() + remove одной строкой. Но для понимания механики важно знать и ручной способ.
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📊 Что важно из уроков 3.16–3.17</h2>
+            <div class="key-points">
+                <ul>
+                    <li>Сериализация — объект в строку через разделитель (например <span class="inline-code">%</span>)</li>
+                    <li>Десериализация — строка обратно в объект: split → свойства → when → объект</li>
+                    <li>Тип объекта сохраняют последним — чтобы при чтении знать что создавать</li>
+                    <li><span class="inline-code">valueOf()</span> — единственный способ String → Enum, чувствителен к регистру</li>
+                    <li><span class="inline-code">enum class</span> — компилятор требует обработать все варианты в when</li>
+                    <li>Нельзя удалять из коллекции во время итерации по ней → ConcurrentModificationException</li>
+                    <li><span class="inline-code">for (x in list.toList())</span> — итерация по снимку, удаление из оригинала</li>
+                    <li><span class="inline-code">&&</span> — оба условия истинны; <span class="inline-code">||</span> — хотя бы одно</li>
+                </ul>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="footer">
+        <div class="footer-note">
+            <h3>Связь с разделом 4</h3>
+            Сериализация из 3.16 — фундамент всей работы репозитория в разделе 4. Когда в 4.7 (copy) и 4.10 (data class) мы переписывали метод <span class="inline-code">saveChanges()</span> — это была та же механика serialize/deserialize, только с усовершенствованным кодом. А безопасное удаление через <span class="inline-code">toList()</span> из 3.17 ты применял в каждом ДЗ где был <span class="inline-code">removeIf</span> или ручной цикл с удалением.
+        </div>
+        <p style="margin-top: 20px; color: #88909e;">Kotlin 3.16 + 3.17 | Сериализация и удаление | Раздел 3 — ООП | 2026</p>
+    </div>
+
+</div>
+</body>
+</html>

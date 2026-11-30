@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kotlin 3.14 — Enum</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f1ea; --paper:#ffffff; --ink:#1c1b22; --muted:#55525e;
+    --line:#e2ddd2; --accent:#6b3fd6; --accent-soft:#efe8ff;
+    --good:#13703f; --good-bg:#e3f5ea; --bad:#a31d2c; --bad-bg:#fde6e8;
+    --warn:#7a4a00; --warn-bg:#fff1d6; --info:#0b4f8a; --info-bg:#e2efff;
+    --code-bg:#1e1d29; --code-ink:#ece9f5;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;line-height:1.6;font-size:16px}
+  .wrap{max-width:960px;margin:0 auto;padding:0 16px 80px}
+  header.hero{background:var(--code-bg);color:#fff;padding:56px 16px 48px;margin-bottom:36px}
+  header.hero .in{max-width:960px;margin:0 auto}
+  .tag{display:inline-block;background:var(--accent);color:#fff;font-weight:700;font-size:13px;padding:4px 12px;border-radius:999px;letter-spacing:.04em}
+  header h1{font-size:clamp(34px,6vw,56px);margin:14px 0 6px;font-weight:800;letter-spacing:-.02em}
+  header h1 code{font-family:'JetBrains Mono',monospace;color:#c8b5ff}
+  header p{color:#d6d2e3;max-width:680px;margin:0;font-size:18px}
+  .toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+  .toc a{color:#fff;background:#34324a;padding:6px 12px;border-radius:8px;font-size:14px;text-decoration:none}
+  .toc a:hover{background:var(--accent)}
+
+  section{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:28px 28px 24px;margin-bottom:26px}
+  h2{margin:0 0 14px;font-size:26px;display:flex;align-items:center;gap:12px;letter-spacing:-.01em}
+  h2 .n{background:var(--accent);color:#fff;font-size:15px;min-width:34px;height:34px;border-radius:10px;display:grid;place-items:center;flex-shrink:0}
+  h3{font-size:19px;margin:22px 0 8px}
+  p{margin:8px 0}
+  code.i{font-family:'JetBrains Mono',monospace;background:var(--accent-soft);color:#3d1f94;padding:1px 6px;border-radius:5px;font-size:.92em}
+
+  pre{background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:18px 20px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:14px;line-height:1.65;margin:12px 0}
+  pre .file{display:block;color:#9e98b8;font-size:12px;margin:-4px 0 10px;text-transform:uppercase;letter-spacing:.08em}
+  .k{color:#ff8fb1;font-weight:600} .s{color:#a6e3a1} .t{color:#89c2ff} .num{color:#fab387}
+  .c{color:#8a86a0;font-style:italic} .e{color:#f9e2af;font-weight:600} .f{color:#94e2d5} .tpl{color:#ffd28a}
+
+  .box{border-radius:12px;padding:14px 18px;margin:14px 0;border-left:5px solid}
+  .box b.h{display:block;margin-bottom:4px}
+  .good{background:var(--good-bg);border-color:var(--good);color:#0c3d22}
+  .bad{background:var(--bad-bg);border-color:var(--bad);color:#5c0f18}
+  .warn{background:var(--warn-bg);border-color:#d08a00;color:#4a2d00}
+  .info{background:var(--info-bg);border-color:var(--info);color:#082f52}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media(max-width:720px){.grid2,.grid3{grid-template-columns:1fr} section{padding:20px 16px}}
+  .card{border:1px solid var(--line);border-radius:14px;padding:16px;background:#fbfaf7}
+  .card h4{margin:0 0 6px;font-size:16px}
+  .verdict{font-weight:700;font-size:14px;padding:3px 10px;border-radius:6px;display:inline-block;margin-bottom:8px}
+  .v-bad{background:var(--bad);color:#fff} .v-good{background:var(--good);color:#fff} .v-meh{background:#b06f00;color:#fff}
+
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:15px}
+  th,td{border:1px solid var(--line);padding:9px 12px;text-align:left;vertical-align:top}
+  th{background:#2b2940;color:#fff;font-weight:600}
+  td code{font-family:'JetBrains Mono',monospace;font-size:.92em}
+  tr.hl td{background:var(--good-bg)} tr.err td{background:var(--bad-bg)}
+
+  /* enum visual */
+  .enumviz{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:16px 0}
+  @media(max-width:720px){.enumviz{grid-template-columns:1fr}}
+  .viz{border-radius:14px;padding:18px;border:2px dashed #b9b3c8}
+  .viz h4{margin:0 0 10px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{font-family:'JetBrains Mono',monospace;font-size:13px;padding:6px 10px;border-radius:8px;background:#2b2940;color:#fff}
+  .chip.ghost{background:transparent;color:var(--muted);border:1.5px dashed #a29bb8}
+  .viz.locked{border:2px solid var(--accent);background:var(--accent-soft);color:#2a1566}
+
+  .entries{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+  .slot{border:2px solid var(--ink);border-radius:12px;overflow:hidden;min-width:130px;text-align:center}
+  .slot .idx{background:var(--ink);color:#fff;font-family:'JetBrains Mono',monospace;font-size:13px;padding:4px}
+  .slot .val{padding:10px;font-family:'JetBrains Mono',monospace;font-weight:600}
+  .slot .ttl{font-size:13px;color:var(--muted);padding:0 8px 10px}
+
+  .flow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0}
+  .flow .st{background:#2b2940;color:#fff;border-radius:10px;padding:8px 12px;font-size:14px}
+  .flow .st small{display:block;color:#cbc6dc;font-family:'JetBrains Mono',monospace}
+  .flow .ar{font-size:20px;color:var(--accent);font-weight:800}
+
+  /* simulator */
+  .sim{border:2px solid var(--accent);border-radius:14px;padding:16px;margin-top:14px}
+  .sim .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .sim button{font-family:inherit;font-weight:600;border:0;background:var(--accent);color:#fff;padding:9px 16px;border-radius:9px;cursor:pointer;font-size:14px}
+  .sim button.sec{background:#e7e3ef;color:var(--ink)}
+  .vars{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+  .var{background:#2b2940;color:#fff;border-radius:9px;padding:6px 12px;font-family:'JetBrains Mono',monospace;font-size:14px}
+  .var b{color:#f9e2af}
+  .console{background:#0f0e16;color:#c9f7c9;font-family:'JetBrains Mono',monospace;border-radius:10px;padding:12px 14px;min-height:46px;font-size:14px;white-space:pre-wrap}
+  .explain{font-size:15px;color:var(--ink);margin-top:10px;min-height:24px}
+
+  .keys{display:inline-block;font-family:'JetBrains Mono',monospace;background:#fff;border:1px solid #b9b3c8;border-bottom-width:3px;border-radius:6px;padding:0 7px;font-size:13px;color:var(--ink)}
+  ul{padding-left:22px;margin:8px 0} li{margin:4px 0}
+  .summary li{margin:8px 0}
+  details{border:1px solid var(--line);border-radius:12px;padding:10px 16px;margin:10px 0;background:#fbfaf7}
+  summary{cursor:pointer;font-weight:600}
+  footer{text-align:center;color:var(--muted);font-size:14px;margin-top:30px}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="in">
+    <span class="tag">Kotlin · Урок 3.14</span>
+    <h1><code>enum class</code> — перечисления</h1>
+    <p>Тип данных с заранее известным, строго ограниченным набором значений. Убираем «магические числа» и опечатки в строках, делаем код читаемым и легко расширяемым.</p>
+    <nav class="toc">
+      <a href="#s1">Проблема</a><a href="#s2">Создание enum</a><a href="#s3">entries</a>
+      <a href="#s4">when без else</a><a href="#s5">Свойства</a><a href="#s6">withIndex</a>
+      <a href="#s7">Последний элемент</a><a href="#s8">Расширяемость</a><a href="#s9">OperationCode</a>
+      <a href="#s10">Полный код</a><a href="#s11">Домашка</a><a href="#s12">Итоги</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- 1 -->
+<section id="s1">
+  <h2><span class="n">1</span>Проблема: как хранить «тип товара»?</h2>
+  <p>В классе <code class="i">Accountant</code> метод <code class="i">registerNewItem()</code> выбирал карточку товара по числу:</p>
+<pre><code class="kt">if (productType == 0) { /* карточка еды */ }
+else if (productType == 1) { /* бытовая техника */ }
+else { /* обувь */ }</code></pre>
+  <p>Если спросить постороннего человека: «тип товара 1 — это что?» — он не ответит «бытовая техника». Так работает только потому, что <b>мы так написали</b>, а не потому, что это логично.</p>
+
+  <div class="grid3">
+    <div class="card">
+      <span class="verdict v-bad">Int: 0, 1, 2</span>
+      <h4>«Магические числа»</h4>
+      <p>Ввести легко, ошибиться трудно. Но <b>читающему код</b> непонятно, какое число какому типу соответствует.</p>
+    </div>
+    <div class="card">
+      <span class="verdict v-meh">String: "food"…</span>
+      <h4>Читается лучше, но…</h4>
+      <p>Бухгалтер может ошибиться при вводе: напишет <code class="i">"aplliance"</code> вместо <code class="i">"appliance"</code> → сработает <code class="i">else</code> → на приход встанет <b>обувь</b> и программа спросит размер.</p>
+    </div>
+    <div class="card">
+      <span class="verdict v-good">enum ProductType</span>
+      <h4>Лучшее из двух</h4>
+      <p>Отдельный тип с <b>ограниченным</b> набором значений. Пользователь вводит номер, а код читается словами: <code class="i">ProductType.FOOD</code>.</p>
+    </div>
+  </div>
+  <div class="box info"><b class="h">Главная мысль</b>Int так же плох, как String. Нужен тип, который сам знает все свои возможные значения — это и есть <b>enum</b>.</div>
+</section>
+
+<!-- 2 -->
+<section id="s2">
+  <h2><span class="n">2</span>Создаём enum class</h2>
+  <p>В IntelliJ IDEA: правый клик по пакету → <b>New → Kotlin Class/File</b> → вводим имя <code class="i">ProductType</code> → выбираем <b>Enum class</b>. Синтаксис — как у обычного класса, только добавляется ключевое слово <code class="i">enum</code>.</p>
+<pre><span class="file">ProductType.kt — первая версия</span><code class="kt">package corporation
+
+enum class ProductType {
+    FOOD, APPLIANCE, SHOE
+}</code></pre>
+
+  <h3>Правила именования констант</h3>
+  <table>
+    <tr><th>Правило</th><th>Пример ✅</th><th>Не так ❌</th></tr>
+    <tr><td>Только ЗАГЛАВНЫЕ буквы</td><td><code>FOOD</code></td><td><code>Food</code>, <code>food</code></td></tr>
+    <tr><td>Несколько слов — через нижнее подчёркивание (UPPER_SNAKE_CASE)</td><td><code>REGISTER_NEW_ITEM</code></td><td><code>RegisterNewItem</code></td></tr>
+    <tr><td>Значения перечисляются через запятую</td><td><code>FOOD, APPLIANCE, SHOE</code></td><td>—</td></tr>
+  </table>
+
+  <h3>Обычный класс vs enum</h3>
+  <div class="enumviz">
+    <div class="viz">
+      <h4>class Accountant</h4>
+      <p>Тип данных. Экземпляров можно создать <b>сколько угодно</b> где угодно в программе.</p>
+      <div class="chips"><span class="chip">Accountant("Christian")</span><span class="chip">Accountant("Anna")</span><span class="chip ghost">+ ещё сколько угодно…</span></div>
+    </div>
+    <div class="viz locked">
+      <h4>🔒 enum class ProductType</h4>
+      <p>Тоже класс и тоже тип данных. Но <b>все экземпляры объявлены прямо внутри</b> — других не будет никогда.</p>
+      <div class="chips"><span class="chip">FOOD</span><span class="chip">APPLIANCE</span><span class="chip">SHOE</span></div>
+    </div>
+  </div>
+  <div class="box warn"><b class="h">Обращение к значению</b><code class="i">ProductType.FOOD</code> — имя класса, точка, имя объекта. <b>Без кавычек и без круглых скобок</b> (это не строка и не вызов конструктора).</div>
+</section>
+
+<!-- 3 -->
+<section id="s3">
+  <h2><span class="n">3</span><code class="i">entries</code> — все значения в виде коллекции</h2>
+  <p>Свойство <code class="i">ProductType.entries</code> возвращает коллекцию всех значений <b>в порядке объявления</b>:</p>
+  <div class="entries">
+    <div class="slot"><div class="idx">[0]</div><div class="val">FOOD</div><div class="ttl">еда</div></div>
+    <div class="slot"><div class="idx">[1]</div><div class="val">APPLIANCE</div><div class="ttl">бытовая техника</div></div>
+    <div class="slot"><div class="idx">[2]</div><div class="val">SHOE</div><div class="ttl">обувь</div></div>
+  </div>
+
+  <h3>От введённого числа — к объекту enum</h3>
+  <div class="flow">
+    <div class="st">Пользователь вводит<small>"1"</small></div><span class="ar">→</span>
+    <div class="st">productTypeIndex: Int<small>1</small></div><span class="ar">→</span>
+    <div class="st">productTypes[1]<small>по индексу</small></div><span class="ar">→</span>
+    <div class="st">productType: ProductType<small>APPLIANCE</small></div>
+  </div>
+<pre><code class="kt">val productTypes = ProductType.entries
+// ... вывод вариантов ...
+val productTypeIndex = readln().toInt()            // пока это просто порядковый номер (Int)
+val productType = productTypes[productTypeIndex]   // а это уже сам объект ProductType</code></pre>
+  <div class="box info"><b class="h">Почему переменная названа «Index»</b>Потому что сначала мы получаем не сам тип, а его <b>порядковый номер</b> 0, 1 или 2. Тип продукта достаём из коллекции уже по этому номеру.</div>
+  <div class="box good"><b class="h">Итог для пользователя</b>Бухгалтер по-прежнему вводит просто число — ошибиться так же трудно, как с Int. А код теперь работает с понятными словами.</div>
+  <div class="box warn"><b class="h">На заметку</b>Если ввести номер, которого нет (например, 7), программа упадёт с <code class="i">IndexOutOfBoundsException</code> — проверку ввода в уроке пока не делали.</div>
+</section>
+
+<!-- 4 -->
+<section id="s4">
+  <h2><span class="n">4</span><code class="i">when</code> по enum — без <code class="i">else</code></h2>
+  <p>Старый код с <code class="i">0 / 1 / 2</code> перестал компилироваться: в <code class="i">productType</code> теперь лежит не число, а <code class="i">ProductType</code>. Его временно закомментировали и переписали через <code class="i">when</code>.</p>
+
+  <h3>Магия IDE: <span class="keys">Alt</span> + <span class="keys">Enter</span> (Mac: <span class="keys">⌥</span> + <span class="keys">Enter</span>)</h3>
+  <p>Компилятор знает <b>все</b> возможные значения, поэтому IDEA предлагает <b>Add remaining branches</b> — добавить недостающие ветки:</p>
+<pre><code class="kt">when (productType) {
+    ProductType.FOOD -> TODO()
+    ProductType.APPLIANCE -> TODO()
+    ProductType.SHOE -> TODO()
+}</code></pre>
+  <p><code class="i">TODO()</code> — функция-заглушка «не забыть реализовать» (подробнее разберём позже). Заменяем её на фигурные скобки с нужными действиями.</p>
+
+  <div class="box good"><b class="h">Почему не нужен else?</b>Все возможные объекты перечислены в самом enum. Других значений переменная принять <b>не может</b>, поэтому компилятор видит, что все варианты обработаны. Такой <code class="i">when</code> называют <b>исчерпывающим</b>.</div>
+  <p>Теперь код читается как обычный текст: «если тип продукта — еда, создаём карточку продукта питания; если бытовая техника — карточку техники…»</p>
+</section>
+
+<!-- 5 -->
+<section id="s5">
+  <h2><span class="n">5</span>Свойства в enum: красивые названия</h2>
+  <p>Выводить пользователю <code class="i">APPLIANCE</code> некрасиво, а если программа на русском — тем более. Enum, как и любой класс, может иметь <b>параметры конструктора и свойства</b>:</p>
+<pre><span class="file">ProductType.kt</span><code class="kt">package corporation
+
+enum class ProductType(val title: String) {
+    FOOD("Food"), APPLIANCE("Appliance"), SHOE("Shoe")
+}</code></pre>
+  <div class="box bad"><b class="h">Ошибка, если не передать значение</b>Как только в конструкторе появился <code class="i">title</code>, строка <code class="i">FOOD, APPLIANCE, SHOE</code> подсвечивается красным. Причина та же: <b>все объекты создаются прямо здесь</b>, значит каждому нужно вызвать конструктор и передать аргумент — <code class="i">FOOD("Food")</code>.</div>
+  <ul>
+    <li>Имя свойства не обязано быть <code class="i">title</code>, и свойств может быть <b>сколько угодно</b>.</li>
+    <li>В <code class="i">title</code> можно писать что угодно — хоть по-русски: <code class="i">FOOD("Еда")</code>.</li>
+    <li>Используем как обычное свойство: <code class="i">type.title</code>.</li>
+  </ul>
+</section>
+
+<!-- 6 -->
+<section id="s6">
+  <h2><span class="n">6</span>Цикл с индексами: <code class="i">withIndex()</code></h2>
+  <p>Сначала вывод был продублирован для каждого элемента: <code class="i">"0 - ${productTypes[0].title}, 1 - …"</code>. Дублирование → заменяем циклом. Обычный цикл даёт только элементы, без номеров:</p>
+<pre><code class="kt">for (type in productTypes) {
+    print("${type.title}, ")    // Food, Appliance, Shoe,   ← а номеров нет!
+}</code></pre>
+  <p>Чтобы на каждой итерации получать <b>и номер, и сам элемент</b>, у коллекции вызываем <code class="i">withIndex()</code> и объявляем <b>две</b> переменные в скобках:</p>
+<pre><code class="kt">for ((index, type) in productTypes.withIndex()) {
+    print("$index - ${type.title}")
+}</code></pre>
+  <table>
+    <tr><th>Итерация</th><th><code>index</code></th><th><code>type</code></th><th>Напечатает</th></tr>
+    <tr><td>1-я</td><td>0</td><td>FOOD</td><td><code>0 - Food</code></td></tr>
+    <tr><td>2-я</td><td>1</td><td>APPLIANCE</td><td><code>1 - Appliance</code></td></tr>
+    <tr><td>3-я</td><td>2</td><td>SHOE</td><td><code>2 - Shoe</code></td></tr>
+  </table>
+  <div class="box info"><b class="h">Когда использовать</b>Только когда нужны порядковые номера. Сначала конструкция выглядит тяжело, но это тот же цикл <code class="i">for</code> — просто с доступом к индексу.</div>
+</section>
+
+<!-- 7 -->
+<section id="s7">
+  <h2><span class="n">7</span>Запятая или двоеточие? Условие <code class="i">size - 1</code></h2>
+  <p>Проблема: после каждого элемента печатается <code class="i">", "</code> — даже после последнего. А там нужно <code class="i">": "</code>, чтобы было ясно: дальше ввод.</p>
+
+  <h3>❌ Первая попытка: <code class="i">index &lt; size</code></h3>
+  <table>
+    <tr><th>index</th><th>size</th><th>index &lt; size?</th><th>Вывод</th></tr>
+    <tr><td>0</td><td>3</td><td>0 &lt; 3 ✔</td><td><code>", "</code></td></tr>
+    <tr><td>1</td><td>3</td><td>1 &lt; 3 ✔</td><td><code>", "</code></td></tr>
+    <tr class="err"><td>2</td><td>3</td><td>2 &lt; 3 ✔</td><td><code>", "</code> — а нужно двоеточие!</td></tr>
+  </table>
+  <p>Индекс <b>всегда</b> меньше размера (индексы с 0, последний = size − 1), поэтому в <code class="i">else</code> мы не попадём никогда.</p>
+
+  <h3>✅ Правильно: <code class="i">index &lt; size - 1</code></h3>
+  <table>
+    <tr><th>index</th><th>size − 1</th><th>index &lt; size − 1?</th><th>Вывод</th></tr>
+    <tr><td>0</td><td>2</td><td>0 &lt; 2 ✔</td><td><code>0 - Food, </code></td></tr>
+    <tr><td>1</td><td>2</td><td>1 &lt; 2 ✔</td><td><code>1 - Appliance, </code></td></tr>
+    <tr class="hl"><td>2</td><td>2</td><td>2 &lt; 2 ✘ → else</td><td><code>2 - Shoe: </code></td></tr>
+  </table>
+<pre><code class="kt">print("Enter the product type. ")
+for ((index, type) in productTypes.withIndex()) {
+    print("$index - ${type.title}")
+    if (index < productTypes.size - 1) {
+        print(", ")
+    } else print(": ")
+}
+// Итог в консоли: Enter the product type. 0 - Food, 1 - Appliance, 2 - Shoe: </code></pre>
+
+  <div class="sim" id="sim">
+    <b>▶ Пошаговый симулятор цикла</b>
+    <div class="vars">
+      <span class="var">size = <b>3</b></span>
+      <span class="var">index = <b id="vIndex">—</b></span>
+      <span class="var">type = <b id="vType">—</b></span>
+      <span class="var">условие: <b id="vCond">—</b></span>
+    </div>
+    <div class="console" id="vOut">Enter the product type. </div>
+    <div class="explain" id="vExp">Нажмите «Следующий шаг».</div>
+    <div class="row" style="margin-top:10px"><button id="bNext">Следующий шаг</button><button class="sec" id="bReset">Сначала</button></div>
+  </div>
+</section>
+
+<!-- 8 -->
+<section id="s8">
+  <h2><span class="n">8</span>Расширяемость: добавляем новый тип</h2>
+  <p>Захотели продавать музыкальные инструменты? Добавляем <b>одну</b> константу:</p>
+<pre><code class="kt">enum class ProductType(val title: String) {
+    FOOD("Food"), APPLIANCE("Appliance"), SHOE("Shoe"),
+    MUSICAL_INSTRUMENT("Musical instrument")
+}</code></pre>
+  <div class="grid2">
+    <div class="box good"><b class="h">Не меняется вообще</b>Вывод вариантов: <code class="i">entries</code> вернёт уже 4 элемента, цикл и условие <code class="i">size - 1</code> сработают сами.</div>
+    <div class="box warn"><b class="h">Подскажет компилятор</b><code class="i">when</code> станет красным — значение не обработано. <span class="keys">Alt</span>+<span class="keys">Enter</span> → <b>Add remaining branches</b> → дописываем действие.</div>
+  </div>
+  <p>Это огромный плюс: компилятор <b>не даст забыть</b> обработать новый вариант. С <code class="i">else</code> такая ошибка прошла бы незаметно.</p>
+
+  <h3>Где ещё встречаются enum</h3>
+  <p>Везде, где количество вариантов строго определено. В Kotlin/Java уже есть готовые:</p>
+<pre><code class="kt">java.time.Month.JULY           // месяцы: JANUARY … DECEMBER
+java.time.DayOfWeek.MONDAY     // дни недели</code></pre>
+
+  <div class="box bad"><b class="h">От enum нельзя наследоваться</b>Все экземпляры объявлены внутри. Если бы можно было создать наследника и его объекты, правило «других значений нет» перестало бы выполняться.</div>
+</section>
+
+<!-- 9 -->
+<section id="s9">
+  <h2><span class="n">9</span>Практика из урока: <code class="i">OperationCode</code></h2>
+  <p>В <code class="i">work()</code> код операции был <code class="i">Int</code>: непонятно, почему 0 — выход, а 1 — регистрация. При росте числа операций такой код трудно читать и расширять. Решение — тот же приём:</p>
+<pre><span class="file">OperationCode.kt</span><code class="kt">package corporation
+
+enum class OperationCode(val title: String) {
+    EXIT("Exit"), REGISTER_NEW_ITEM("Register new item")
+}</code></pre>
+<pre><span class="file">Accountant.work()</span><code class="kt">override fun work() {
+    val operationCodes = OperationCode.entries
+    while (true) {
+        print("Enter the operation code. ")
+        for ((index, code) in operationCodes.withIndex()) {
+            print("$index - ${code.title}")
+            if (index < operationCodes.size - 1) print(", ") else print(": ")
+        }
+        val operationIndex = readln().toInt()
+        val operationCode = operationCodes[operationIndex]
+        when (operationCode) {
+            OperationCode.EXIT -> break
+            OperationCode.REGISTER_NEW_ITEM -> registerNewItem()
+        }
+    }
+}</code></pre>
+  <div class="box info"><b class="h">Схема одна и та же</b><code class="i">entries</code> → цикл <code class="i">withIndex</code> с выводом вариантов → ввод индекса → объект по индексу → <code class="i">when</code> без <code class="i">else</code>. Переменную цикла назвали <code class="i">code</code>, а не <code class="i">type</code> — здесь нет «типов», важны осмысленные имена.</div>
+  <p>Консоль: <code class="i">Enter the operation code. 0 - Exit, 1 - Register new item: </code>. Добавить операцию (например, удаление) = одна строка в enum + одна ветка в <code class="i">when</code>.</p>
+</section>
+
+<!-- 10 -->
+<section id="s10">
+  <h2><span class="n">10</span>Полный код урока</h2>
+  <details><summary>ProductType.kt</summary>
+<pre><code class="kt">package corporation
+
+enum class ProductType(val title: String) {
+
+    FOOD("Food"), APPLIANCE("Appliance"), SHOE("Shoe")
+}</code></pre></details>
+  <details><summary>OperationCode.kt</summary>
+<pre><code class="kt">package corporation
+
+enum class OperationCode(val title: String) {
+    EXIT("Exit"), REGISTER_NEW_ITEM("Register new item")
+}</code></pre></details>
+  <details open><summary>Accountant.kt</summary>
+<pre><code class="kt">package corporation
+
+class Accountant(
+    name: String,
+    age: Int,
+) : Worker(name, age) {
+    override fun work() {
+        val operationCodes = OperationCode.entries
+        while (true) {
+            print("Enter the operation code. ")
+            for ((index, code) in operationCodes.withIndex()) {
+                print("$index - ${code.title}")
+                if (index < operationCodes.size - 1) {
+                    print(", ")
+                } else {
+                    print(": ")
+                }
+            }
+            val operationIndex = readln().toInt()
+            val operationCode = operationCodes[operationIndex]
+            when (operationCode) {
+                OperationCode.EXIT -> break
+                OperationCode.REGISTER_NEW_ITEM -> registerNewItem()
+            }
+        }
+    }
+
+    fun registerNewItem() {
+        val productTypes = ProductType.entries
+        print("Enter the product type. ")
+        for ((index, type) in productTypes.withIndex()) {
+            print("$index - ${type.title}")
+            if (index < productTypes.size - 1) {
+                print(", ")
+            } else print(": ")
+        }
+        val productTypeIndex = readln().toInt()
+        val productType = productTypes[productTypeIndex]
+        print("Enter the product name: ")
+        val productName = readln()
+        print("Enter the product brand: ")
+        val productBrand = readln()
+        print("Enter the product price: ")
+        val productPrice = readln().toInt()
+        val card = when (productType) {
+            ProductType.FOOD -> {
+                print("Enter the caloric: ")
+                val caloric = readln().toInt()
+                FoodCard(
+                    name = productName,
+                    brand = productBrand,
+                    price = productPrice,
+                    caloric = caloric
+                )
+            }
+
+            ProductType.APPLIANCE -> {
+                print("Enter the wattage: ")
+                val wattage = readln().toInt()
+                ApplianceCard(
+                    name = productName,
+                    brand = productBrand,
+                    price = productPrice,
+                    wattage = wattage
+                )
+            }
+
+            ProductType.SHOE -> {
+                print("Enter the size: ")
+                val size = readln().toFloat()
+                ShoeCard(
+                    name = productName,
+                    brand = productBrand,
+                    price = productPrice,
+                    size = size
+                )
+            }
+        }
+        card.printInfo()
+    }
+}</code></pre></details>
+  <details><summary>Main.kt</summary>
+<pre><code class="kt">package corporation
+
+fun main() {
+    val director = Director("Maxim", 33)
+    val consultant = Consultant("Max")
+    val assistant = Assistant("Helen", 20)
+    val accountant = Accountant("Christian", 30)
+    val employees = listOf&lt;Worker&gt;(director, consultant, assistant, accountant)
+    for (employee in employees) {
+        employee.work()
+    }
+}</code></pre></details>
+  <div class="box info"><b class="h">Обратите внимание</b><code class="i">when</code> здесь — выражение: его результат (карточка) сразу кладётся в <code class="i">val card</code>, а последняя строка каждой ветки (<code class="i">FoodCard(...)</code> и т.д.) — это возвращаемое значение ветки.</div>
+</section>
+
+<!-- 11 -->
+<section id="s11">
+  <h2><span class="n">11</span>Домашнее задание: <code class="i">DaysOfWeek</code></h2>
+  <p><b>Задача:</b> enum с днями недели (от SUNDAY до SATURDAY), свойство <code class="i">title</code> с русским названием, в <code class="i">task()</code> получить все значения и вывести их <code class="i">title</code> в цикле.</p>
+
+  <h3>Моё решение</h3>
+<pre><code class="kt">package homeWork.Enum
+
+enum class DaysOfWeek(val title: String) {
+    SUNDAY("Воскресенье"),
+    MONDAY("Понедельник"),
+    TUESDAY("Вторник"),
+    WEDNESDAY("Среда"),
+    THURSDAY("Четверг"),
+    FRIDAY("Пятница"),
+    SATURDAY("Суббота"),
+}
+fun task() {
+    val DaysOfWeek = DaysOfWeek.entries
+    for (day in DaysOfWeek) {
+        println("${day.title}")
+    }
+}</code></pre>
+  <div class="box good"><b class="h">✅ Задание выполнено верно</b>Enum, конструктор с <code class="i">title</code>, <code class="i">entries</code> и цикл — всё по условию. Запятая после <code class="i">SATURDAY(...)</code> (trailing comma) в Kotlin разрешена.</div>
+
+  <h3>Что можно улучшить</h3>
+  <table>
+    <tr><th>Было</th><th>Лучше</th><th>Почему</th></tr>
+    <tr><td><code>val DaysOfWeek = DaysOfWeek.entries</code></td><td><code>val days = DaysOfWeek.entries</code></td><td>Переменные пишутся с маленькой буквы (lowerCamelCase). Имя, совпадающее с именем класса, путает: ниже по коду <code>DaysOfWeek</code> уже означает <b>список</b>, а не класс — например, <code>DaysOfWeek.MONDAY</code> там не скомпилируется.</td></tr>
+    <tr><td><code>println("${day.title}")</code></td><td><code>println(day.title)</code></td><td>Строковый шаблон из одного значения не нужен — <code>title</code> уже строка.</td></tr>
+  </table>
+<pre><span class="file">Улучшенный вариант</span><code class="kt">fun task() {
+    val days = DaysOfWeek.entries
+    for (day in days) {
+        println(day.title)
+    }
+}</code></pre>
+</section>
+
+<!-- 12 -->
+<section id="s12">
+  <h2><span class="n">12</span>Итоги урока</h2>
+  <ul class="summary">
+    <li>🎯 <b>enum class</b> — класс с <b>фиксированным набором экземпляров</b>, все они объявлены внутри него. Используется, когда вариантов строго определённое количество (типы товара, коды операций, месяцы, дни недели).</li>
+    <li>🔤 Константы — <code class="i">UPPER_SNAKE_CASE</code>, через запятую. Обращение: <code class="i">ProductType.FOOD</code> — без кавычек и скобок.</li>
+    <li>📋 <code class="i">ProductType.entries</code> — коллекция всех значений в порядке объявления; элемент берём по индексу: <code class="i">entries[index]</code>.</li>
+    <li>🧩 У enum могут быть параметры конструктора и свойства (<code class="i">val title: String</code>) — тогда каждую константу создаём вызовом конструктора: <code class="i">FOOD("Food")</code>.</li>
+    <li>✅ <code class="i">when</code> по enum не требует <code class="i">else</code> — компилятор видит, что все варианты обработаны, и <b>напомнит</b>, если добавить новый. <span class="keys">Alt</span>+<span class="keys">Enter</span> → <b>Add remaining branches</b>.</li>
+    <li>🔢 <code class="i">for ((index, item) in list.withIndex())</code> — цикл с доступом к порядковому номеру.</li>
+    <li>➖ Последний индекс = <code class="i">size - 1</code>; условие <code class="i">index &lt; size - 1</code> отличает последний элемент.</li>
+    <li>🚫 От enum нельзя наследоваться.</li>
+    <li>🚀 Код стал читаемым и расширяемым: новый вариант = одна строка в enum + одна ветка в <code class="i">when</code>.</li>
+  </ul>
+</section>
+
+<footer>Kotlin: полный курс · Урок 3.14 · Enum</footer>
+</div>
+
+<script>
+// --- подсветка Kotlin ---
+(function(){
+  const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const KW='package|import|enum|class|fun|val|var|for|in|while|if|else|when|return|break|override|true|false|object';
+  const re=new RegExp('(\\/\\/.*$|\\/\\*[\\s\\S]*?\\*\\/)|("(?:[^"\\\\]|\\\\.)*")|\\b('+KW+')\\b|\\b(\\d+(?:\\.\\d+)?)\\b|\\b([A-Z][A-Z0-9_]+)\\b|\\b([A-Z]\\w*)\\b|\\b(print|println|readln|listOf|TODO|toInt|toFloat|withIndex|printInfo|work|registerNewItem|task|main)\\b','gm');
+  document.querySelectorAll('code.kt').forEach(el=>{
+    const src=el.textContent; let out='',last=0,m;
+    re.lastIndex=0;
+    while((m=re.exec(src))){
+      out+=esc(src.slice(last,m.index));
+      const t=esc(m[0]);
+      if(m[1]) out+='<span class="c">'+t+'</span>';
+      else if(m[2]) out+='<span class="s">'+t.replace(/(\$\{[^}]*\}|\$\w+)/g,'<span class="tpl">$1</span>')+'</span>';
+      else if(m[3]) out+='<span class="k">'+t+'</span>';
+      else if(m[4]) out+='<span class="num">'+t+'</span>';
+      else if(m[5]) out+='<span class="e">'+t+'</span>';
+      else if(m[6]) out+='<span class="t">'+t+'</span>';
+      else out+='<span class="f">'+t+'</span>';
+      last=m.index+m[0].length;
+    }
+    out+=esc(src.slice(last)); el.innerHTML=out;
+  });
+})();
+
+// --- симулятор ---
+(function(){
+  const items=[['FOOD','Food'],['APPLIANCE','Appliance'],['SHOE','Shoe']];
+  let step=0, out='Enter the product type. ';
+  const $=id=>document.getElementById(id);
+  function render(i,cond,exp){
+    $('vIndex').textContent=i; $('vType').textContent=items[i]?items[i][0]:'—';
+    $('vCond').textContent=cond; $('vOut').textContent=out; $('vExp').textContent=exp;
+  }
+  function next(){
+    const i=Math.floor(step/2), phase=step%2;
+    if(i>=items.length){ $('vExp').textContent='Цикл завершён. Программа ждёт ввода после двоеточия.'; return; }
+    if(phase===0){
+      out+=i+' - '+items[i][1];
+      render(i,'—','Итерация '+(i+1)+': withIndex() дал index = '+i+' и type = '+items[i][0]+'. Печатаем "'+i+' - '+items[i][1]+'".');
+    } else {
+      const ok=i<items.length-1;
+      out+=ok?', ':': ';
+      render(i,i+' < 2 → '+(ok?'true':'false'),ok?'Не последний элемент → печатаем ", ".':'Последний элемент (2 < 2 — ложь) → else → печатаем ": ".');
+    }
+    step++;
+  }
+  $('bNext').onclick=next;
+  $('bReset').onclick=()=>{step=0;out='Enter the product type. ';render('—','—','Нажмите «Следующий шаг».');$('vType').textContent='—';};
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kotlin 4.1 — Геттеры и сеттеры. Часть 1</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #c026d3 0%, #6366f1 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 920px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #c026d3 0%, #6366f1 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+        .header h1 { font-size: 2.1em; margin-bottom: 10px; text-shadow: 2px 2px 4px rgba(0,0,0,0.2); }
+        .header p { font-size: 1.15em; opacity: 0.95; }
+        .header .badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.22);
+            border: 1px solid rgba(255,255,255,0.5);
+            padding: 6px 16px;
+            border-radius: 20px;
+            margin-top: 14px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .content { padding: 40px 30px; }
+        .section { margin-bottom: 35px; }
+
+        .section h2 {
+            color: #c026d3;
+            font-size: 1.6em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #6366f1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section h3 {
+            color: #6366f1;
+            font-size: 1.2em;
+            margin: 18px 0 10px;
+        }
+
+        .idea-box {
+            background: #fdf4ff;
+            border-left: 4px solid #c026d3;
+            padding: 18px;
+            margin: 15px 0;
+            border-radius: 4px;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .code-block {
+            background: #2b2b2b;
+            color: #a9b7c6;
+            padding: 22px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.6;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3);
+            white-space: pre;
+            tab-size: 4;
+        }
+        .code-block .keyword { color: #cc7832; font-weight: bold; }
+        .code-block .string { color: #6a8759; }
+        .code-block .comment { color: #808080; font-style: italic; }
+        .code-block .function { color: #ffc66d; }
+        .code-block .type { color: #a9b7c6; }
+        .code-block .num { color: #6897bb; }
+        .code-block .field { color: #9876aa; font-weight: bold; }
+
+        .inline-code {
+            background: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #d63384;
+            font-size: 0.9em;
+        }
+
+        .setup-card {
+            background: #eef2ff;
+            border: 2px solid #6366f1;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .setup-card h3 { color: #6366f1; margin-bottom: 8px; margin-top: 0; }
+        .setup-card .path {
+            font-family: 'Consolas', monospace;
+            background: #fff;
+            padding: 8px 12px;
+            border-radius: 6px;
+            color: #4338ca;
+            display: inline-block;
+            margin: 6px 0;
+            font-size: 0.9em;
+        }
+
+        .problem-card {
+            background: #fff5f5;
+            border: 2px solid #ff6b6b;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .problem-card h3 { color: #ff6b6b; margin-bottom: 8px; margin-top: 0; }
+
+        .editable {
+            background: #fffef0;
+            border: 2px dashed #f59e0b;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+            color: #92400e;
+        }
+        .editable h3 { color: #b45309; margin: 0 0 8px; }
+        .editable .hint { font-style: italic; opacity: 0.8; font-size: 0.92em; }
+
+        .shortcut {
+            display: inline-block;
+            background: #2b2b2b;
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-family: 'Consolas', monospace;
+            font-weight: bold;
+            border: 1px solid #555;
+            box-shadow: 0 2px 0 #555;
+            font-size: 0.92em;
+        }
+
+        .table-wrapper { overflow-x: auto; margin: 20px 0; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        table th {
+            background: #c026d3;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        table td { padding: 12px; border-bottom: 1px solid #eee; vertical-align: top; }
+        table tr:hover { background: #f8f9fa; }
+
+        .key-points {
+            background: #fdf4ff;
+            border-left: 4px solid #c026d3;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .key-points h3 { color: #c026d3; margin-bottom: 12px; margin-top: 0; }
+        .key-points ul { list-style: none; padding-left: 0; }
+        .key-points li {
+            padding: 8px 0;
+            padding-left: 28px;
+            position: relative;
+            color: #333;
+            line-height: 1.5;
+        }
+        .key-points li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #c026d3;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .undercapot {
+            background: linear-gradient(135deg, #1e1b4b 0%, #4a044e 100%);
+            color: #e2e8f0;
+            border-radius: 8px;
+            padding: 22px;
+            margin: 15px 0;
+        }
+        .undercapot h3 { color: #f0abfc; margin: 0 0 12px; font-size: 1.15em; }
+        .undercapot p { line-height: 1.7; margin-bottom: 10px; }
+        .undercapot .uc-inline {
+            background: rgba(255,255,255,0.12);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #fcd34d;
+        }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 30px;
+            text-align: center;
+            color: #666;
+            border-top: 1px solid #eee;
+        }
+        .footer-task {
+            background: #fdf4ff;
+            border: 2px solid #c026d3;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            color: #c026d3;
+            line-height: 1.6;
+            text-align: left;
+        }
+        .footer-task h3 { margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚙️ Геттеры и сеттеры. Часть 1</h1>
+            <p>Kotlin 4.1 — контроль над свойствами</p>
+            <div class="badge">📝 Редактируемый конспект — дополняй своим кодом</div>
+        </div>
+
+        <div class="content">
+
+            <div class="section">
+                <h2>📚 О новом разделе</h2>
+                <div class="idea-box">
+                    Этот раздел закрывает <strong>пробелы в знаниях</strong>. Темы между собой не связаны, но все пригодятся дальше. Первая — геттеры и сеттеры: способ контролировать, как читаются и записываются свойства класса.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🔧 Настройка IntelliJ IDEA: подсказки типов</h2>
+                <div class="setup-card">
+                    <h3>Inlay Hints — показ типов переменных</h3>
+                    Когда тип переменной не указан явно, не всегда понятно, что в ней лежит. Включаем подсказки:
+                    <br>
+                    <span class="path">Settings → Editor → Inlay Hints → Types → Kotlin</span>
+                    <br>
+                    Можно отметить все галочки → <strong>Apply</strong> → <strong>OK</strong>. Теперь рядом с каждой переменной IDE показывает её тип.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>💰 Шаг 1: добавили зарплату в Worker</h2>
+                <p style="color:#555; margin-bottom:10px;">Объявили <span class="inline-code">salary</span> <strong>вне</strong> первичного конструктора (временно — для изучения темы), значение по умолчанию 15000, изменяемое (<span class="inline-code">var</span>):</p>
+                <pre class="code-block"><span class="keyword">var</span> salary: <span class="type">Int</span> = <span class="num">15000</span>   <span class="comment">// минимальная зарплата по умолчанию</span></pre>
+
+                <h3>Обновили toString()</h3>
+                <pre class="code-block"><span class="keyword">override</span> <span class="keyword">fun</span> <span class="function">toString</span>(): <span class="type">String</span> {
+    <span class="keyword">return</span> <span class="string">"Id: </span>$id<span class="string"> Name: </span>$name<span class="string"> Age: </span>$age<span class="string"> Position: </span>${position.title}<span class="string"> Salary: </span>$salary<span class="string">"</span>
+}</pre>
+
+                <h3>Сохранение в файл (salary предпоследним, position — последним)</h3>
+                <pre class="code-block"><span class="keyword">private</span> <span class="keyword">fun</span> <span class="function">saveWorkerToFile</span>(worker: <span class="type">Worker</span>) {
+    fileEmployees.<span class="function">appendText</span>(
+        <span class="string">"</span>${worker.id}<span class="string">%</span>${worker.name}<span class="string">%</span>${worker.age}<span class="string">%</span>${worker.salary}<span class="string">%</span>${worker.position}<span class="string">\n"</span>
+    )
+}</pre>
+
+                <h3>Загрузка из файла (salary под индексом 3)</h3>
+                <pre class="code-block"><span class="keyword">val</span> salary = properties[<span class="num">3</span>].<span class="function">toInt</span>()   <span class="comment">// достаём из свойств и приводим к Int</span>
+worker.salary = salary                  <span class="comment">// устанавливаем после создания сотрудника</span></pre>
+
+                <h3>При регистрации нового сотрудника</h3>
+                <pre class="code-block"><span class="function">print</span>(<span class="string">"Enter salary: "</span>)
+<span class="keyword">val</span> salary = <span class="function">readln</span>().<span class="function">toInt</span>()
+worker.salary = salary</pre>
+
+                <div class="idea-box">
+                    ⚠️ В старом файле <span class="inline-code">employees</span> зарплаты не было — при загрузке будет ошибка. Решение: очистить файл и завести сотрудников заново, <strong>или</strong> вручную дописать salary предпоследним полем:
+                </div>
+                <pre class="code-block"><span class="comment">// id%имя%возраст%ЗАРПЛАТА%должность</span>
+<span class="num">1</span>%Maxim%<span class="num">33</span>%<span class="num">100000</span>%DIRECTOR
+<span class="num">2</span>%Ksu%<span class="num">40</span>%<span class="num">50000</span>%ACCOUNTANT
+<span class="num">3</span>%Ren%<span class="num">40</span>%<span class="num">60000</span>%ASSISTANT
+<span class="num">4</span>%David%<span class="num">33</span>%<span class="num">40000</span>%CONSULTANT</pre>
+            </div>
+
+            <div class="section">
+                <h2>🔁 Шаг 2: операция «изменить зарплату»</h2>
+                <p style="color:#555; margin-bottom:10px;">Добавили новый код операции (<span class="shortcut">Ctrl + D</span> — дублировать строку):</p>
+                <pre class="code-block"><span class="type">CHANGE_SALARY</span>(<span class="string">"Change salary"</span>),</pre>
+                <p style="color:#555; margin:10px 0;">В классе «Бухгалтер» обработали ветку (<span class="shortcut">Alt + Enter</span> → Add remaining branches) и написали функцию:</p>
+                <pre class="code-block"><span class="type">OperationCode</span>.<span class="type">CHANGE_SALARY</span> -> <span class="function">changeSalary</span>()
+
+<span class="keyword">private</span> <span class="keyword">fun</span> <span class="function">changeSalary</span>() {
+    <span class="function">print</span>(<span class="string">"Enter employee's id to change salary: "</span>)
+    <span class="keyword">val</span> id = <span class="function">readln</span>().<span class="function">toInt</span>()
+    <span class="function">print</span>(<span class="string">"Enter new salary: "</span>)
+    <span class="keyword">val</span> salary = <span class="function">readln</span>().<span class="function">toInt</span>()
+
+    <span class="keyword">val</span> employees = <span class="function">loadAllEmployees</span>()
+    fileEmployees.<span class="function">writeText</span>(<span class="string">""</span>)              <span class="comment">// очищаем файл</span>
+    <span class="keyword">for</span> (employee <span class="keyword">in</span> employees) {
+        <span class="keyword">if</span> (employee.id == id) {
+            employee.salary = salary             <span class="comment">// меняем зарплату нужному</span>
+        }
+        <span class="function">saveWorkerToFile</span>(employee)               <span class="comment">// сохраняем КАЖДОГО обратно</span>
+    }
+}</pre>
+                <div class="idea-box">
+                    💡 Логика «перезаписать весь файл ради одного изменения» не оптимальна — и преподаватель это отметил. Сейчас цель не скорость, а изучение темы; оптимизацией займёмся позже.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🐛 Шаг 3: проблема, ради которой всё затевалось</h2>
+                <div class="problem-card">
+                    <h3>Зарплату можно случайно понизить</h3>
+                    Бухгалтер хотел поднять секретарю зарплату с 60 000 до 70 000, но ошибся нулём — ввёл <strong>7 000</strong>. Программа молча приняла значение. Секретарь теперь получает ниже минималки.
+                    <br><br>
+                    Причина: поле <span class="inline-code">var salary</span> <strong>публичное и изменяемое</strong> → из любого места можно поставить любое значение, без проверок.
+                </div>
+                <div class="idea-box">
+                    <strong>Задача:</strong> зарплата должна меняться <strong>только в большую сторону</strong>. Если новое значение меньше старого — вывести сообщение и не менять. Это решается через <strong>getter / setter</strong>.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>☕ Шаг 4: как это делали в Java (чтобы понять «под капотом»)</h2>
+                <div class="idea-box">
+                    Преподаватель показал «ручной» способ из Java — потому что именно так Kotlin работает внутри, просто скрывает это от нас.
+                </div>
+
+                <h3>Прячем поле, открываем доступ через методы</h3>
+                <pre class="code-block"><span class="keyword">private</span> <span class="keyword">var</span> salary: <span class="type">Int</span> = <span class="num">15000</span>   <span class="comment">// закрыли прямой доступ</span>
+
+<span class="comment">// SETTER — устанавливает значение (set + имя поля)</span>
+<span class="keyword">fun</span> <span class="function">setSalary</span>(salary: <span class="type">Int</span>) {
+    <span class="keyword">if</span> (salary < <span class="keyword">this</span>.salary) {
+        <span class="function">println</span>(<span class="string">"New salary is too small.."</span>)   <span class="comment">// меньше старой — не меняем</span>
+    } <span class="keyword">else</span> {
+        <span class="keyword">this</span>.salary = salary                  <span class="comment">// больше/равно — устанавливаем</span>
+    }
+}
+
+<span class="comment">// GETTER — возвращает значение (get + имя поля)</span>
+<span class="keyword">fun</span> <span class="function">getSalary</span>(): <span class="type">Int</span> {
+    <span class="keyword">return</span> salary
+}</pre>
+                <div class="key-points">
+                    <h3>Откуда названия:</h3>
+                    <ul>
+                        <li><strong>set</strong> (установить) + имя поля → <span class="inline-code">setSalary</span> = <strong>сеттер</strong>. Устанавливает значение приватной переменной.</li>
+                        <li><strong>get</strong> (получить) + имя поля → <span class="inline-code">getSalary</span> = <strong>геттер</strong>. Возвращает значение приватной переменной.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🔬 Что происходит под капотом (важно!)</h2>
+                <div class="undercapot">
+                    <h3>Магия Kotlin = автоматические get/set</h3>
+                    <p>
+                        Когда ты пишешь публичное <span class="uc-inline">var salary</span>, Kotlin в байткоде <strong>сам</strong> создаёт: приватную переменную + метод <span class="uc-inline">getSalary()</span> + метод <span class="uc-inline">setSalary()</span>. Ты их не видишь, но они есть.
+                    </p>
+                    <p>
+                        <strong>Практическое следствие:</strong> если у тебя публичное свойство <span class="uc-inline">var salary</span>, и ты вручную напишешь <span class="uc-inline">fun getSalary()</span> / <span class="uc-inline">fun setSalary()</span> — программа <strong>не соберётся</strong>. Имена совпадут с теми, что Kotlin создал автоматически. Ошибка: «методы уже существуют».
+                    </p>
+                    <p>
+                        В Kotlin решили: <strong>все свойства приватны под капотом</strong>, и у каждого есть геттер (возвращает значение) и сеттер (устанавливает) — по умолчанию без проверок. Хочешь изменить поведение — переопредели явно.
+                    </p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>✨ Шаг 5: тот же код в Kotlin-стиле</h2>
+                <h3>Как выглядят стандартные get/set (по умолчанию)</h3>
+                <pre class="code-block"><span class="keyword">var</span> salary: <span class="type">Int</span> = <span class="num">15000</span>
+    <span class="keyword">set</span>(value) {       <span class="comment">// value — новое значение, того же типа что и свойство</span>
+        <span class="field">field</span> = value     <span class="comment">// field — та самая скрытая приватная переменная</span>
+    }
+    <span class="keyword">get</span>() {
+        <span class="keyword">return</span> <span class="field">field</span>     <span class="comment">// просто возвращаем значение</span>
+    }</pre>
+                <div class="idea-box">
+                    🔑 Два ключевых слова:<br>
+                    • <span class="inline-code">value</span> — новое значение, которое пришло в сеттер (имя по соглашению)<br>
+                    • <span class="inline-code">field</span> — «backing field», скрытая приватная переменная, к которой нельзя обратиться напрямую. Только через неё сеттер/геттер читают и пишут реальное значение.
+                    <br><br>
+                    Если геттер/сеттер не делают ничего особенного — их можно не писать, Kotlin создаст сам (IDE предупреждает: «redundant»).
+                </div>
+
+                <h3>Наш сеттер с проверкой (финальная версия)</h3>
+                <pre class="code-block"><span class="keyword">var</span> salary: <span class="type">Int</span> = <span class="num">15000</span>
+    <span class="keyword">set</span>(value) {
+        <span class="keyword">if</span> (value < <span class="field">field</span>) {                  <span class="comment">// новое меньше текущего?</span>
+            <span class="function">println</span>(<span class="string">"New salary is too small.."</span>)
+        } <span class="keyword">else</span> {
+            <span class="field">field</span> = value                        <span class="comment">// иначе устанавливаем</span>
+        }
+    }
+    <span class="comment">// get() удалили — он не делал ничего особенного</span></pre>
+                <div class="idea-box">
+                    После переопределения сеттера снова можно обращаться к свойству <strong>напрямую</strong> (<span class="inline-code">employee.salary = salary</span>) — проверка сработает сама. Вызывать <span class="inline-code">setSalary()</span> руками больше не нужно.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🔐 val vs var — что создаётся</h2>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Свойство</th>
+                                <th>Getter</th>
+                                <th>Setter</th>
+                                <th>Можно переопределить</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="inline-code">var</span> (изменяемое)</td>
+                                <td>✅ есть</td>
+                                <td>✅ есть</td>
+                                <td>оба — get и set</td>
+                            </tr>
+                            <tr>
+                                <td><span class="inline-code">val</span> (только чтение)</td>
+                                <td>✅ есть</td>
+                                <td>❌ нет</td>
+                                <td>только get</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="idea-box">
+                    Логично: <span class="inline-code">val</span> нельзя менять → сеттер не нужен и не создаётся → переопределить его нельзя.
+                </div>
+            </div>
+
+          
+            <div class="section">
+                <h2>⚡ Итог урока</h2>
+                <div class="key-points">
+                    <ul>
+                        <li><strong>Геттер</strong> — возвращает значение приватной переменной; <strong>сеттер</strong> — устанавливает</li>
+                        <li>Любое публичное <span class="inline-code">var</span> уже имеет get/set под капотом (поэтому руками их для public-поля не пишут — конфликт имён)</li>
+                        <li>Переопределяем через <span class="inline-code">set(value) { field = value }</span> и <span class="inline-code">get() { return field }</span></li>
+                        <li><span class="inline-code">field</span> — backing field, скрытая переменная свойства</li>
+                        <li><span class="inline-code">value</span> — новое значение, пришедшее в сеттер</li>
+                        <li><span class="inline-code">val</span> → только геттер; <span class="inline-code">var</span> → геттер и сеттер</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="footer">
+            <h2 style="color: #c026d3;">📌 Домашнее задание</h2>
+            <div class="footer-task">
+                <h3>Класс Person — возраст по правилам:</h3>
+                Сделай <span class="inline-code">age</span> мутабельным (<span class="inline-code">var</span>) и объяви его <strong>вне</strong> первичного конструктора.<br><br>
+                • <strong>Сеттер:</strong> возраст можно только <strong>увеличивать</strong> — если новое значение не больше старого, вывести «новый возраст должен быть больше».<br>
+                • <strong>Геттер:</strong> перед возвратом значения вывести «спрашивать о возрасте неприлично», затем вернуть <span class="inline-code">field</span>.
+            </div>
+            <p style="margin-top: 20px; color: #999;">Kotlin 4.1 | Геттеры и сеттеры. Часть 1 | продолжение в 4.2 | 2026</p>
+        </div>
+    </div>
+</body>
+</html>

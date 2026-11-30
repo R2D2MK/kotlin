@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Конспект урока 4.7: Метод copy и Неизменяемость в Kotlin</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.7;
+            color: #2c3e50;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 30px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            background: #ffffff;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            padding: 40px;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            border-bottom: 4px solid #3498db;
+            padding-bottom: 15px;
+            font-size: 32px;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        h2 {
+            color: #2980b9;
+            margin-top: 35px;
+            margin-bottom: 15px;
+            border-left: 6px solid #3498db;
+            padding-left: 15px;
+            font-size: 24px;
+            position: relative;
+        }
+        
+        h2::before {
+            content: "📌 ";
+            margin-right: 8px;
+        }
+        
+        h3 {
+            color: #16a085;
+            font-size: 20px;
+            margin-top: 25px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+        }
+        
+        h3::before {
+            content: "▸";
+            color: #16a085;
+            margin-right: 10px;
+            font-size: 24px;
+        }
+        
+        p, li {
+            font-size: 16px;
+            margin-bottom: 12px;
+            color: #34495e;
+        }
+        
+        ul, ol {
+            padding-left: 25px;
+            margin-bottom: 15px;
+        }
+        
+        li {
+            margin-bottom: 8px;
+        }
+        
+        /* Информационные блоки */
+        .info-block {
+            background: linear-gradient(135deg, #e8f4f8 0%, #d6e9f5 100%);
+            border-left: 6px solid #3498db;
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.15);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .info-block:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.25);
+        }
+        
+        .warning-block {
+            background: linear-gradient(135deg, #fff5e6 0%, #ffe8cc 100%);
+            border-left: 6px solid #e67e22;
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(230, 126, 34, 0.15);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .warning-block:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(230, 126, 34, 0.25);
+        }
+        
+        .success-block {
+            background: linear-gradient(135deg, #eafaf1 0%, #d4f4e2 100%);
+            border-left: 6px solid #2ecc71;
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(46, 204, 113, 0.15);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .success-block:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(46, 204, 113, 0.25);
+        }
+        
+        /* Блоки кода в стиле IntelliJ IDEA */
+        pre {
+            background: #2b2b2b;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            overflow-x: auto;
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            font-size: 14px;
+            line-height: 1.6;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+            position: relative;
+            border: 1px solid #3c3f41;
+        }
+        
+        pre::before {
+            content: "Kotlin";
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 0 10px 0 8px;
+            font-size: 12px;
+            font-weight: bold;
+            font-family: 'Segoe UI', sans-serif;
+        }
+        
+        code {
+            font-family: 'Consolas', 'Monaco', 'Courier New', monospace;
+            background-color: #f4f4f4;
+            color: #c7254e;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 15px;
+            border: 1px solid #e1e4e8;
+        }
+        
+        pre code {
+            background-color: transparent;
+            color: #a9b7c6;
+            padding: 0;
+            font-size: inherit;
+            border: none;
+        }
+        
+        /* Подсветка синтаксиса Kotlin в стиле IntelliJ IDEA */
+        .keyword {
+            color: #cc7832;
+            font-weight: bold;
+        }
+        
+        .class-name {
+            color: #ffc66d;
+        }
+        
+        .function {
+            color: #ffc66d;
+        }
+        
+        .string {
+            color: #6a8759;
+        }
+        
+        .number {
+            color: #6897bb;
+        }
+        
+        .comment {
+            color: #808080;
+            font-style: italic;
+        }
+        
+        .annotation {
+            color: #bbb529;
+        }
+        
+        .type {
+            color: #cc7832;
+        }
+        
+        .parameter {
+            color: #a9b7c6;
+        }
+        
+        .operator {
+            color: #a9b7c6;
+        }
+        
+        .property {
+            color: #9876aa;
+        }
+        
+        .file-name {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            font-size: 16px;
+            box-shadow: 0 4px 10px rgba(102, 126, 234, 0.3);
+        }
+        
+        .step-number {
+            display: inline-block;
+            background: #3498db;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 30px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        
+        strong {
+            color: #2c3e50;
+        }
+        
+        .emoji {
+            font-size: 20px;
+            margin-right: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>🎓 Урок 4.7: Метод copy и Неизменяемость в Kotlin</h1>
+        <p><strong>Тема:</strong> Управление состоянием, инкапсуляция коллекций и паттерн "копирование при изменении".</p>
+        <p><strong>Цель:</strong> Научиться создавать безопасные и предсказуемые классы, сохраняя историю изменений объектов.</p>
+
+        <div class="info-block">
+            <strong class="emoji">💡</strong> <strong>Ключевая идея урока:</strong> Вместо того чтобы менять состояние существующего объекта (что может привести к неожиданным багам), мы создаем его новую копию с измененными полями. Старый объект при этом остается нетронутым, и мы можем сохранить его в архив.
+        </div>
+
+        <h2>Теоретические основы</h2>
+
+        <h3>Неизменяемость (Immutability)</h3>
+        <p>Использование ключевого слова <code>val</code> вместо <code>var</code> делает свойства объекта неизменяемыми после его создания. Это означает, что мы не можем написать <code>task.status = "Done"</code>. Вместо этого мы должны создать <em>новую</em> задачу с новым статусом.</p>
+        <p><strong>Зачем это нужно?</strong></p>
+        <ul>
+            <li><strong>Предсказуемость:</strong> Если вы передали объект в функцию, вы точно знаете, что функция не изменит его внутреннее состояние.</li>
+            <li><strong>Безопасность в многопоточности:</strong> Неизменяемые объекты автоматически потокобезопасны.</li>
+            <li><strong>Упрощение отладки:</strong> Легче отследить, где и когда было создано новое состояние.</li>
+        </ul>
+
+        <h3>Инкапсуляция коллекций (Backed Properties)</h3>
+        <p>Если у нас есть список <code>var tasks = mutableListOf()</code>, то даже если мы сделаем его <code>val</code>, любой внешний код сможет добавить или удалить элементы через <code>tasks.add()</code>. Чтобы защитить коллекцию, мы используем <strong>backing fields</strong> (теневые поля):</p>
+        <pre><code><span class="keyword">private</span> <span class="keyword">val</span> _tasks = mutableListOf&lt;Task&gt;() <span class="comment">// Приватный изменяемый список</span>
+<span class="keyword">val</span> tasks: List&lt;Task&gt;                        <span class="comment">// Публичный неизменяемый интерфейс</span>
+    <span class="keyword">get</span>() = _tasks.toList()                  <span class="comment">// Геттер возвращает копию!</span></code></pre>
+        <p>Теперь внешний код может читать <code>tasks</code>, но не может изменить ни сам список, ни его содержимое.</p>
+
+        <h3>Метод copy()</h3>
+        <p>Поскольку поля неизменяемы, нам нужен способ создавать объекты на основе существующих. Метод <code>copy()</code> принимает значения для тех полей, которые нужно изменить, а для остальных использует значения из текущего объекта (<code>this</code>).</p>
+
+        <h2>Разбор практической задачи</h2>
+        
+        <h3><span class="step-number">1</span> Делаем Task неизменяемым</h3>
+        <p>Все поля класса <code>Task</code> объявляются через <code>val</code>. Мы вручную реализуем метод <code>copy()</code>, который возвращает новый экземпляр <code>Task</code>.</p>
+
+        <h3><span class="step-number">2</span> Инкапсуляция в Employee</h3>
+        <p>В классе <code>Employee</code> мы скрываем реальные списки за приватными полями с префиксом <code>_</code>. Публичные геттеры возвращают копии списков (<code>toList()</code>), чтобы исключить модификацию извне.</p>
+
+        <h3><span class="step-number">3</span> Логика обновления (Архив → Копия → Замена)</h3>
+        <p>При обновлении задачи мы выполняем строгий алгоритм:</p>
+        <ol>
+            <li>Находим старую задачу в списке.</li>
+            <li>Кладём её в архив (<code>_archivedTasks.add(task)</code>).</li>
+            <li>Создаём новую версию с помощью <code>task.copy(...)</code>.</li>
+            <li>Находим индекс старой задачи и заменяем её на новую (<code>_tasks[index] = newTask</code>).</li>
+        </ol>
+
+        <div class="warning-block">
+            <strong class="emoji">⚠️</strong> <strong>Частые ошибки при реализации:</strong>
+            <ul>
+                <li><strong>Перетирание имен:</strong> Нельзя называть переменную с копией так же, как параметр метода (например, <code>val newAssignee = task.copy(...)</code>). Это создает путаницу между строкой и объектом.</li>
+                <li><strong>Двойной вызов copy:</strong> Если нужно изменить два поля, не делайте две копии подряд. Передайте оба параметра в один вызов: <code>task.copy(title = newTitle, description = newDescription)</code>.</li>
+            </ul>
+        </div>
+
+        <h2>Финальный корректный код</h2>
+        
+        <div class="file-name">📄 Task.kt</div>
+        <pre><code><span class="keyword">class</span> <span class="class-name">Task</span>(
+    <span class="keyword">val</span> id: <span class="type">Int</span>,
+    <span class="keyword">val</span> title: <span class="type">String</span>,
+    <span class="keyword">val</span> description: <span class="type">String</span>,
+    <span class="keyword">val</span> assignedTo: <span class="type">String</span>,
+    <span class="keyword">val</span> status: <span class="type">String</span>,
+    <span class="keyword">val</span> priority: <span class="type">String</span>
+) {
+    <span class="comment">// Метод copy создает новый объект, копируя все поля из this,</span>
+    <span class="comment">// кроме тех, что явно переданы в параметрах.</span>
+    <span class="keyword">fun</span> <span class="function">copy</span>(
+        title: <span class="type">String</span> = <span class="keyword">this</span>.title,
+        description: <span class="type">String</span> = <span class="keyword">this</span>.description,
+        assignedTo: <span class="type">String</span> = <span class="keyword">this</span>.assignedTo,
+        status: <span class="type">String</span> = <span class="keyword">this</span>.status,
+        priority: <span class="type">String</span> = <span class="keyword">this</span>.priority
+    ): <span class="type">Task</span> {
+        <span class="keyword">return</span> <span class="class-name">Task</span>(<span class="keyword">this</span>.id, title, description, assignedTo, status, priority)
+    }
+
+    <span class="keyword">fun</span> <span class="function">printTaskInfo</span>() {
+        println(<span class="string">"Задача #$id: $title"</span>)
+        println(<span class="string">"Описание: $description"</span>)
+        println(<span class="string">"Назначена: $assignedTo"</span>)
+        println(<span class="string">"Статус: $status"</span>)
+        println(<span class="string">"Приоритет: $priority\n"</span>)
+    }
+}</code></pre>
+
+        <div class="file-name">📄 Employee.kt</div>
+        <pre><code><span class="keyword">class</span> <span class="class-name">Employee</span>(<span class="keyword">val</span> id: <span class="type">Int</span>, <span class="keyword">val</span> name: <span class="type">String</span>) {
+    <span class="comment">// Инкапсуляция: приватные изменяемые списки</span>
+    <span class="keyword">private</span> <span class="keyword">val</span> _tasks = mutableListOf&lt;<span class="type">Task</span>&gt;()
+    <span class="keyword">private</span> <span class="keyword">val</span> _archivedTasks = mutableListOf&lt;<span class="type">Task</span>&gt;()
+
+    <span class="comment">// Публичные неизменяемые интерфейсы, возвращающие копии</span>
+    <span class="keyword">val</span> tasks: <span class="type">List</span>&lt;<span class="type">Task</span>&gt;
+        <span class="keyword">get</span>() = _tasks.toList()
+        
+    <span class="keyword">val</span> archivedTasks: <span class="type">List</span>&lt;<span class="type">Task</span>&gt;
+        <span class="keyword">get</span>() = _archivedTasks.toList()
+
+    <span class="keyword">fun</span> <span class="function">addTask</span>(task: <span class="type">Task</span>) {
+        _tasks.add(task)
+        println(<span class="string">"Добавлена задача: ${task.title} для сотрудника $name."</span>)
+    }
+
+    <span class="keyword">fun</span> <span class="function">removeTask</span>(taskId: <span class="type">Int</span>) {
+        <span class="keyword">val</span> task = _tasks.find { it.id == taskId }
+        <span class="keyword">if</span> (task != <span class="keyword">null</span>) {
+            _tasks.remove(task)
+            println(<span class="string">"Задача ${task.title} удалена."</span>)
+        } <span class="keyword">else</span> {
+            println(<span class="string">"Задача с ID $taskId не найдена."</span>)
+        }
+    }
+
+    <span class="comment">// Универсальный алгоритм обновления:</span>
+    <span class="comment">// 1. Архивируем старую версию</span>
+    <span class="comment">// 2. Создаем копию с новыми данными</span>
+    <span class="comment">// 3. Заменяем старую версию в списке по индексу</span>
+    <span class="keyword">fun</span> <span class="function">updateTaskStatus</span>(taskId: <span class="type">Int</span>, newStatus: <span class="type">String</span>) {
+        <span class="keyword">val</span> task = _tasks.find { it.id == taskId }
+        <span class="keyword">if</span> (task != <span class="keyword">null</span>) {
+            _archivedTasks.add(task)
+            <span class="keyword">val</span> newTask = task.copy(status = newStatus)
+            <span class="keyword">val</span> index = _tasks.indexOf(task)
+            _tasks[index] = newTask
+            println(<span class="string">"Статус задачи ${task.title} изменен на '$newStatus'."</span>)
+        } <span class="keyword">else</span> {
+            println(<span class="string">"Задача с ID $taskId не найдена."</span>)
+        }
+    }
+
+    <span class="keyword">fun</span> <span class="function">changeTaskAssignee</span>(taskId: <span class="type">Int</span>, newAssignee: <span class="type">String</span>) {
+        <span class="keyword">val</span> task = _tasks.find { it.id == taskId }
+        <span class="keyword">if</span> (task != <span class="keyword">null</span>) {
+            _archivedTasks.add(task)
+            <span class="keyword">val</span> newTask = task.copy(assignedTo = newAssignee)
+            <span class="keyword">val</span> index = _tasks.indexOf(task)
+            _tasks[index] = newTask
+            println(<span class="string">"Задача ${task.title} переназначена на $newAssignee."</span>)
+        } <span class="keyword">else</span> {
+            println(<span class="string">"Задача с ID $taskId не найдена."</span>)
+        }
+    }
+
+    <span class="keyword">fun</span> <span class="function">updateTaskPriority</span>(taskId: <span class="type">Int</span>, newPriority: <span class="type">String</span>) {
+        <span class="keyword">val</span> task = _tasks.find { it.id == taskId }
+        <span class="keyword">if</span> (task != <span class="keyword">null</span>) {
+            _archivedTasks.add(task)
+            <span class="keyword">val</span> newTask = task.copy(priority = newPriority)
+            <span class="keyword">val</span> index = _tasks.indexOf(task)
+            _tasks[index] = newTask
+            println(<span class="string">"Приоритет задачи ${task.title} изменен на '$newPriority'."</span>)
+        } <span class="keyword">else</span> {
+            println(<span class="string">"Задача с ID $taskId не найдена."</span>)
+        }
+    }
+
+    <span class="keyword">fun</span> <span class="function">modifyTaskDetails</span>(taskId: <span class="type">Int</span>, newTitle: <span class="type">String</span>, newDescription: <span class="type">String</span>) {
+        <span class="keyword">val</span> task = _tasks.find { it.id == taskId }
+        <span class="keyword">if</span> (task != <span class="keyword">null</span>) {
+            _archivedTasks.add(task)
+            <span class="comment">// Меняем сразу два поля в одном вызове copy</span>
+            <span class="keyword">val</span> newTask = task.copy(title = newTitle, description = newDescription)
+            <span class="keyword">val</span> index = _tasks.indexOf(task)
+            _tasks[index] = newTask
+            println(<span class="string">"Детали задачи ${task.id} обновлены."</span>)
+        } <span class="keyword">else</span> {
+            println(<span class="string">"Задача с ID $taskId не найдена."</span>)
+        }
+    }
+
+    <span class="keyword">fun</span> <span class="function">printTasks</span>() {
+        println(<span class="string">"Список задач для сотрудника $name:"</span>)
+        _tasks.forEach { it.printTaskInfo() }
+    }
+}</code></pre>
+
+        <div class="file-name">📄 Project.kt</div>
+        <pre><code><span class="keyword">class</span> <span class="class-name">Project</span>(<span class="keyword">val</span> name: <span class="type">String</span>) {
+    <span class="keyword">private</span> <span class="keyword">val</span> employees = mutableListOf&lt;<span class="type">Employee</span>&gt;()
+
+    <span class="keyword">fun</span> <span class="function">addEmployee</span>(employee: <span class="type">Employee</span>) {
+        employees.add(employee)
+        println(<span class="string">"Сотрудник ${employee.name} добавлен в проект '$name'."</span>)
+    }
+
+    <span class="keyword">fun</span> <span class="function">assignTaskToEmployee</span>(employeeId: <span class="type">Int</span>, task: <span class="type">Task</span>) {
+        <span class="keyword">val</span> employee = employees.find { it.id == employeeId }
+        <span class="keyword">if</span> (employee != <span class="keyword">null</span>) {
+            employee.addTask(task)
+        } <span class="keyword">else</span> {
+            println(<span class="string">"Сотрудник с ID $employeeId не найден."</span>)
+        }
+    }
+
+    <span class="keyword">fun</span> <span class="function">updateEmployeeTaskStatus</span>(employeeId: <span class="type">Int</span>, taskId: <span class="type">Int</span>, newStatus: <span class="type">String</span>) {
+        <span class="keyword">val</span> employee = employees.find { it.id == employeeId }
+        <span class="keyword">if</span> (employee != <span class="keyword">null</span>) {
+            employee.updateTaskStatus(taskId, newStatus)
+        } <span class="keyword">else</span> {
+            println(<span class="string">"Сотрудник с ID $employeeId не найден."</span>)
+        }
+    }
+
+    <span class="keyword">fun</span> <span class="function">changeEmployeeTaskAssignee</span>(employeeId: <span class="type">Int</span>, taskId: <span class="type">Int</span>, newAssignee: <span class="type">String</span>) {
+        <span class="keyword">val</span> employee = employees.find { it.id == employeeId }
+        <span class="keyword">if</span> (employee != <span class="keyword">null</span>) {
+            employee.changeTaskAssignee(taskId, newAssignee)
+        } <span class="keyword">else</span> {
+            println(<span class="string">"Сотрудник с ID $employeeId не найден."</span>)
+        }
+    }
+
+    <span class="keyword">fun</span> <span class="function">updateEmployeeTaskPriority</span>(employeeId: <span class="type">Int</span>, taskId: <span class="type">Int</span>, newPriority: <span class="type">String</span>) {
+        <span class="keyword">val</span> employee = employees.find { it.id == employeeId }
+        <span class="keyword">if</span> (employee != <span class="keyword">null</span>) {
+            employee.updateTaskPriority(taskId, newPriority)
+        } <span class="keyword">else</span> {
+            println(<span class="string">"Сотрудник с ID $employeeId не найден."</span>)
+        }
+    }
+
+    <span class="keyword">fun</span> <span class="function">modifyEmployeeTaskDetails</span>(employeeId: <span class="type">Int</span>, taskId: <span class="type">Int</span>, newTitle: <span class="type">String</span>, newDescription: <span class="type">String</span>) {
+        <span class="keyword">val</span> employee = employees.find { it.id == employeeId }
+        <span class="keyword">if</span> (employee != <span class="keyword">null</span>) {
+            employee.modifyTaskDetails(taskId, newTitle, newDescription)
+        } <span class="keyword">else</span> {
+            println(<span class="string">"Сотрудник с ID $employeeId не найден."</span>)
+        }
+    }
+
+    <span class="keyword">fun</span> <span class="function">printAllTasks</span>() {
+        println(<span class="string">"Все задачи проекта '$name':"</span>)
+        employees.forEach { it.printTasks() }
+    }
+}</code></pre>
+
+        <h2>Бонус: Data Classes в реальном Kotlin</h2>
+        <div class="success-block">
+            <strong class="emoji">🚀</strong> <strong>Продвинутый уровень:</strong> В реальной разработке на Kotlin классы, которые хранят данные (как наш <code>Task</code>), почти всегда объявляются как <code>data class</code>.
+        </div>
+        <p>Если мы напишем <code>data class Task(...)</code>, компилятор <strong>автоматически</strong> сгенерирует для нас:</p>
+        <ul>
+            <li>Метод <code>copy()</code> (точно такой же, как мы написали вручную!).</li>
+            <li>Метод <code>toString()</code> для красивого вывода объекта в консоль.</li>
+            <li>Методы <code>equals()</code> и <code>hashCode()</code> для корректного сравнения объектов и использования их в HashMap/HashSet.</li>
+            <li>Компонентные функции <code>component1()</code>, <code>component2()</code>... для деструктуризации (<code>val (id, title) = task</code>).</li>
+        </ul>
+        <p>Попробуйте добавить ключевое слово <code>data</code> перед <code>class Task</code> и удалить наш ручной метод <code>copy()</code>. Код продолжит работать точно так же, но станет намного короче и идиоматичнее!</p>
+
+        <h2>Резюме</h2>
+        <ul>
+            <li>Используйте <code>val</code> везде, где это возможно, чтобы сделать код предсказуемым.</li>
+            <li>Защищайте изменяемые коллекции с помощью приватных backing-полей и публичных геттеров, возвращающих копии (<code>toList()</code>).</li>
+            <li>Для изменения неизменяемых объектов используйте паттерн копирования (метод <code>copy()</code>).</li>
+            <li>Всегда архивируйте старое состояние перед заменой, если требуется история изменений.</li>
+            <li>Используйте <code>data class</code> для классов-моделей, чтобы избежать написания шаблонного кода (boilerplate).</li>
+        </ul>
+    </div>
+
+</body>
+</html>

@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kotlin 4.15 — Nothing</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #e8eaed;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 920px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.18);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #3b4252 0%, #5e81ac 60%, #a3be8c 100%);
+            color: #eceff4;
+            padding: 38px 30px;
+            text-align: center;
+        }
+        .header h1 { font-size: 2.0em; margin-bottom: 10px; }
+        .header p { font-size: 1.1em; opacity: 0.9; }
+        .header .badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.4);
+            padding: 6px 16px;
+            border-radius: 20px;
+            margin-top: 10px;
+            font-weight: 600;
+            font-size: 0.9em;
+            margin-right: 6px;
+        }
+        .content { padding: 40px 30px; }
+        .section { margin-bottom: 35px; }
+        .section h2 {
+            color: #3b4252;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #88c0d0;
+        }
+        .idea-box {
+            background: #eceff4;
+            border-left: 4px solid #5e81ac;
+            padding: 18px;
+            margin: 15px 0;
+            border-radius: 4px;
+            color: #2e3440;
+            line-height: 1.6;
+        }
+        .key-idea {
+            background: #eceff4;
+            border-left: 5px solid #88c0d0;
+            padding: 18px;
+            margin: 15px 0;
+            border-radius: 4px;
+            color: #2e3440;
+            line-height: 1.6;
+            font-weight: 600;
+        }
+        .code-block {
+            background: #2b2b2b;
+            color: #a9b7c6;
+            padding: 22px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'JetBrains Mono', 'Consolas', monospace;
+            font-size: 0.87em;
+            line-height: 1.6;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.3);
+            white-space: pre;
+            tab-size: 4;
+        }
+        .code-block .keyword  { color: #cc7832; font-weight: bold; }
+        .code-block .string   { color: #6a8759; }
+        .code-block .comment  { color: #808080; font-style: italic; }
+        .code-block .function { color: #ffc66d; }
+        .code-block .type     { color: #a9b7c6; }
+        .code-block .nothing  { color: #c678dd; font-weight: bold; }
+        .inline-code {
+            background: #e5e9f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #bf616a;
+            font-size: 0.9em;
+        }
+        .danger-card {
+            background: #f7eef0;
+            border: 1px solid #bf616a;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .danger-card h3 { color: #bf616a; margin: 0 0 8px; }
+        .safe-card {
+            background: #edf3ed;
+            border: 1px solid #a3be8c;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .safe-card h3 { color: #5a7a4f; margin: 0 0 8px; }
+        .hierarchy-visual {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0;
+            margin: 20px 0;
+        }
+        .h-node {
+            border-radius: 8px;
+            padding: 10px 24px;
+            text-align: center;
+            font-family: 'Consolas', monospace;
+            font-weight: bold;
+            font-size: 0.95em;
+            min-width: 160px;
+        }
+        .h-any     { background: #eceff4; border: 2px solid #5e81ac; color: #2e3440; }
+        .h-mid     { background: #eceff4; border: 1px solid #88c0d0; color: #4c566a; font-size: 0.82em; min-width: 320px; text-align: center; }
+        .h-nothing { background: #f7eef0; border: 2px solid #bf616a; color: #bf616a; }
+        .h-arrow   { color: #88c0d0; font-size: 1.3em; line-height: 1.4; }
+        .h-label   { font-size: 0.75em; color: #88909e; margin-top: 2px; }
+        .table-wrapper { overflow-x: auto; margin: 20px 0; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+        }
+        table th {
+            background: #4c566a;
+            color: #eceff4;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        table td { padding: 12px; border-bottom: 1px solid #e5e9f0; vertical-align: top; line-height: 1.5; }
+        table tr:hover { background: #f5f7fa; }
+        table .mono { font-family: 'Consolas', monospace; color: #bf616a; font-weight: bold; }
+        .key-points {
+            background: #eceff4;
+            border-left: 4px solid #5e81ac;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .key-points h3 { color: #3b4252; margin-bottom: 12px; margin-top: 0; }
+        .key-points ul { list-style: none; padding-left: 0; }
+        .key-points li {
+            padding: 8px 0;
+            padding-left: 28px;
+            position: relative;
+            color: #2e3440;
+            line-height: 1.5;
+        }
+        .key-points li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #5e81ac;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        .deep-card {
+            background: #313845;
+            color: #d8dee9;
+            border-radius: 8px;
+            padding: 22px;
+            margin: 15px 0;
+        }
+        .deep-card h3 { color: #88c0d0; margin: 0 0 12px; }
+        .deep-card p { line-height: 1.7; margin-bottom: 10px; }
+        .deep-card .dc-inline {
+            background: rgba(255,255,255,0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #ebcb8b;
+        }
+        .interview-card {
+            background: #2e3440;
+            color: #d8dee9;
+            border-radius: 8px;
+            padding: 22px;
+            margin: 15px 0;
+        }
+        .interview-card h3 { color: #a3be8c; margin: 0 0 12px; }
+        .interview-card p { line-height: 1.7; margin-bottom: 10px; }
+        .interview-card .ic-inline {
+            background: rgba(255,255,255,0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #ebcb8b;
+        }
+        .finish-box {
+            background: linear-gradient(135deg, #edf3ed, #eceff4);
+            border: 2px solid #a3be8c;
+            border-radius: 12px;
+            padding: 28px;
+            margin: 20px 0;
+            text-align: center;
+            color: #2e3440;
+        }
+        .finish-box h2 { color: #5a7a4f; margin-bottom: 12px; font-size: 1.6em; }
+        .finish-box p { line-height: 1.7; color: #4c566a; }
+        .footer {
+            background: #eceff4;
+            padding: 30px;
+            text-align: center;
+            color: #4c566a;
+            border-top: 1px solid #d8dee9;
+        }
+        .footer-note {
+            background: white;
+            border: 1px solid #5e81ac;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            color: #3b4252;
+            line-height: 1.7;
+            text-align: left;
+        }
+        .footer-note h3 { margin-bottom: 10px; text-align: center; color: #5e81ac; }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <div class="header">
+        <h1>🕳️ Nothing</h1>
+        <p>Kotlin 4.15 — тип, которого не существует, но он всё объясняет</p>
+        <div class="badge">🎤 Собеседование</div>
+        <div class="badge">🎉 Финал раздела 4</div>
+    </div>
+
+    <div class="content">
+
+        <div class="section">
+            <h2>❓ Зачем бросать исключение вместо null-проверок</h2>
+            <div class="idea-box">
+                Директор нужен для работы программы — без него экран пустой, данные не отображаются. Можно везде добавить <span class="inline-code">?.</span> и <span class="inline-code">if != null</span> — программа не упадёт. Но будет работать неправильно молча. Пользователь не поймёт что происходит.
+            </div>
+            <div class="danger-card">
+                <h3>❌ Вариант 1: !! — небезопасно</h3>
+                <span class="inline-code">val director = WorkersRepository.findDirector()!!</span><br><br>
+                Упадёт с <span class="inline-code">NullPointerException</span> — непонятно почему, сложно отлаживать. Придётся разбираться: это нормально, что упало? Нужно ли исправить код?
+            </div>
+            <div class="safe-card">
+                <h3>✅ Вариант 2: Elvis + throw — чисто и понятно</h3>
+                Если объект null → бросаем исключение с понятным сообщением. Из текста ошибки сразу ясно: не баг в коде, а неверные данные на входе.
+            </div>
+            <pre class="code-block"><span class="keyword">val</span> director = <span class="type">WorkersRepository</span>.<span class="function">findDirector</span>()
+    <span class="keyword">?:</span> <span class="function">throwDirectorIsRequired</span>()   <span class="comment">// Elvis: если null — бросить исключение</span>
+
+director.<span class="function">printInfo</span>()   <span class="comment">// тип director здесь — Director (не Director?)</span>
+
+<span class="keyword">fun</span> <span class="function">throwDirectorIsRequired</span>(): <span class="nothing">Nothing</span> {
+    <span class="keyword">throw</span> <span class="type">IllegalStateException</span>(
+        <span class="string">"Director is required for this program.\nPlease add it to the file workers.txt"</span>
+    )
+}</pre>
+            <div class="key-idea">
+                🔑 После Elvis + throw переменная <span class="inline-code">director</span> становится <strong>ненулевой</strong>. Если null — программа уже упала. Если дошли до следующей строки — значит директор есть. Компилятор это понимает и убирает <span class="inline-code">?</span> из типа.
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🕳️ Что такое Nothing</h2>
+            <div class="idea-box">
+                Когда мы вынесли бросание исключения в отдельную функцию, компилятор столкнулся с проблемой: слева может прийти <span class="inline-code">Director</span>, справа — результат функции. Без <span class="inline-code">Nothing</span> общим типом стал бы <span class="inline-code">Any</span>, и вызвать <span class="inline-code">printInfo()</span> было бы нельзя. <span class="inline-code">Nothing</span> решает эту проблему элегантно.
+            </div>
+            <div class="deep-card">
+                <h3>Nothing — наследник абсолютно всех классов</h3>
+                <p>
+                    <span class="dc-inline">Any</span> — на вершине иерархии, родитель всех. <span class="dc-inline">Nothing</span> — в самом низу, наследник всех. Это делает его совместимым с любым типом.
+                </p>
+                <p>
+                    Когда компилятор видит <span class="dc-inline">Director ?: Nothing</span>, он ищет общий тип. <span class="dc-inline">Nothing</span> является наследником <span class="dc-inline">Director</span> → общий тип = <span class="dc-inline">Director</span>. Переменная ненулевая, методы вызывать можно.
+                </p>
+                <p>
+                    Экземпляр <span class="dc-inline">Nothing</span> создать невозможно — у него приватный конструктор. Это логично: функция с возвращаемым типом <span class="dc-inline">Nothing</span> никогда не завершается нормально — она всегда бросает исключение.
+                </p>
+            </div>
+
+            <div class="hierarchy-visual">
+                <div class="h-node h-any">Any</div>
+                <div class="h-label">родитель всех классов</div>
+                <div class="h-arrow">↓ все классы</div>
+                <div class="h-node h-mid">String / Int / Director / Exception / ...</div>
+                <div class="h-arrow">↓</div>
+                <div class="h-node h-nothing">Nothing</div>
+                <div class="h-label">наследник всех классов, экземпляр создать нельзя</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📦 TODO() — Nothing на практике</h2>
+            <div class="idea-box">
+                Встроенная функция <span class="inline-code">TODO()</span> — это заглушка с возвращаемым типом <span class="inline-code">Nothing</span>. Внутри она бросает <span class="inline-code">NotImplementedError</span>. Используется когда нужно реализовать метод позже — код компилируется, но если вызвать метод до реализации — программа упадёт с понятным сообщением.
+            </div>
+            <pre class="code-block"><span class="comment">// Внутри стандартной библиотеки Kotlin (упрощённо):</span>
+<span class="keyword">fun</span> <span class="function">TODO</span>(reason: <span class="type">String</span> = <span class="string">"An implementation is required"</span>): <span class="nothing">Nothing</span> {
+    <span class="keyword">throw</span> <span class="type">NotImplementedError</span>(<span class="string">"An operation is not implemented: $reason"</span>)
+}
+
+<span class="comment">// Использование:</span>
+<span class="keyword">override fun</span> <span class="function">clean</span>() {
+    <span class="function">TODO</span>(<span class="string">"Not yet implemented"</span>)   <span class="comment">// код компилируется, но падёт при вызове</span>
+}</pre>
+        </div>
+
+        <div class="section">
+            <h2>🎤 Три особых класса Kotlin — итог раздела 4</h2>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr><th>Класс</th><th>Место в иерархии</th><th>Для чего</th><th>Экземпляр</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="mono">Any</td>
+                            <td>вершина — родитель всех</td>
+                            <td>содержит equals, hashCode, toString</td>
+                            <td>можно создать</td>
+                        </tr>
+                        <tr>
+                            <td class="mono">Unit</td>
+                            <td>обычный object-синглтон</td>
+                            <td>тип методов без return</td>
+                            <td>один на всю программу</td>
+                        </tr>
+                        <tr>
+                            <td class="mono">Nothing</td>
+                            <td>дно — наследник всех</td>
+                            <td>тип функций, которые никогда не завершаются нормально</td>
+                            <td>невозможно (private конструктор)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📊 Что важно из урока</h2>
+            <div class="key-points">
+                <ul>
+                    <li>Если данные критичны — лучше упасть с понятным сообщением, чем молча работать неправильно</li>
+                    <li><span class="inline-code">?:</span> + <span class="inline-code">throw</span> — чистый паттерн для защиты от null</li>
+                    <li>После Elvis + throw переменная становится ненулевой — компилятор это понимает</li>
+                    <li><span class="inline-code">Nothing</span> — наследник всех классов, создать экземпляр нельзя</li>
+                    <li>Возвращаемый тип <span class="inline-code">Nothing</span> означает: функция никогда не завершается нормально</li>
+                    <li><span class="inline-code">TODO()</span> — встроенная функция с типом <span class="inline-code">Nothing</span>, заглушка для нереализованных методов</li>
+                    <li><span class="inline-code">IllegalStateException</span> — для ошибок состояния программы (не хватает данных)</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🎤 Вопрос с собеседования</h2>
+            <div class="interview-card">
+                <h3>«В чём особенность класса Nothing в Kotlin?»</h3>
+                <p>
+                    <span class="ic-inline">Nothing</span> — особый тип, который является наследником абсолютно всех классов (находится в самом низу иерархии типов, тогда как <span class="ic-inline">Any</span> — на вершине). Создать его экземпляр невозможно — конструктор приватный.
+                </p>
+                <p>
+                    Используется как возвращаемый тип функций, которые <strong>никогда не завершаются нормально</strong> — всегда бросают исключение или уходят в бесконечный цикл. Это сигнал компилятору и разработчику: эта функция не вернёт управление.
+                </p>
+                <p>
+                    Практическое применение: <span class="ic-inline">val x = nullable ?: throwError()</span> — компилятор понимает, что если пришёл null, то функция не вернётся, а значит <span class="ic-inline">x</span> всегда будет ненулевым типом. Пример: <span class="ic-inline">TODO()</span> из стандартной библиотеки.
+                </p>
+            </div>
+        </div>
+
+        <div class="finish-box">
+            <h2>🎉 Раздел 4 завершён!</h2>
+            <p>За этот раздел ты прошёл: Backing Field, copy, equals, hashCode, data class, Nullable types, Elvis, Unit, Try/Catch, Nothing — и написал ДЗ к каждой теме. Это самый плотный раздел курса. Дальше — раздел 5: Функциональное программирование. Там наконец объяснится весь синтаксис в фигурных скобках, который ты видел с первых уроков.</p>
+        </div>
+
+    </div>
+
+    <div class="footer">
+        <div class="footer-note">
+            <h3>Падение — это иногда правильный ответ</h3>
+            Главный инсайт урока: не всегда нужно «не падать». Если данные критичны для работы программы, молчаливая работа с неверными данными хуже, чем падение с понятным сообщением. <span class="inline-code">Nothing</span> даёт языку способ выразить это в системе типов: «эта функция не вернётся — она всегда бросает исключение». Компилятор использует это, чтобы выводить более точные типы и защищать от ошибок.
+        </div>
+        <p style="margin-top: 20px; color: #88909e;">Kotlin 4.15 | Nothing | Раздел 4 завершён → Раздел 5: Функциональное программирование | 2026</p>
+    </div>
+
+</div>
+</body>
+</html>

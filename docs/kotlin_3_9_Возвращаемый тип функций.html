@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>Kotlin 3.9 — Возвращаемый тип функций</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #e8eaed;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 920px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.18);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #3b4252 0%, #5e81ac 60%, #a3be8c 100%);
+            color: #eceff4;
+            padding: 38px 30px;
+            text-align: center;
+        }
+        .header h1 { font-size: 2.0em; margin-bottom: 10px; }
+        .header p { font-size: 1.1em; opacity: 0.9; }
+        .header .badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.4);
+            padding: 6px 16px;
+            border-radius: 20px;
+            margin-top: 10px;
+            font-weight: 600;
+            font-size: 0.9em;
+            margin-right: 6px;
+        }
+        .content { padding: 40px 30px; }
+        .section { margin-bottom: 35px; }
+        .section h2 {
+            color: #3b4252;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #88c0d0;
+        }
+        .idea-box {
+            background: #eceff4;
+            border-left: 4px solid #5e81ac;
+            padding: 18px;
+            margin: 15px 0;
+            border-radius: 4px;
+            color: #2e3440;
+            line-height: 1.6;
+        }
+        .key-idea {
+            background: #eceff4;
+            border-left: 5px solid #88c0d0;
+            padding: 18px;
+            margin: 15px 0;
+            border-radius: 4px;
+            color: #2e3440;
+            line-height: 1.6;
+            font-weight: 600;
+        }
+        .code-block {
+            background: #2b2b2b;
+            color: #a9b7c6;
+            padding: 22px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'JetBrains Mono', 'Consolas', monospace;
+            font-size: 0.87em;
+            line-height: 1.6;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.3);
+            white-space: pre;
+            tab-size: 4;
+        }
+        .code-block .keyword  { color: #cc7832; font-weight: bold; }
+        .code-block .string   { color: #6a8759; }
+        .code-block .comment  { color: #808080; font-style: italic; }
+        .code-block .function { color: #ffc66d; }
+        .code-block .type     { color: #a9b7c6; }
+        .code-block .nothing  { color: #c678dd; font-weight: bold; }
+        .inline-code {
+            background: #e5e9f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #bf616a;
+            font-size: 0.9em;
+        }
+        .danger-card {
+            background: #f7eef0;
+            border: 1px solid #bf616a;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .danger-card h3 { color: #bf616a; margin: 0 0 8px; }
+        .safe-card {
+            background: #edf3ed;
+            border: 1px solid #a3be8c;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .safe-card h3 { color: #5a7a4f; margin: 0 0 8px; }
+        .hierarchy-visual {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0;
+            margin: 20px 0;
+        }
+        .h-node {
+            border-radius: 8px;
+            padding: 10px 24px;
+            text-align: center;
+            font-family: 'Consolas', monospace;
+            font-weight: bold;
+            font-size: 0.95em;
+            min-width: 160px;
+        }
+        .h-any     { background: #eceff4; border: 2px solid #5e81ac; color: #2e3440; }
+        .h-mid     { background: #eceff4; border: 1px solid #88c0d0; color: #4c566a; font-size: 0.82em; min-width: 320px; text-align: center; }
+        .h-nothing { background: #f7eef0; border: 2px solid #bf616a; color: #bf616a; }
+        .h-arrow   { color: #88c0d0; font-size: 1.3em; line-height: 1.4; }
+        .h-label   { font-size: 0.75em; color: #88909e; margin-top: 2px; }
+        .table-wrapper { overflow-x: auto; margin: 20px 0; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+        }
+        table th {
+            background: #4c566a;
+            color: #eceff4;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        table td { padding: 12px; border-bottom: 1px solid #e5e9f0; vertical-align: top; line-height: 1.5; }
+        table tr:hover { background: #f5f7fa; }
+        table .mono { font-family: 'Consolas', monospace; color: #bf616a; font-weight: bold; }
+        .key-points {
+            background: #eceff4;
+            border-left: 4px solid #5e81ac;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .key-points h3 { color: #3b4252; margin-bottom: 12px; margin-top: 0; }
+        .key-points ul { list-style: none; padding-left: 0; }
+        .key-points li {
+            padding: 8px 0;
+            padding-left: 28px;
+            position: relative;
+            color: #2e3440;
+            line-height: 1.5;
+        }
+        .key-points li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #5e81ac;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        .deep-card {
+            background: #313845;
+            color: #d8dee9;
+            border-radius: 8px;
+            padding: 22px;
+            margin: 15px 0;
+        }
+        .deep-card h3 { color: #88c0d0; margin: 0 0 12px; }
+        .deep-card p { line-height: 1.7; margin-bottom: 10px; }
+        .deep-card .dc-inline {
+            background: rgba(255,255,255,0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #ebcb8b;
+        }
+        .interview-card {
+            background: #2e3440;
+            color: #d8dee9;
+            border-radius: 8px;
+            padding: 22px;
+            margin: 15px 0;
+        }
+        .interview-card h3 { color: #a3be8c; margin: 0 0 12px; }
+        .interview-card p { line-height: 1.7; margin-bottom: 10px; }
+        .interview-card .ic-inline {
+            background: rgba(255,255,255,0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #ebcb8b;
+        }
+        .finish-box {
+            background: linear-gradient(135deg, #edf3ed, #eceff4);
+            border: 2px solid #a3be8c;
+            border-radius: 12px;
+            padding: 28px;
+            margin: 20px 0;
+            text-align: center;
+            color: #2e3440;
+        }
+        .finish-box h2 { color: #5a7a4f; margin-bottom: 12px; font-size: 1.6em; }
+        .finish-box p { line-height: 1.7; color: #4c566a; }
+        .footer {
+            background: #eceff4;
+            padding: 30px;
+            text-align: center;
+            color: #4c566a;
+            border-top: 1px solid #d8dee9;
+        }
+        .footer-note {
+            background: white;
+            border: 1px solid #5e81ac;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            color: #3b4252;
+            line-height: 1.7;
+            text-align: left;
+        }
+        .footer-note h3 { margin-bottom: 10px; text-align: center; color: #5e81ac; }
+    
+        :root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+        .code-block .number { color: #6897bb; }
+        .danger-card .code-block, .safe-card .code-block { margin: 10px 0; }
+        .anatomy { display: flex; flex-wrap: wrap; gap: 6px; font-family: 'JetBrains Mono','Consolas',monospace; font-size: 0.95em; margin: 8px 0 16px; }
+        .an-part { padding: 8px 10px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.15); }
+        .an-kw { background: rgba(204,120,50,0.25); color: #ebcb8b; }
+        .an-name { background: rgba(255,198,109,0.18); color: #ffc66d; }
+        .an-params { background: rgba(136,192,208,0.18); color: #88c0d0; }
+        .an-ret { background: rgba(191,97,106,0.35); color: #fff; font-weight: bold; outline: 2px solid #bf616a; }
+        .an-body { background: rgba(163,190,140,0.2); color: #a3be8c; }
+        .anatomy-legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px,1fr)); gap: 6px; font-size: 0.88em; }
+        .anatomy-legend .dot { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 8px; vertical-align: middle; }
+        .flow { display: flex; flex-direction: column; align-items: center; margin: 22px 0; }
+        .flow-node { border-radius: 8px; padding: 10px 20px; text-align: center; font-family: 'Consolas', monospace; font-weight: bold; font-size: 0.92em; max-width: 100%; }
+        .flow-node small { display: block; font-weight: normal; color: #6b7384; margin-top: 4px; font-family: 'Segoe UI', sans-serif; }
+        .f-dir { background: #eceff4; border: 2px solid #5e81ac; color: #2e3440; }
+        .f-ast { background: #fdf6e8; border: 2px solid #ebcb8b; color: #8a6d2b; }
+        .f-ret { background: #f7eef0; border: 2px solid #bf616a; color: #bf616a; }
+        .f-out { background: #edf3ed; border: 2px solid #a3be8c; color: #5a7a4f; }
+        .flow-arrow { color: #5e81ac; font-size: 0.9em; line-height: 2; font-family: 'Consolas', monospace; }
+        .pipeline { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 22px 0; }
+        .pl-node { border-radius: 10px; padding: 14px 18px; text-align: center; font-family: 'Consolas', monospace; font-weight: bold; min-width: 150px; }
+        .pl-node small, .pl-arrow small { display: block; font-weight: normal; font-size: 0.75em; margin-top: 4px; font-family: 'Segoe UI', sans-serif; color: #6b7384; }
+        .pl-in { background: #eceff4; border: 2px solid #5e81ac; color: #2e3440; }
+        .pl-mid { background: #fdf6e8; border: 2px solid #ebcb8b; color: #8a6d2b; }
+        .pl-out { background: #edf3ed; border: 2px solid #a3be8c; color: #5a7a4f; }
+        .pl-arrow { color: #5e81ac; font-size: 1.5em; text-align: center; font-family: 'Consolas', monospace; }
+        .pl-arrow small { font-size: 0.5em; }
+        @media (max-width: 600px) { body { padding: 8px; } .content { padding: 26px 16px; } .pipeline { flex-direction: column; } .pl-arrow { transform: none; } }
+        @media (prefers-color-scheme: dark) {
+            :root:not([data-theme="light"]) body { background: #1f232b; }
+        }
+        :root[data-theme="dark"] body { background: #1f232b; }
+
+        /* Явные цвета текста: тёмный на светлом, светлый на тёмном */
+        html, body { color-scheme: light; }
+        .container, .content, .section, table, table td { color: #2e3440; }
+        .danger-card { background: #fbeef0; color: #3b2226; }
+        .danger-card strong { color: #8f2f3a; }
+        .danger-card h3 { color: #a33a46; }
+        .safe-card { background: #eef5ea; color: #22301d; }
+        .safe-card strong { color: #3f5e33; }
+        .safe-card h3 { color: #3f5e33; }
+        .idea-box, .key-idea, .key-points, .key-points li { color: #2e3440; }
+        .section h2, .key-points h3 { color: #2e3440; }
+        .inline-code { background: #e3e7ee; color: #a3303c; }
+        .danger-card .inline-code { background: #ffffff; color: #a3303c; border: 1px solid #e6c3c8; }
+        .safe-card .inline-code { background: #ffffff; color: #3f5e33; border: 1px solid #c8dcbd; }
+        .code-block, .code-block * { }
+        .code-block { background: #2b2b2b; color: #d4dbe4; }
+        .code-block .comment { color: #9aa3ad; }
+        .deep-card, .interview-card { color: #e5e9f0; }
+        .deep-card p, .interview-card p, .anatomy-legend div { color: #e5e9f0; }
+        .flow-node small, .pl-node small, .pl-arrow small { color: #4c566a; }
+        .f-ast, .pl-mid { color: #6b5117; }
+        .f-ret { color: #8f2f3a; }
+        .f-out, .pl-out { color: #3f5e33; }
+        .finish-box p, .footer, .footer-note { color: #2e3440; }
+        .footer p { color: #4c566a !important; }
+        table .mono { color: #a3303c; }
+        table td em { color: #4c566a; }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <div class="header">
+        <h1>↩️ Возвращаемый тип функций</h1>
+        <p>Kotlin 3.9 — функция не только делает работу, но и отдаёт результат</p>
+        <div class="badge">🧩 Объекты как параметры</div>
+        <div class="badge">↩️ return</div>
+        <div class="badge">📦 ДЗ: Склад</div>
+    </div>
+
+    <div class="content">
+
+        <div class="section">
+            <h2>🗺️ О чём урок</h2>
+            <div class="idea-box">
+                Урок почти целиком практический, но в нём два важных новых момента:<br><br>
+                <strong>1.</strong> В функцию или конструктор можно передавать <strong>объекты своих классов</strong>, а не только <span class="inline-code">Int</span>, <span class="inline-code">String</span>, <span class="inline-code">Double</span>.<br>
+                <strong>2.</strong> Функция может <strong>возвращать значение</strong>: после скобок с параметрами пишем <span class="inline-code">: Тип</span>, а внутри — <span class="inline-code">return значение</span>.
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🏢 Разминка: Директор и Секретарь</h2>
+            <div class="idea-box">
+                Создаём класс <span class="inline-code">Director</span> с двумя обязательными полями, а секретарю даём обязательное имя. «Обязательное» = без значения по умолчанию: создать объект, не передав его, нельзя.
+            </div>
+<pre class="code-block"><span class="keyword">class</span> <span class="type">Director</span>(
+    <span class="keyword">val</span> name: <span class="type">String</span>,   <span class="comment">// обязательное</span>
+    <span class="keyword">val</span> age: <span class="type">Int</span>,       <span class="comment">// обязательное</span>
+)
+
+<span class="keyword">class</span> <span class="type">Assistant</span>(
+    <span class="keyword">val</span> name: <span class="type">String</span>,       <span class="comment">// обязательное</span>
+    <span class="keyword">val</span> age: <span class="type">Int</span> = <span class="number">0</span>,      <span class="comment">// необязательное — есть значение по умолчанию</span>
+)</pre>
+        </div>
+
+        <div class="section">
+            <h2>🧩 Объект как параметр функции</h2>
+            <div class="idea-box">
+                Главная обязанность директора — попросить секретаря принести кофе. Возникает вопрос: <strong>откуда</strong> директор возьмёт секретаря внутри метода?
+            </div>
+            <div class="danger-card">
+                <h3>❌ Плохо: создавать секретаря внутри метода</h3>
+<pre class="code-block"><span class="keyword">fun</span> <span class="function">takeCoffee</span>() {
+    <span class="keyword">val</span> assistant = <span class="type">Assistant</span>(<span class="string">"John"</span>)   <span class="comment">// новый объект при КАЖДОМ вызове</span>
+    assistant.<span class="function">bringCoffee</span>()
+}</pre>
+                В реальном мире это значит: <strong>каждый раз, когда директор хочет кофе, он нанимает нового секретаря</strong>. Каждый вызов метода создаёт новый экземпляр класса.
+            </div>
+            <div class="safe-card">
+                <h3>✅ Хорошо: передать уже существующего секретаря</h3>
+<pre class="code-block"><span class="keyword">fun</span> <span class="function">takeCoffee</span>(assistant: <span class="type">Assistant</span>) {   <span class="comment">// тип параметра — наш класс</span>
+    assistant.<span class="function">bringCoffee</span>()
+}</pre>
+                Секретарь в компании уже есть — мы просто сообщаем методу, <strong>кого именно</strong> просить.
+            </div>
+<pre class="code-block"><span class="keyword">fun</span> <span class="function">main</span>() {
+    <span class="keyword">val</span> director = <span class="type">Director</span>(<span class="string">"Andrey"</span>, <span class="number">35</span>)
+    <span class="keyword">val</span> assistant = <span class="type">Assistant</span>(name = <span class="string">"John"</span>)   <span class="comment">// можно с именованным параметром</span>
+
+    director.<span class="function">takeCoffee</span>(assistant)   <span class="comment">// передаём объект в метод</span>
+}</pre>
+            <div class="key-idea">
+                🔑 Параметром функции или конструктора может быть <strong>любой тип</strong>: встроенный (<span class="inline-code">Int</span>, <span class="inline-code">String</span>) или созданный тобой (<span class="inline-code">Assistant</span>, <span class="inline-code">Consultant</span>, <span class="inline-code">DeliveryObject</span>). Класс — это и есть новый тип данных.
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>☕ Проблема: какой напиток на самом деле принесли?</h2>
+            <div class="idea-box">
+                Директор хочет сказать не просто «кофе вкусный», а «<strong>Капучино</strong> очень вкусный». Первое решение, которое приходит в голову — передать название напитка параметром и подставить его же в строку благодарности.
+            </div>
+            <div class="danger-card">
+                <h3>⚠️ Работает, но врёт в крайнем случае</h3>
+                Директор попросил капучино → в кофемашине кончилось молоко → секретарь принёс эспрессо. Директор добрый, его устраивает. Но программа выведет «Капучино очень вкусный», потому что берёт название из <strong>заказа</strong>, а не из <strong>результата</strong>.
+            </div>
+            <div class="key-idea">
+                🔑 Выводить нужно то, что секретарь <strong>принёс по факту</strong>, а не то, что попросили. Значит, метод <span class="inline-code">bringCoffee()</span> должен <strong>сообщить результат</strong> обратно. Для этого и нужен возвращаемый тип.
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>↩️ Возвращаемый тип: теория</h2>
+            <div class="idea-box">
+                Свойство возвращает значение определённого типа: <span class="inline-code">director.name</span> — это <span class="inline-code">String</span>, его можно положить в переменную. <strong>Функции подчиняются тому же правилу</strong>: результат вызова можно сохранить в переменную. Ты уже это делал:
+            </div>
+<pre class="code-block"><span class="keyword">val</span> name: <span class="type">String</span> = director.name   <span class="comment">// свойство возвращает String</span>
+<span class="keyword">val</span> input = <span class="function">readln</span>()                  <span class="comment">// функция readln() возвращает String</span></pre>
+
+            <div class="deep-card">
+                <h3>Анатомия функции с возвращаемым значением</h3>
+                <div class="anatomy">
+                    <span class="an-part an-kw">fun</span>
+                    <span class="an-part an-name">bringCoffee</span>
+                    <span class="an-part an-params">(drinkName: String)</span>
+                    <span class="an-part an-ret">: String</span>
+                    <span class="an-part an-body">{ … return "Espresso" }</span>
+                </div>
+                <div class="anatomy-legend">
+                    <div><span class="dot an-kw"></span>ключевое слово</div>
+                    <div><span class="dot an-name"></span>имя функции</div>
+                    <div><span class="dot an-params"></span>параметры (могут быть пустыми)</div>
+                    <div><span class="dot an-ret"></span>двоеточие + возвращаемый тип</div>
+                    <div><span class="dot an-body"></span>тело, заканчивается <span class="dc-inline">return</span></div>
+                </div>
+            </div>
+
+<pre class="code-block"><span class="keyword">class</span> <span class="type">Assistant</span>(<span class="keyword">val</span> name: <span class="type">String</span>) {
+
+    <span class="keyword">fun</span> <span class="function">bringCoffee</span>(drinkName: <span class="type">String</span> = <span class="string">"Cappuccino"</span>): <span class="type">String</span> {
+        <span class="function">println</span>(<span class="string">"Press \"$drinkName\" button"</span>)
+        <span class="function">println</span>(<span class="string">"Bring coffee to the director"</span>)
+        <span class="keyword">return</span> <span class="string">"Espresso"</span>   <span class="comment">// молоко кончилось — по факту эспрессо</span>
+    }
+}
+
+<span class="keyword">class</span> <span class="type">Director</span>(<span class="keyword">val</span> name: <span class="type">String</span>, <span class="keyword">val</span> age: <span class="type">Int</span>) {
+
+    <span class="keyword">fun</span> <span class="function">takeCoffee</span>(assistant: <span class="type">Assistant</span>) {
+        <span class="keyword">val</span> drinkName: <span class="type">String</span> = assistant.<span class="function">bringCoffee</span>()   <span class="comment">// ловим результат</span>
+        <span class="function">println</span>(<span class="string">"Thank you ${assistant.name}! The $drinkName is very tasty :)"</span>)
+    }
+}</pre>
+
+            <div class="flow">
+                <div class="flow-node f-dir">Director.takeCoffee(john)</div>
+                <div class="flow-arrow">↓ вызывает</div>
+                <div class="flow-node f-ast">john.bringCoffee()<br><small>встал → кофемашина → «Капучино» → молока нет…</small></div>
+                <div class="flow-arrow">↓ return "Espresso"</div>
+                <div class="flow-node f-ret">val drinkName = "Espresso"</div>
+                <div class="flow-arrow">↓</div>
+                <div class="flow-node f-out">Thank you John! The Espresso is very tasty :)</div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📏 Правила return</h2>
+            <div class="table-wrapper">
+                <table>
+                    <tr><th>Правило</th><th>Пример</th><th>Что будет при нарушении</th></tr>
+                    <tr>
+                        <td>Если указан тип — <strong>обязан быть</strong> <span class="inline-code">return</span></td>
+                        <td class="mono">fun f(): String { … return "ok" }</td>
+                        <td>Ошибка: <em>A 'return' expression required in a function with a block body</em></td>
+                    </tr>
+                    <tr>
+                        <td>Возвращаемое значение должно <strong>совпадать с типом</strong></td>
+                        <td class="mono">fun f(): Int { return 5 }</td>
+                        <td><span class="inline-code">return "5"</span> в функции <span class="inline-code">: Int</span> — ошибка Type mismatch</td>
+                    </tr>
+                    <tr>
+                        <td>Вернуть можно что угодно подходящего типа: переменную, литерал, выражение</td>
+                        <td class="mono">return count<br>return "Espresso"<br>return a + b</td>
+                        <td>—</td>
+                    </tr>
+                    <tr>
+                        <td><span class="inline-code">return</span> <strong>сразу завершает</strong> функцию</td>
+                        <td class="mono">return x<br>println("…") // не выполнится</td>
+                        <td>Код после <span class="inline-code">return</span> недостижим — IDE подсветит его серым</td>
+                    </tr>
+                    <tr>
+                        <td>Тип не указан → функция возвращает <span class="inline-code">Unit</span> («ничего полезного»)</td>
+                        <td class="mono">fun sayHello() { … }</td>
+                        <td>Результат можно сохранить, но это просто <span class="inline-code">kotlin.Unit</span></td>
+                    </tr>
+                </table>
+            </div>
+            <div class="deep-card">
+                <h3>Уточнение к фразе «return — последнее действие»</h3>
+                <p>В уроке сказано, что <span class="dc-inline">return</span> должен быть последним. Точнее так: <span class="dc-inline">return</span> <strong>завершает</strong> функцию, поэтому всё полезное должно выполниться <strong>до</strong> него. Но сам <span class="dc-inline">return</span> может стоять и в середине — например, внутри <span class="dc-inline">if</span>. Главное, чтобы на <strong>любом</strong> пути выполнения функция что-то вернула.</p>
+            </div>
+<pre class="code-block"><span class="keyword">fun</span> <span class="function">bringCoffee</span>(drinkName: <span class="type">String</span>, hasMilk: <span class="type">Boolean</span>): <span class="type">String</span> {
+    <span class="keyword">if</span> (!hasMilk) {
+        <span class="keyword">return</span> <span class="string">"Espresso"</span>   <span class="comment">// ранний выход</span>
+    }
+    <span class="keyword">return</span> drinkName         <span class="comment">// обычный путь</span>
+}</pre>
+        </div>
+
+        <div class="section">
+            <h2>🎲 Практика 1: консультант обслуживает клиентов</h2>
+            <div class="idea-box">
+                Метод <span class="inline-code">serveCustomers()</span> выводит «клиент обслужен» случайное число раз от 0 до 100. Сначала он ничего не возвращал, но директору понадобилось <strong>узнать количество</strong> — поэтому добавили <span class="inline-code">: Int</span> и <span class="inline-code">return count</span>.
+            </div>
+<pre class="code-block"><span class="keyword">import</span> kotlin.random.<span class="type">Random</span>
+
+<span class="keyword">class</span> <span class="type">Consultant</span>(<span class="keyword">val</span> name: <span class="type">String</span>, <span class="keyword">val</span> age: <span class="type">Int</span> = <span class="number">0</span>) {
+
+    <span class="keyword">fun</span> <span class="function">serveCustomers</span>(): <span class="type">Int</span> {
+        <span class="keyword">val</span> count = <span class="type">Random</span>.<span class="function">nextInt</span>(<span class="number">0</span>, <span class="number">101</span>)   <span class="comment">// 0..100 включительно</span>
+        <span class="function">repeat</span>(count) {
+            <span class="function">print</span>(<span class="string">"Client is served... "</span>)
+        }
+        <span class="function">println</span>()          <span class="comment">// перенос строки в конце</span>
+        <span class="keyword">return</span> count
+    }
+}</pre>
+            <div class="danger-card">
+                <h3>⚠️ Ловушка Random.nextInt(from, until)</h3>
+                Вторая граница <strong>не включается</strong>. <span class="inline-code">nextInt(0, 100)</span> никогда не выдаст 100. Чтобы получить 0..100, пиши <span class="inline-code">nextInt(0, 101)</span> — как у тебя в решении 👍 — или нагляднее: <span class="inline-code">(0..100).random()</span>.
+            </div>
+            <div class="idea-box">
+                Вторая часть: директор <strong>заставляет</strong> консультанта работать и рапортует результат.
+            </div>
+<pre class="code-block"><span class="keyword">fun</span> <span class="function">getConsultantWork</span>(consultant: <span class="type">Consultant</span>) {
+    <span class="keyword">val</span> count = consultant.<span class="function">serveCustomers</span>()
+    <span class="function">println</span>(<span class="string">"Consultant ${consultant.name} served $count customers"</span>)
+}
+
+<span class="comment">// Consultant Max served 37 customers</span></pre>
+        </div>
+
+        <div class="section">
+            <h2>🔍 Разбор твоего кода с урока</h2>
+            <div class="danger-card">
+                <h3>🐞 Секретарь ходит за кофе дважды</h3>
+<pre class="code-block"><span class="keyword">fun</span> <span class="function">takeCoffee</span>(assistant: <span class="type">Assistant</span>) {
+    assistant.<span class="function">bringCoffee</span>()                    <span class="comment">// ← 1-й поход, результат выброшен</span>
+    <span class="keyword">val</span> drinkName = assistant.<span class="function">bringCoffee</span>()   <span class="comment">// ← 2-й поход</span>
+    ...
+}</pre>
+                Строка <span class="inline-code">val drinkName = assistant.bringCoffee()</span> — это <strong>тоже вызов</strong>. Сохранение в переменную не «читает прошлый результат», а заново выполняет функцию. Первую строку нужно удалить, иначе все 8 шагов выведутся два раза.
+            </div>
+            <div class="safe-card">
+                <h3>✅ Что сделано хорошо</h3>
+                Правильный диапазон <span class="inline-code">nextInt(0, 101)</span>, аккуратный <span class="inline-code">println()</span> после цикла, объект консультанта создан один раз в <span class="inline-code">main</span> и передан директору.
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📦 ДЗ: Склад и упаковка груза</h2>
+            <div class="idea-box">
+                Здесь обе темы урока соединяются: методы склада <strong>принимают</strong> объект своего класса и <strong>возвращают</strong> объект другого своего класса. Возвращаемый тип — не обязательно <span class="inline-code">String</span> или <span class="inline-code">Int</span>, это может быть <span class="inline-code">Pack</span> или <span class="inline-code">Cargo</span>.
+            </div>
+
+            <div class="pipeline">
+                <div class="pl-node pl-in">DeliveryObject<small>груз клиента<br>Д/Ш/В + вес</small></div>
+                <div class="pl-arrow">→<small>getPack()</small></div>
+                <div class="pl-node pl-mid">Pack<small>коробка<br>+1 к размерам, 0.3 кг</small></div>
+                <div class="pl-arrow">→<small>packCargo()</small></div>
+                <div class="pl-node pl-out">Cargo<small>готов к отправке<br>нетто + брутто</small></div>
+            </div>
+
+<pre class="code-block"><span class="keyword">class</span> <span class="type">Warehouse</span> {
+
+    <span class="keyword">fun</span> <span class="function">getPack</span>(deliveryObject: <span class="type">DeliveryObject</span>): <span class="type">Pack</span> {
+        <span class="keyword">return</span> <span class="type">Pack</span>(
+            length = deliveryObject.length + <span class="number">1</span>,
+            width = deliveryObject.width + <span class="number">1</span>,
+            height = deliveryObject.height + <span class="number">1</span>,
+            weight = <span class="number">0.3</span>                <span class="comment">// type пропущен → "Картонная коробка"</span>
+        )
+    }
+
+    <span class="keyword">fun</span> <span class="function">packCargo</span>(deliveryObject: <span class="type">DeliveryObject</span>): <span class="type">Cargo</span> {
+        <span class="keyword">val</span> pack = <span class="function">getPack</span>(deliveryObject)   <span class="comment">// метод вызывает соседний метод класса</span>
+        <span class="keyword">return</span> <span class="type">Cargo</span>(
+            length = pack.length,
+            width = pack.width,
+            height = pack.height,
+            typePackaging = pack.type,
+            netWeight = deliveryObject.weight,
+            grossWeight = deliveryObject.weight + pack.weight
+        )
+    }
+}
+
+<span class="keyword">fun</span> <span class="function">task</span>() {
+    <span class="keyword">val</span> input = <span class="function">readln</span>().<span class="function">split</span>(<span class="string">" "</span>)   <span class="comment">// "90 80 45 14.0"</span>
+    <span class="keyword">val</span> obj = <span class="type">DeliveryObject</span>(
+        input[<span class="number">0</span>].<span class="function">toInt</span>(), input[<span class="number">1</span>].<span class="function">toInt</span>(),
+        input[<span class="number">2</span>].<span class="function">toInt</span>(), input[<span class="number">3</span>].<span class="function">toDouble</span>()
+    )
+    <span class="type">Warehouse</span>().<span class="function">packCargo</span>(obj).<span class="function">printInfo</span>()   <span class="comment">// цепочка: возвращённый Cargo сразу используем</span>
+}</pre>
+
+            <div class="deep-card">
+                <h3>Приёмы, которые стоит запомнить из ДЗ</h3>
+                <p><strong>Именованные аргументы + значение по умолчанию.</strong> В <span class="dc-inline">Pack(...)</span> параметр <span class="dc-inline">type</span> стоит перед <span class="dc-inline">weight</span>. Благодаря именам <span class="dc-inline">weight = 0.3</span> мы «перепрыгиваем» через <span class="dc-inline">type</span>, и он берёт значение по умолчанию. Без имён пришлось бы передать тип явно.</p>
+                <p><strong>Метод вызывает метод.</strong> Внутри класса <span class="dc-inline">packCargo()</span> вызывает <span class="dc-inline">getPack()</span> без точки — это метод этого же объекта.</p>
+                <p><strong>Возвращённый объект — полноценный объект.</strong> У результата <span class="dc-inline">packCargo()</span> сразу можно вызвать <span class="dc-inline">.printInfo()</span>, а у результата <span class="dc-inline">getPack()</span> — читать <span class="dc-inline">pack.length</span>.</p>
+            </div>
+
+            <div class="danger-card">
+                <h3>⚠️ Подводный камень Double</h3>
+                Для 14.0 + 0.3 выведется ровно <span class="inline-code">14.3</span>. Но попробуй вес <span class="inline-code">1.1</span>: брутто окажется <span class="inline-code">1.4000000000000001</span>. Дробные числа хранятся в двоичном виде приблизительно. Для вывода можно округлить: <span class="inline-code">"%.1f".format(grossWeight)</span>. Также <span class="inline-code">split(" ")</span> сломается, если пользователь поставит два пробела подряд — на будущее есть <span class="inline-code">split(" ").filter { it.isNotBlank() }</span>.
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🧠 Главное из урока</h2>
+            <div class="key-points">
+                <h3>Запомни</h3>
+                <ul>
+                    <li>Параметром функции или конструктора может быть объект любого класса, в том числе твоего собственного.</li>
+                    <li>Не создавай внутри метода объект, который по смыслу уже существует (секретаря не нанимают ради одной чашки кофе) — передавай его параметром.</li>
+                    <li>Возвращаемый тип пишется после скобок: <span class="inline-code">fun f(): Int</span>.</li>
+                    <li>Если тип указан, функция обязана вернуть значение этого типа через <span class="inline-code">return</span>.</li>
+                    <li><span class="inline-code">return</span> немедленно завершает функцию; код после него не выполняется.</li>
+                    <li>Каждый вызов функции выполняет её заново — сохранение в переменную не «кэширует» прошлый вызов.</li>
+                    <li>Функция без указанного типа возвращает <span class="inline-code">Unit</span>.</li>
+                    <li>Функция может вернуть объект другого класса (<span class="inline-code">getPack(): Pack</span>) — так один класс «производит» объекты другого.</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>🎤 Вопрос с собеседования</h2>
+            <div class="interview-card">
+                <h3>«Что возвращает функция, у которой не указан возвращаемый тип?»</h3>
+                <p>Она возвращает <span class="ic-inline">Unit</span> — специальный тип с единственным значением. Это аналог <span class="ic-inline">void</span> из Java, но в Kotlin <span class="ic-inline">Unit</span> — настоящий объект: его можно сохранить в переменную, и запись <span class="ic-inline">fun f()</span> равнозначна <span class="ic-inline">fun f(): Unit</span>.</p>
+                <p>Если функции нужно отдать результат, указываем тип после скобок и возвращаем значение через <span class="ic-inline">return</span>. Компилятор проверяет, что возвращаемое значение совпадает с объявленным типом и что функция возвращает его на всех путях выполнения.</p>
+            </div>
+        </div>
+
+        <div class="finish-box">
+            <h2>✅ Тема 3.9 пройдена</h2>
+            <p>Теперь функции умеют не только «делать», но и «отвечать». Объекты передаются между классами, методы возвращают готовые объекты — это уже похоже на настоящую программу, где классы работают вместе: Директор → Секретарь, Склад → Упаковка → Груз.</p>
+        </div>
+
+    </div>
+
+    <div class="footer">
+        <div class="footer-note">
+            <h3>Функция как сотрудник</h3>
+            Хорошая аналогия из урока: вызов функции — это поручение. Функция без возвращаемого типа — сотрудник, который молча выполнил работу. Функция с возвращаемым типом — сотрудник, который выполнил работу и <strong>доложил результат</strong>. А правило «выводить то, что принесли, а не то, что просили» — первый шаг к надёжным программам: доверяй фактическому результату, а не своим ожиданиям.
+        </div>
+        <p style="margin-top: 20px; color: #88909e;">Kotlin 3.9 | Возвращаемый тип функций | 2026</p>
+    </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kotlin 3.23 ДЗ — Система логирования (Any + toString)</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0d9488 0%, #0369a1 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0d9488 0%, #0369a1 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+        .header h1 { font-size: 2.1em; margin-bottom: 10px; text-shadow: 2px 2px 4px rgba(0,0,0,0.2); }
+        .header p { font-size: 1.15em; opacity: 0.95; }
+
+        .content { padding: 40px 30px; }
+        .section { margin-bottom: 35px; }
+
+        .section h2 {
+            color: #0d9488;
+            font-size: 1.6em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #0369a1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .idea-box {
+            background: #f0fdfa;
+            border-left: 4px solid #0d9488;
+            padding: 18px;
+            margin: 15px 0;
+            border-radius: 4px;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .code-block {
+            background: #2b2b2b;
+            color: #a9b7c6;
+            padding: 22px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.6;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3);
+            white-space: pre;
+            tab-size: 4;
+        }
+        .code-block .keyword { color: #cc7832; font-weight: bold; }
+        .code-block .string { color: #6a8759; }
+        .code-block .comment { color: #808080; font-style: italic; }
+        .code-block .function { color: #ffc66d; }
+        .code-block .type { color: #a9b7c6; }
+        .code-block .num { color: #6897bb; }
+        .code-block .enum { color: #9876aa; }
+
+        .inline-code {
+            background: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #d63384;
+            font-size: 0.9em;
+        }
+
+        .output-block {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 16px;
+            border-radius: 8px;
+            font-family: 'JetBrains Mono', 'Consolas', monospace;
+            font-size: 0.85em;
+            line-height: 1.7;
+            margin: 12px 0;
+            white-space: pre;
+            overflow-x: auto;
+        }
+
+        .step-grid { margin: 20px 0; }
+        .step {
+            display: flex;
+            gap: 15px;
+            align-items: flex-start;
+            margin: 12px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #0d9488;
+        }
+        .step-num {
+            flex-shrink: 0;
+            width: 34px;
+            height: 34px;
+            background: #0d9488;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        .step-text { color: #333; line-height: 1.5; }
+        .step-text strong { color: #0d9488; }
+
+        .fix-card {
+            background: #fff5f5;
+            border: 2px solid #ff6b6b;
+            border-radius: 8px;
+            padding: 16px;
+            margin: 12px 0;
+        }
+        .fix-card h3 { color: #ff6b6b; margin-bottom: 8px; font-size: 1.02em; }
+
+        .compare-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin: 12px 0;
+        }
+        @media (max-width: 600px) { .compare-grid { grid-template-columns: 1fr; } }
+        .bad-box { background: #fff5f5; border: 2px solid #ff6b6b; border-radius: 8px; padding: 13px; }
+        .bad-box .label { color: #ff6b6b; font-weight: bold; margin-bottom: 6px; }
+        .good-box { background: #f0fff4; border: 2px solid #38b000; border-radius: 8px; padding: 13px; }
+        .good-box .label { color: #2d8500; font-weight: bold; margin-bottom: 6px; }
+
+        .table-wrapper { overflow-x: auto; margin: 20px 0; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        table th {
+            background: #0d9488;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        table td { padding: 12px; border-bottom: 1px solid #eee; vertical-align: top; }
+        table tr:hover { background: #f8f9fa; }
+
+        .key-points {
+            background: #f0fdfa;
+            border-left: 4px solid #0d9488;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .key-points h3 { color: #0d9488; margin-bottom: 12px; }
+        .key-points ul { list-style: none; padding-left: 0; }
+        .key-points li {
+            padding: 8px 0;
+            padding-left: 28px;
+            position: relative;
+            color: #333;
+            line-height: 1.5;
+        }
+        .key-points li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #0d9488;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .highlight-card {
+            background: linear-gradient(135deg, #134e4a 0%, #0c4a6e 100%);
+            color: #e2e8f0;
+            border-radius: 8px;
+            padding: 24px;
+            margin: 15px 0;
+        }
+        .highlight-card h3 { color: #5eead4; margin-bottom: 12px; font-size: 1.15em; }
+        .highlight-card p { line-height: 1.7; margin-bottom: 10px; }
+        .highlight-card .hc-inline {
+            background: rgba(255,255,255,0.12);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #fcd34d;
+        }
+        .flow {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            margin: 14px 0;
+            font-family: 'Consolas', monospace;
+            font-size: 0.9em;
+        }
+        .flow-item {
+            background: rgba(255,255,255,0.12);
+            padding: 6px 12px;
+            border-radius: 6px;
+            color: #fcd34d;
+        }
+        .flow-arrow { color: #5eead4; font-weight: bold; }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 30px;
+            text-align: center;
+            color: #666;
+            border-top: 1px solid #eee;
+        }
+        .footer-note {
+            background: #f0fdfa;
+            border: 2px solid #0d9488;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            color: #0f766e;
+            line-height: 1.7;
+            text-align: left;
+        }
+        .footer-note h3 { margin-bottom: 10px; color: #0d9488; text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 ДЗ: Система логирования</h1>
+            <p>Kotlin 3.23 — Any и toString() на практике</p>
+        </div>
+
+        <div class="content">
+
+            <!-- Задача -->
+            <div class="section">
+                <h2>📝 Что требовалось</h2>
+                <div class="idea-box">
+                    Сделать систему логирования событий:
+                    <br><br>
+                    • <span class="inline-code">LogEvent</span> хранит данные <strong>любого типа</strong> (<span class="inline-code">eventData: Any</span>) и время события<br>
+                    • при печати выводит <span class="inline-code">[дата]: данные</span> — независимо от типа данных<br>
+                    • <span class="inline-code">enum UserAction</span> с действиями, печатается как <span class="inline-code">UserAction: LOGIN</span>
+                </div>
+            </div>
+
+            <!-- Как раскладывали -->
+            <div class="section">
+                <h2>🪓 Как разложили задачу (метод дробления)</h2>
+                <div class="idea-box">
+                    Перед кодом — перевели задачу на человеческий язык и разбили на микрошаги по 5 минут. Невообразимой кажется только целая задача; кусок на 5 минут — никогда.
+                </div>
+                <div class="step-grid">
+                    <div class="step"><div class="step-num">1</div><div class="step-text"><strong>A1.</strong> Положить <span class="inline-code">eventData: Any</span> в конструктор</div></div>
+                    <div class="step"><div class="step-num">2</div><div class="step-text"><strong>A2.</strong> Приватное свойство <span class="inline-code">date</span> (не в конструкторе), берёт текущее время</div></div>
+                    <div class="step"><div class="step-num">3</div><div class="step-text"><strong>A3.</strong> Переопределить <span class="inline-code">toString()</span> → формат <span class="inline-code">[date]: eventData</span></div></div>
+                    <div class="step"><div class="step-num">4</div><div class="step-text"><strong>B1.</strong> <span class="inline-code">enum class UserAction</span> с четырьмя значениями</div></div>
+                    <div class="step"><div class="step-num">5</div><div class="step-text"><strong>B2.</strong> Переопределить его <span class="inline-code">toString()</span> → <span class="inline-code">UserAction: LOGIN</span></div></div>
+                </div>
+            </div>
+
+            <!-- Финальное решение -->
+            <div class="section">
+                <h2>✅ Финальное решение</h2>
+                <pre class="code-block"><span class="keyword">package</span> less_3_23_HW
+
+<span class="keyword">import</span> java.text.SimpleDateFormat
+<span class="keyword">import</span> java.util.Date
+
+<span class="comment">// Событие лога: хранит данные ЛЮБОГО типа + время создания</span>
+<span class="keyword">class</span> <span class="type">LogEvent</span>(<span class="keyword">val</span> eventData: <span class="type">Any</span>) {   <span class="comment">// val Any → строка, число, enum — что угодно</span>
+
+    <span class="comment">// date фиксируется ОДИН раз при создании объекта (свойство, не в конструкторе)</span>
+    <span class="keyword">private</span> <span class="keyword">val</span> date: <span class="type">String</span> = <span class="function">getCurrentDate</span>()
+
+    <span class="comment">// helper: текущие дата и время в нужном формате</span>
+    <span class="keyword">private</span> <span class="keyword">fun</span> <span class="function">getCurrentDate</span>(): <span class="type">String</span> {
+        <span class="keyword">val</span> dateFormat = <span class="type">SimpleDateFormat</span>(<span class="string">"yyyy-MM-dd HH:mm:ss"</span>)
+        <span class="keyword">return</span> dateFormat.<span class="function">format</span>(<span class="type">Date</span>())
+    }
+
+    <span class="comment">// [дата]: данные — $eventData сам вызовет toString() своего типа</span>
+    <span class="keyword">override</span> <span class="keyword">fun</span> <span class="function">toString</span>(): <span class="type">String</span> {
+        <span class="keyword">return</span> <span class="string">"[</span>$date<span class="string">]: </span>$eventData<span class="string">"</span>
+    }
+}
+
+<span class="comment">// Список действий пользователя</span>
+<span class="keyword">enum class</span> <span class="enum">UserAction</span> {
+    <span class="enum">LOGIN</span>,
+    <span class="enum">LOGOUT</span>,
+    <span class="enum">CLICK_BUTTON</span>,
+    <span class="enum">VIEW_PAGE</span>;   <span class="comment">// ← ; обязателен перед методами в enum</span>
+
+    <span class="comment">// печатаем "UserAction: LOGIN" вместо просто "LOGIN"</span>
+    <span class="keyword">override</span> <span class="keyword">fun</span> <span class="function">toString</span>(): <span class="type">String</span> {
+        <span class="keyword">return</span> <span class="string">"UserAction: </span>$name<span class="string">"</span>   <span class="comment">// name = имя текущего значения enum</span>
+    }
+}
+
+<span class="keyword">fun</span> <span class="function">main</span>() {
+    <span class="keyword">val</span> log1 = <span class="type">LogEvent</span>(<span class="string">"User logged in"</span>)        <span class="comment">// данные — строка</span>
+    <span class="keyword">val</span> log2 = <span class="type">LogEvent</span>(<span class="num">404</span>)                      <span class="comment">// данные — число</span>
+    <span class="keyword">val</span> log3 = <span class="type">LogEvent</span>(<span class="enum">UserAction</span>.<span class="enum">CLICK_BUTTON</span>)  <span class="comment">// данные — enum</span>
+
+    <span class="function">println</span>(log1)
+    <span class="function">println</span>(log2)
+    <span class="function">println</span>(log3)
+}</pre>
+                <div class="output-block">[2024-10-31 10:15:00]: User logged in
+[2024-10-31 10:20:00]: 404
+[2024-10-31 10:25:00]: UserAction: CLICK_BUTTON</div>
+            </div>
+
+            <!-- ГЛАВНАЯ ИДЕЯ -->
+            <div class="section">
+                <h2>💎 Главная идея задачи</h2>
+                <div class="highlight-card">
+                    <h3>Один toString() печатает три разных типа</h3>
+                    <p>
+                        В <span class="hc-inline">LogEvent.toString()</span> мы просто пишем <span class="hc-inline">$eventData</span> — и не думаем о типе. Почему это работает для строки, числа И enum одновременно?
+                    </p>
+                    <p>
+                        Потому что <span class="hc-inline">$eventData</span> в строке <strong>не печатает сам</strong> — он просит объект представить себя строкой через <strong>его собственный</strong> <span class="hc-inline">toString()</span>. Цепочка:
+                    </p>
+                    <div class="flow">
+                        <span class="flow-item">println(log3)</span>
+                        <span class="flow-arrow">→</span>
+                        <span class="flow-item">LogEvent.toString()</span>
+                        <span class="flow-arrow">→</span>
+                        <span class="flow-item">$eventData</span>
+                        <span class="flow-arrow">→</span>
+                        <span class="flow-item">UserAction.toString()</span>
+                    </div>
+                    <p>
+                        У числа сработает <span class="hc-inline">toString()</span> числа, у строки — строки, у <span class="hc-inline">UserAction</span> — наш переопределённый. <strong>Вот зачем нужен <span class="hc-inline">Any</span>:</strong> он принимает любой тип, а каждый тип сам знает, как себя напечатать. Это и есть «универсальность работы с данными» из условия.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Ошибки -->
+            <div class="section">
+                <h2>🐛 Ошибки, которые ловили по пути</h2>
+
+                <div class="fix-card">
+                    <h3>1. eventData без val — терялся</h3>
+                    <div class="compare-grid">
+                        <div class="bad-box">
+                            <div class="label">❌ Было</div>
+                            <div class="inline-code">class LogEvent(eventData: Any)</div>
+                        </div>
+                        <div class="good-box">
+                            <div class="label">✅ Стало</div>
+                            <div class="inline-code">class LogEvent(val eventData: Any)</div>
+                        </div>
+                    </div>
+                    Без <span class="inline-code">val</span> параметр живёт только в момент создания. С <span class="inline-code">val</span> становится свойством — и доступен в <span class="inline-code">toString()</span>.
+                </div>
+
+                <div class="fix-card">
+                    <h3>2. eventData без $ — выводилось как текст</h3>
+                    <div class="compare-grid">
+                        <div class="bad-box">
+                            <div class="label">❌ Было</div>
+                            <div class="inline-code">"[...]: eventData"</div>
+                        </div>
+                        <div class="good-box">
+                            <div class="label">✅ Стало</div>
+                            <div class="inline-code">"[...]: $eventData"</div>
+                        </div>
+                    </div>
+                    Без <span class="inline-code">$</span> печатается буквально слово «eventData». Со знаком <span class="inline-code">$</span> подставляется значение.
+                </div>
+
+                <div class="fix-card">
+                    <h3>3. Завёл свойство date, но звал метод</h3>
+                    <div class="compare-grid">
+                        <div class="bad-box">
+                            <div class="label">❌ Было</div>
+                            <div class="inline-code">"[${getCurrentDate()}]: ..."</div>
+                        </div>
+                        <div class="good-box">
+                            <div class="label">✅ Стало</div>
+                            <div class="inline-code">"[$date]: ..."</div>
+                        </div>
+                    </div>
+                    Свойство <span class="inline-code">date</span> уже хранит зафиксированное время. Звать метод заново — значит пересчитывать дату каждый раз (и не использовать свойство).
+                </div>
+            </div>
+
+            <!-- свойство vs метод -->
+            <div class="section">
+                <h2>🆚 Свойство vs Метод (важное различие)</h2>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th>Свойство <span class="inline-code">val date = getCurrentDate()</span></th>
+                                <th>Метод <span class="inline-code">fun getCurrentDate()</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Когда вычисляется</strong></td>
+                                <td>ОДИН раз — при создании объекта</td>
+                                <td>КАЖДЫЙ раз при вызове</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Значение</strong></td>
+                                <td>Зафиксировано (время события)</td>
+                                <td>Каждый раз новое (текущее время)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Для лога</strong></td>
+                                <td>✅ правильно — время не должно меняться</td>
+                                <td>❌ дата «поплывёт» при каждой печати</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Что закрепил -->
+            <div class="section">
+                <h2>📊 Что закрепил</h2>
+                <div class="key-points">
+                    <ul>
+                        <li><span class="inline-code">Any</span> в конструкторе → объект принимает данные любого типа</li>
+                        <li><span class="inline-code">val</span> в конструкторе создаёт свойство; без <span class="inline-code">val</span> — временный параметр</li>
+                        <li><span class="inline-code">$переменная</span> в строке → подставляется значение (и зовётся её <span class="inline-code">toString()</span>)</li>
+                        <li>Свойство вычисляется один раз при создании; метод — каждый вызов</li>
+                        <li>В <span class="inline-code">enum</span> перед методами обязательна <span class="inline-code">;</span> после последнего значения</li>
+                        <li><span class="inline-code">name</span> в enum = строковое имя текущего значения</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="footer">
+            <h2 style="color: #0d9488;">💪 Главное за день</h2>
+            <div class="footer-note">
+                <h3>Метод сработал</h3>
+                Эту задачу ты прочитал и сразу сказал: «не знаю, как подступиться» — но не ушёл в избегание, как было раньше. Вместо этого <strong>попросил разложить её на куски ДО начала</strong>.
+                <br><br>
+                Дальше пошло по протоколу: перевели на человеческий язык → разбили на 5 микрошагов → начали с самого лёгкого → правили по одной мелочи. И задача, которая казалась непонятной, собралась без паралича и упадка настроения.
+                <br><br>
+                <strong>Это и есть навык, который ценнее любого синтаксиса:</strong> большую непонятную задачу не штурмуют целиком — её режут на куски по 5 минут.
+            </div>
+            <p style="margin-top: 20px; color: #999;">Kotlin 3.23 ДЗ | Any + toString | Файл: less_3_23_HW | 2026</p>
+        </div>
+    </div>
+</body>
+</html>

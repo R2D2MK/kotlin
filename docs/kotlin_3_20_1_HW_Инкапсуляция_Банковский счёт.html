@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kotlin 3.20 ДЗ — Инкапсуляция: Банковский счёт</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.95;
+        }
+        
+        .content {
+            padding: 40px 30px;
+        }
+        
+        .section {
+            margin-bottom: 35px;
+        }
+        
+        .section h2 {
+            color: #11998e;
+            font-size: 1.7em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #38ef7d;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .task-box {
+            background: #e8f8f5;
+            border-left: 4px solid #11998e;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+            font-size: 1.05em;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .code-block {
+            background: #2b2b2b;
+            color: #a9b7c6;
+            padding: 22px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
+            font-size: 0.92em;
+            line-height: 1.6;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3);
+            white-space: pre;
+            tab-size: 4;
+        }
+        
+        .code-block .keyword { color: #cc7832; font-weight: bold; }
+        .code-block .string { color: #6a8759; }
+        .code-block .comment { color: #808080; font-style: italic; }
+        .code-block .function { color: #ffc66d; }
+        .code-block .type { color: #a9b7c6; }
+        .code-block .num { color: #6897bb; }
+        
+        .modifier {
+            display: inline-block;
+            background: #11998e;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            margin: 0 3px;
+            font-size: 0.9em;
+        }
+        
+        .table-wrapper {
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        
+        table th {
+            background: #11998e;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        table td {
+            padding: 12px;
+            border-bottom: 1px solid #eee;
+            vertical-align: top;
+        }
+        
+        table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .bug-card {
+            background: #fff5f5;
+            border: 2px solid #ff6b6b;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        
+        .bug-card h3 {
+            color: #ff6b6b;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+        
+        .fix-card {
+            background: #f0fff4;
+            border: 2px solid #38ef7d;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        
+        .fix-card h3 {
+            color: #11998e;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+        
+        .key-points {
+            background: #e8f8f5;
+            border-left: 4px solid #11998e;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        
+        .key-points h3 {
+            color: #11998e;
+            margin-bottom: 12px;
+        }
+        
+        .key-points ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .key-points li {
+            padding: 8px 0;
+            padding-left: 28px;
+            position: relative;
+            color: #333;
+            line-height: 1.5;
+        }
+        
+        .key-points li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #11998e;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        
+        .compare-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        @media (max-width: 600px) {
+            .compare-grid { grid-template-columns: 1fr; }
+        }
+        
+        .wrong-box {
+            background: #fff5f5;
+            border: 2px solid #ff6b6b;
+            border-radius: 8px;
+            padding: 15px;
+        }
+        
+        .wrong-box .label {
+            color: #ff6b6b;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        
+        .right-box {
+            background: #f0fff4;
+            border: 2px solid #38ef7d;
+            border-radius: 8px;
+            padding: 15px;
+        }
+        
+        .right-box .label {
+            color: #11998e;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        
+        .inline-code {
+            background: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #d63384;
+            font-size: 0.9em;
+        }
+        
+        .footer {
+            background: #f8f9fa;
+            padding: 30px;
+            text-align: center;
+            color: #666;
+            border-top: 1px solid #eee;
+        }
+        
+        .footer-win {
+            background: #f0fff4;
+            border: 2px solid #38ef7d;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            color: #11998e;
+            font-size: 1.05em;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏦 Инкапсуляция: Банковский счёт</h1>
+            <p>Kotlin 3.20 — Домашнее задание (разбор + отладка)</p>
+        </div>
+        
+        <div class="content">
+            <!-- Задача -->
+            <div class="section">
+                <h2>📋 Условие Задачи</h2>
+                <div class="task-box">
+                    Написать класс <strong>BankAccount</strong> с контролем доступа:
+                    <br><br>
+                    1. <span class="modifier">private</span> поле <span class="inline-code">balance</span> — баланс (по умолчанию 0)<br>
+                    2. <span class="modifier">public</span> <span class="inline-code">deposit(amount)</span> — пополнение (только если сумма > 0)<br>
+                    3. <span class="modifier">protected</span> <span class="inline-code">withdraw(amount)</span> — снятие (если сумма > 0 и ≤ баланса)<br>
+                    4. <span class="modifier">public</span> <span class="inline-code">getBalance()</span> — вернуть баланс<br>
+                    5. Наследник <strong>SpecialBankAccount</strong> с <span class="modifier">public</span> <span class="inline-code">specialWithdraw()</span>, вызывающим withdraw()
+                </div>
+            </div>
+            
+            <!-- Готовое решение -->
+            <div class="section">
+                <h2>✅ Финальное Решение</h2>
+                <pre class="code-block"><span class="keyword">package</span> corporation
+
+<span class="keyword">open</span> <span class="keyword">class</span> <span class="type">BankAccount</span> {
+    <span class="comment">// ← private поле, видно только внутри класса. var — изменяемое</span>
+    <span class="keyword">private</span> <span class="keyword">var</span> balance: <span class="type">Int</span> = <span class="num">0</span>
+
+    <span class="comment">// ← public метод. НЕ возвращает значение — только меняет balance</span>
+    <span class="keyword">fun</span> <span class="function">deposit</span>(amount: <span class="type">Int</span>) {
+        <span class="keyword">if</span> (amount > <span class="num">0</span>) {        <span class="comment">// ← проверяем amount, а НЕ balance!</span>
+            balance += amount     <span class="comment">// ← добавляем к балансу</span>
+        }
+    }
+
+    <span class="comment">// ← protected — доступен только наследникам</span>
+    <span class="keyword">protected</span> <span class="keyword">fun</span> <span class="function">withdraw</span>(amount: <span class="type">Int</span>) {
+        <span class="keyword">if</span> (amount > <span class="num">0</span> && amount <= balance) {  <span class="comment">// ← два условия сразу</span>
+            balance -= amount                    <span class="comment">// ← вычитаем</span>
+        }
+    }
+
+    <span class="comment">// ← ЕДИНСТВЕННЫЙ метод, который возвращает Int</span>
+    <span class="keyword">fun</span> <span class="function">getBalance</span>(): <span class="type">Int</span> {
+        <span class="keyword">return</span> balance
+    }
+}
+
+<span class="comment">// ← наследник имеет доступ к protected методам родителя</span>
+<span class="keyword">class</span> <span class="type">SpecialBankAccount</span> : <span class="type">BankAccount</span>() {
+    <span class="keyword">fun</span> <span class="function">specialWithdraw</span>(amount: <span class="type">Int</span>) {
+        <span class="function">withdraw</span>(amount)   <span class="comment">// ← обычный вызов, super не нужен</span>
+    }
+}</pre>
+            </div>
+            
+            <!-- Разбор ошибок -->
+            <div class="section">
+                <h2>🐛 Ошибки, Которые Поймали (и Как Чинили)</h2>
+                
+                <div class="bug-card">
+                    <h3>Ошибка 1: Синтаксис protected</h3>
+                    <div class="compare-grid">
+                        <div class="wrong-box">
+                            <div class="label">❌ Было</div>
+                            <div class="inline-code">fun protected() {<br>&nbsp;&nbsp;fun withdraw(amount: Int)<br>}</div>
+                        </div>
+                        <div class="right-box">
+                            <div class="label">✅ Стало</div>
+                            <div class="inline-code">protected fun withdraw(amount: Int) {<br>&nbsp;&nbsp;...<br>}</div>
+                        </div>
+                    </div>
+                    <p style="margin-top: 10px; color: #555;">Модификатор пишется <strong>перед</strong> словом <span class="inline-code">fun</span>, это не отдельная функция.</p>
+                </div>
+                
+                <div class="bug-card">
+                    <h3>Ошибка 2: Методы возвращали Int</h3>
+                    <p style="color: #555; line-height: 1.6;">
+                        <span class="inline-code">deposit</span> и <span class="inline-code">withdraw</span> по условию НЕ должны ничего возвращать — они только <strong>меняют поле balance</strong>. Возвращать <span class="inline-code">Int</span> имеет право только <span class="inline-code">getBalance()</span>.
+                    </p>
+                </div>
+                
+                <div class="bug-card">
+                    <h3>Ошибка 3 (главная): Проверяли не ту переменную</h3>
+                    <div class="compare-grid">
+                        <div class="wrong-box">
+                            <div class="label">❌ Было</div>
+                            <div class="inline-code">if (balance >= 0) {<br>&nbsp;&nbsp;balance += amount<br>}</div>
+                        </div>
+                        <div class="right-box">
+                            <div class="label">✅ Стало</div>
+                            <div class="inline-code">if (amount > 0) {<br>&nbsp;&nbsp;balance += amount<br>}</div>
+                        </div>
+                    </div>
+                    <p style="margin-top: 10px; color: #555;">Из-за этого deposit не клал деньги, баланс оставался 0. Проверять надо <strong>amount</strong> (что пришло), а не <strong>balance</strong> (что уже есть).</p>
+                </div>
+            </div>
+            
+            <!-- amount vs balance -->
+            <div class="section">
+                <h2>🔑 Запомни: amount ≠ balance</h2>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Переменная</th>
+                                <th>Что это</th>
+                                <th>Откуда</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="inline-code">amount</span></td>
+                                <td>Сколько хотим положить/снять</td>
+                                <td>Приходит в метод (снаружи)</td>
+                            </tr>
+                            <tr>
+                                <td><span class="inline-code">balance</span></td>
+                                <td>Сколько уже на счету</td>
+                                <td>Состояние объекта (внутри)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="key-points">
+                    <h3>Правило валидации:</h3>
+                    <ul>
+                        <li>Если в условии сказано «сумма должна быть положительной» — проверяй <strong>входной параметр</strong> (amount), а не состояние объекта (balance)</li>
+                        <li>Почти всегда валидируют то, что <strong>пришло снаружи</strong>, до того как менять внутреннее поле</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Главные выводы -->
+            <div class="section">
+                <h2>⚡ Главные Выводы Урока</h2>
+                <div class="key-points">
+                    <ul>
+                        <li>Модификатор доступа пишется <strong>перед fun</strong>: <span class="inline-code">protected fun withdraw()</span></li>
+                        <li><strong>deposit / withdraw</strong> ничего не возвращают — только меняют balance</li>
+                        <li><strong>getBalance()</strong> — единственный, кто возвращает Int</li>
+                        <li>Наследник вызывает protected метод <strong>напрямую</strong>, super не обязателен</li>
+                        <li>Проверяй <strong>amount</strong> (входной параметр), а не <strong>balance</strong> (состояние)</li>
+                        <li>Ошибку теста читай как <strong>улику</strong>: «баланс 0» → значит deposit не сработал</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <h2 style="color: #11998e;">🎯 Главный Навык</h2>
+            <div class="footer-win">
+                Научились <strong>читать ошибку теста как улику</strong> и находить баг самостоятельно.<br><br>
+                «Ожидаемый баланс: 700, получено: 0» → рассуждение → «значит deposit не положил деньги» → пошли в нужное место → нашли <span class="inline-code">if (balance >= 0)</span> вместо <span class="inline-code">if (amount > 0)</span>.<br><br>
+                <strong>Это и есть настоящая отладка — не угадывать, а рассуждать от факта.</strong>
+            </div>
+            <p style="margin-top: 20px; color: #999;">
+                Kotlin 3.20 ДЗ | Инкапсуляция | 2026
+            </p>
+        </div>
+    </div>
+</body>
+</html>

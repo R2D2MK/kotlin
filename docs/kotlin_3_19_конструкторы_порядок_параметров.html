@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kotlin 3.19 — Конструкторы: порядок параметров</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #e8eaed;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 920px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.18);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #3b4252 0%, #4c566a 50%, #5e81ac 100%);
+            color: #eceff4;
+            padding: 38px 30px;
+            text-align: center;
+        }
+        .header h1 { font-size: 2.0em; margin-bottom: 10px; }
+        .header p { font-size: 1.1em; opacity: 0.9; }
+        .header .badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.4);
+            padding: 6px 16px;
+            border-radius: 20px;
+            margin-top: 14px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+        .content { padding: 40px 30px; }
+        .section { margin-bottom: 32px; }
+        .section h2 {
+            color: #3b4252;
+            font-size: 1.4em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #88c0d0;
+        }
+        .section h3 { color: #5e81ac; font-size: 1.08em; margin: 20px 0 10px; }
+
+        .idea-box {
+            background: #eceff4;
+            border-left: 4px solid #5e81ac;
+            padding: 18px;
+            margin: 15px 0;
+            border-radius: 4px;
+            color: #2e3440;
+            line-height: 1.6;
+        }
+
+        /* Единый стиль кода */
+        .code-block {
+            background: #2b2b2b;
+            color: #a9b7c6;
+            padding: 22px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'JetBrains Mono', 'Consolas', monospace;
+            font-size: 0.87em;
+            line-height: 1.6;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.3);
+            white-space: pre;
+            tab-size: 4;
+        }
+        .code-block .keyword  { color: #cc7832; font-weight: bold; }
+        .code-block .string   { color: #6a8759; }
+        .code-block .comment  { color: #808080; font-style: italic; }
+        .code-block .function { color: #ffc66d; }
+        .code-block .type     { color: #a9b7c6; }
+        .code-block .num      { color: #6897bb; }
+
+        .inline-code {
+            background: #e5e9f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #bf616a;
+            font-size: 0.9em;
+        }
+
+        /* before-after — единый pre в обоих столбцах */
+        .before-after {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin: 15px 0;
+        }
+        @media (max-width: 640px) { .before-after { grid-template-columns: 1fr; } }
+        .ba-box { border-radius: 8px; overflow: hidden; }
+        .ba-label {
+            padding: 10px 14px;
+            font-weight: 600;
+            font-size: 0.88em;
+        }
+        .ba-before { border: 1px solid #bf616a; }
+        .ba-before .ba-label { background: #f7eef0; color: #bf616a; border-bottom: 1px solid #bf616a; }
+        .ba-after  { border: 1px solid #a3be8c; }
+        .ba-after  .ba-label { background: #edf3ed; color: #5a7a4f; border-bottom: 1px solid #a3be8c; }
+        .ba-box pre {
+            background: #2b2b2b;
+            color: #a9b7c6;
+            padding: 16px;
+            margin: 0;
+            font-family: 'JetBrains Mono', 'Consolas', monospace;
+            font-size: 0.84em;
+            line-height: 1.6;
+            white-space: pre;
+            tab-size: 4;
+            overflow-x: auto;
+        }
+        .ba-box pre .keyword  { color: #cc7832; font-weight: bold; }
+        .ba-box pre .comment  { color: #808080; font-style: italic; }
+        .ba-box pre .function { color: #ffc66d; }
+        .ba-box pre .string   { color: #6a8759; }
+        .ba-box pre .num      { color: #6897bb; }
+
+        .warn-card {
+            background: #f7eef0;
+            border: 1px solid #bf616a;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .warn-card h3 { color: #bf616a; margin: 0 0 10px; }
+        .safe-card {
+            background: #edf3ed;
+            border: 1px solid #a3be8c;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .safe-card h3 { color: #5a7a4f; margin: 0 0 10px; }
+        .info-card {
+            background: #f7f3e8;
+            border: 1px solid #d0a850;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .info-card h3 { color: #a07d2c; margin: 0 0 8px; }
+        .deep-card {
+            background: #313845;
+            color: #d8dee9;
+            border-radius: 8px;
+            padding: 22px;
+            margin: 15px 0;
+        }
+        .deep-card h3 { color: #88c0d0; margin: 0 0 12px; }
+        .deep-card p { line-height: 1.7; margin-bottom: 10px; }
+        .deep-card .dc-inline {
+            background: rgba(255,255,255,0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #ebcb8b;
+        }
+        .table-wrapper { overflow-x: auto; margin: 20px 0; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+        }
+        table th {
+            background: #4c566a;
+            color: #eceff4;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        table td { padding: 12px; border-bottom: 1px solid #e5e9f0; line-height: 1.5; }
+        table tr:hover { background: #f5f7fa; }
+        table .mono { font-family: 'Consolas', monospace; color: #bf616a; }
+        table .ok   { color: #5a7a4f; font-weight: bold; }
+
+        .checklist {
+            background: #eceff4;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+        .checklist-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 8px 0;
+            border-bottom: 1px solid #d8dee9;
+            color: #2e3440;
+            line-height: 1.5;
+        }
+        .checklist-item:last-child { border-bottom: none; }
+        .check-icon {
+            min-width: 24px;
+            height: 24px;
+            background: #a3be8c;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8em;
+            font-weight: bold;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .key-points {
+            background: #eceff4;
+            border-left: 4px solid #5e81ac;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .key-points h3 { color: #3b4252; margin-bottom: 12px; margin-top: 0; }
+        .key-points ul { list-style: none; padding-left: 0; }
+        .key-points li {
+            padding: 8px 0;
+            padding-left: 28px;
+            position: relative;
+            color: #2e3440;
+            line-height: 1.5;
+        }
+        .key-points li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #5e81ac;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        .footer {
+            background: #eceff4;
+            padding: 30px;
+            text-align: center;
+            color: #4c566a;
+            border-top: 1px solid #d8dee9;
+        }
+        .footer-note {
+            background: white;
+            border: 1px solid #5e81ac;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            color: #3b4252;
+            line-height: 1.7;
+            text-align: left;
+        }
+        .footer-note h3 { margin-bottom: 10px; text-align: center; color: #5e81ac; }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <div class="header">
+        <h1>🔧 Конструкторы: порядок параметров</h1>
+        <p>Kotlin 3.19 — согласованность конструкторов, сериализация, именованные аргументы</p>
+        <div class="badge">📎 Дополнение к контрольной работе 3.19</div>
+    </div>
+
+    <div class="content">
+
+        <!-- ГЛАВНОЕ ПРАВИЛО -->
+        <div class="section">
+            <h2>⭐ Главное правило: порядок параметров</h2>
+            <div class="idea-box">
+                В Kotlin есть чёткое правило: <strong>обязательные параметры — первыми, параметры со значением по умолчанию (default) — последними.</strong> Нарушение этого правила либо не компилируется, либо создаёт неудобный API.
+            </div>
+
+            <div class="before-after">
+                <div class="ba-box ba-before">
+                    <div class="ba-label">❌ Неправильно — default в середине</div>
+                    <pre><span class="keyword">class</span> Worker(
+    name: String,
+    age: Int = 0,    <span class="comment">// default</span>
+    id: Int,         <span class="comment">// обязательный ПОСЛЕ!</span>
+    pos: String = <span class="string">"..."</span>
+)</pre>
+                </div>
+                <div class="ba-box ba-after">
+                    <div class="ba-label">✅ Правильно — обязательные первыми</div>
+                    <pre><span class="keyword">class</span> Worker(
+    id: Int,         <span class="comment">// обязательный</span>
+    name: String,    <span class="comment">// обязательный</span>
+    age: Int = 0,    <span class="comment">// default</span>
+    pos: String = <span class="string">"Assistant"</span>
+)</pre>
+                </div>
+            </div>
+
+            <div class="deep-card">
+                <h3>Почему это важно</h3>
+                <p>
+                    Если default-параметр стоит перед обязательным, компилятор не может определить какое значение ты передаёшь. При вызове <span class="dc-inline">Worker("Maxim", 5)</span> непонятно — это <span class="dc-inline">name + id</span> или <span class="dc-inline">name + age</span>? Kotlin просто запрещает такое объявление.
+                </p>
+                <p>
+                    Даже если компилятор позволил (например через именованные аргументы) — код становится нечитаемым для других разработчиков. Единый стиль: обязательные первыми.
+                </p>
+            </div>
+        </div>
+
+        <!-- ПОЗИЦИОННЫЕ VS ИМЕНОВАННЫЕ -->
+        <div class="section">
+            <h2>🎯 Позиционные vs именованные аргументы</h2>
+
+            <div class="before-after">
+                <div class="ba-box ba-before">
+                    <div class="ba-label">⚠️ Позиционные — порядок критичен</div>
+                    <pre>Worker(<span class="num">5</span>, <span class="string">"Maxim"</span>, <span class="num">34</span>, <span class="string">"Director"</span>)
+<span class="comment">// id?  name?  age?   pos?</span>
+<span class="comment">// легко перепутать Int и Int</span></pre>
+                </div>
+                <div class="ba-box ba-after">
+                    <div class="ba-label">✅ Именованные — явно и безопасно</div>
+                    <pre>Worker(
+    id = <span class="num">5</span>,
+    name = <span class="string">"Maxim"</span>,
+    age = <span class="num">34</span>,
+    position = <span class="string">"Director"</span>
+) <span class="comment">// сразу понятно что куда</span></pre>
+                </div>
+            </div>
+
+            <div class="info-card">
+                <h3>💡 Когда использовать именованные аргументы</h3>
+                3+ параметра одного типа — легко перепутать два <span class="inline-code">Int</span> или два <span class="inline-code">String</span>. Именованные аргументы исключают этот класс ошибок полностью. Компилятор поставит аргумент на нужное место независимо от порядка в вызове.
+            </div>
+        </div>
+
+        <!-- СОГЛАСОВАННОСТЬ НАСЛЕДНИКОВ -->
+        <div class="section">
+            <h2>🔗 Согласованность конструкторов в иерархии</h2>
+            <div class="idea-box">
+                Когда меняешь родительский класс — все наследники должны быть синхронизированы. Порядок параметров в наследнике должен совпадать с родителем, иначе при передаче в <span class="inline-code">super()</span> значения попадут не на свои места.
+            </div>
+
+            <pre class="code-block"><span class="comment">// Родитель — единый порядок: id, name, age, position</span>
+<span class="keyword">open class</span> <span class="type">Worker</span>(
+    <span class="keyword">open val</span> id: <span class="type">Int</span>,
+    <span class="keyword">open val</span> name: <span class="type">String</span>,
+    <span class="keyword">open val</span> age: <span class="type">Int</span> = <span class="num">0</span>,
+    <span class="keyword">open val</span> position: <span class="type">String</span> = <span class="string">"Assistant"</span>
+)
+
+<span class="comment">// Наследник — тот же порядок, явная передача в super</span>
+<span class="keyword">class</span> <span class="type">Director</span>(
+    id: <span class="type">Int</span>,
+    name: <span class="type">String</span>,
+    age: <span class="type">Int</span> = <span class="num">0</span>,
+    position: <span class="type">String</span> = <span class="string">"Director"</span>
+) : <span class="type">Worker</span>(id, name, age, position)  <span class="comment">// порядок совпадает!</span></pre>
+
+            <div class="warn-card">
+                <h3>❌ Классический баг: порядок в super не совпадает</h3>
+                Если в наследнике параметры объявлены в одном порядке, а в <span class="inline-code">super()</span> переданы в другом — данные перепутаются молча. Компилятор не ругается (типы могут совпадать), но <span class="inline-code">id</span> попадёт в <span class="inline-code">name</span> и наоборот. Находится только в runtime при выводе на экран.
+            </div>
+        </div>
+
+        <!-- СИНХРОНИЗАЦИЯ СЕРИАЛИЗАЦИИ -->
+        <div class="section">
+            <h2>💾 Синхронизация сериализации</h2>
+            <div class="idea-box">
+                <strong>Критическое правило:</strong> порядок полей при <em>сохранении</em> в файл должен в точности совпадать с порядком при <em>загрузке</em>. Иначе данные перепутаются.
+            </div>
+
+            <pre class="code-block"><span class="comment">// СОХРАНЕНИЕ: id → name → age → position</span>
+fileEmployee.<span class="function">appendText</span>(<span class="string">"${id}%${name}%${age}%${position}\n"</span>)
+<span class="comment">//                         [0]    [1]    [2]     [3]</span>
+
+<span class="comment">// ЗАГРУЗКА: читаем в том же порядке</span>
+<span class="keyword">val</span> id       = properties[<span class="num">0</span>].<span class="function">toInt</span>()   <span class="comment">// [0] → id</span>
+<span class="keyword">val</span> name     = properties[<span class="num">1</span>]             <span class="comment">// [1] → name</span>
+<span class="keyword">val</span> age      = properties[<span class="num">2</span>].<span class="function">toInt</span>()   <span class="comment">// [2] → age</span>
+<span class="keyword">val</span> position = properties[<span class="num">3</span>]             <span class="comment">// [3] → position</span></pre>
+
+            <div class="warn-card">
+                <h3>❌ Что будет если порядок не совпадает</h3>
+                Сохранили: <span class="inline-code">name%age%id%position</span><br>
+                Читаем как: <span class="inline-code">id%name%age%position</span><br><br>
+                Результат: <span class="inline-code">id = "Maxim"</span> (строка в Int поле) → <span class="inline-code">NumberFormatException</span> при <span class="inline-code">toInt()</span>. Или ещё хуже — тихая замена данных без ошибки, если типы случайно совпали.
+            </div>
+        </div>
+
+        <!-- ЕДИНЫЙ ПОРЯДОК -->
+        <div class="section">
+            <h2>📊 Единый порядок — везде одинаково</h2>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr><th>Где</th><th>Порядок</th><th>Почему важно</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Worker конструктор</td>
+                            <td class="mono ok">id, name, age, position</td>
+                            <td>исходный эталон</td>
+                        </tr>
+                        <tr>
+                            <td>Все наследники</td>
+                            <td class="mono ok">id, name, age, position</td>
+                            <td>super() передаёт правильно</td>
+                        </tr>
+                        <tr>
+                            <td>Сохранение в файл</td>
+                            <td class="mono ok">id, name, age, position</td>
+                            <td>данные в нужных позициях</td>
+                        </tr>
+                        <tr>
+                            <td>Загрузка из файла</td>
+                            <td class="mono ok">id, name, age, position</td>
+                            <td>properties[0] = id и т.д.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="safe-card">
+                <h3>✅ Единый порядок = меньше багов</h3>
+                Когда одна и та же последовательность используется везде — легко отлаживать, легко читать, легко изменять. Если надо добавить поле — добавляешь его в конец (раз это default) во все четыре места сразу.
+            </div>
+        </div>
+
+        <!-- НАЙДЕННЫЕ БАГИ -->
+        <div class="section">
+            <h2>🐛 Баги, найденные в контрольной</h2>
+            <div class="warn-card">
+                <h3>Баг 1 — несогласованный порядок наследников</h3>
+                Наследники объявляли параметры не в том же порядке что Worker → привели всё к <span class="inline-code">id, name, age, position</span>.
+            </div>
+            <div class="warn-card">
+                <h3>Баг 2 — Director передавал в Worker неверный порядок</h3>
+                В вызове <span class="inline-code">super()</span> аргументы шли не в том порядке, что были объявлены → значения попадали не в те поля.
+            </div>
+            <div class="warn-card">
+                <h3>Баг 3 — loadAllCardsEmployees проверял чужой файл</h3>
+                <span class="inline-code">fileProductCard.readText()</span> вместо <span class="inline-code">fileEmployee.readText()</span> — читались данные товаров вместо сотрудников.
+            </div>
+            <div class="warn-card">
+                <h3>Баг 4 — порядок в файле не совпадал с конструктором</h3>
+                Сериализация писала поля в одном порядке, а десериализация читала в другом → данные перепутались.
+            </div>
+        </div>
+
+        <!-- ЧЕКЛИСТ -->
+        <div class="section">
+            <h2>☑️ Чеклист при изменении конструктора</h2>
+            <div class="checklist">
+                <div class="checklist-item">
+                    <div class="check-icon">✓</div>
+                    <div>Изменил родителя? → проверь <strong>все</strong> наследники</div>
+                </div>
+                <div class="checklist-item">
+                    <div class="check-icon">✓</div>
+                    <div>Порядок: обязательные параметры <strong>первыми</strong>, default — <strong>последними</strong></div>
+                </div>
+                <div class="checklist-item">
+                    <div class="check-icon">✓</div>
+                    <div>Сериализация: порядок при <strong>save</strong> и <strong>load</strong> совпадает</div>
+                </div>
+                <div class="checklist-item">
+                    <div class="check-icon">✓</div>
+                    <div>Именованные аргументы при 3+ параметрах одного типа — защита от перепутанных Int/String</div>
+                </div>
+                <div class="checklist-item">
+                    <div class="check-icon">✓</div>
+                    <div>Имена файловых переменных — явные: <span class="inline-code">fileEmployees</span>, не просто <span class="inline-code">file</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ИТОГ -->
+        <div class="section">
+            <h2>📋 Что важно из урока</h2>
+            <div class="key-points">
+                <ul>
+                    <li>Обязательные параметры — первыми, default — последними: правило Kotlin</li>
+                    <li>При 3+ параметрах одного типа — использовать именованные аргументы</li>
+                    <li>Порядок в наследнике должен совпадать с родителем — иначе <span class="inline-code">super()</span> передаст не то</li>
+                    <li>Порядок сохранения в файл = порядок загрузки из файла — иначе данные перепутаются</li>
+                    <li>Изменил родителя — проверь все наследники и сериализацию</li>
+                    <li>Именовать файловые переменные явно: <span class="inline-code">fileEmployees</span> vs <span class="inline-code">file</span></li>
+                </ul>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="footer">
+        <div class="footer-note">
+            <h3>Связь с разделом 4</h3>
+            Согласованность конструкторов стала ещё важнее в разделе 4: в теме data class (4.10) методы <span class="inline-code">equals</span>, <span class="inline-code">hashCode</span>, <span class="inline-code">toString</span> и <span class="inline-code">copy</span> генерируются именно по полям первичного конструктора — в том порядке, в котором они объявлены. А паттерн именованных аргументов ты использовал в методе <span class="inline-code">copy(name = "Nick")</span> каждый раз — это и есть защита от перепутанных параметров.
+        </div>
+        <p style="margin-top: 20px; color: #88909e;">Kotlin 3.19 | Конструкторы: порядок параметров | Раздел 3 — ООП | 2026</p>
+    </div>
+
+</div>
+</body>
+</html>

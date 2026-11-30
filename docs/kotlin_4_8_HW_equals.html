@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kotlin 4.8 HW — TestCases: ==, ===, equals</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #e8eaed;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 920px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #434c5e 0%, #5e81ac 100%);
+            color: #eceff4;
+            padding: 38px 30px;
+            text-align: center;
+        }
+        .header h1 { font-size: 2.0em; margin-bottom: 10px; }
+        .header p { font-size: 1.1em; opacity: 0.85; }
+
+        .content { padding: 40px 30px; }
+        .section { margin-bottom: 35px; }
+
+        .section h2 {
+            color: #3b4252;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #88c0d0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section h3 { color: #5e81ac; font-size: 1.12em; margin: 18px 0 10px; }
+
+        .idea-box {
+            background: #eceff4;
+            border-left: 4px solid #5e81ac;
+            padding: 18px;
+            margin: 15px 0;
+            border-radius: 4px;
+            color: #2e3440;
+            line-height: 1.6;
+        }
+
+        .code-block {
+            background: #2b2b2b;
+            color: #a9b7c6;
+            padding: 22px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
+            font-size: 0.86em;
+            line-height: 1.6;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3);
+            white-space: pre;
+            tab-size: 4;
+        }
+        .code-block .keyword { color: #cc7832; font-weight: bold; }
+        .code-block .string { color: #6a8759; }
+        .code-block .comment { color: #808080; font-style: italic; }
+        .code-block .function { color: #ffc66d; }
+        .code-block .type { color: #a9b7c6; }
+        .code-block .num { color: #6897bb; }
+
+        .inline-code {
+            background: #e5e9f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #bf616a;
+            font-size: 0.9em;
+        }
+
+        .solution-card {
+            background: #edf3ed;
+            border: 1px solid #a3be8c;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .solution-card h3 { color: #5a7a4f; margin: 0 0 8px; }
+
+        .warn-card {
+            background: #f7eef0;
+            border: 1px solid #bf616a;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .warn-card h3 { color: #bf616a; margin: 0 0 8px; }
+
+        .table-wrapper { overflow-x: auto; margin: 20px 0; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+            font-size: 0.92em;
+        }
+        table th {
+            background: #4c566a;
+            color: #eceff4;
+            padding: 11px;
+            text-align: left;
+            font-weight: 600;
+        }
+        table td { padding: 10px 11px; border-bottom: 1px solid #e5e9f0; vertical-align: top; }
+        table tr:hover { background: #f5f7fa; }
+        table .mono { font-family: 'Consolas', monospace; color: #bf616a; }
+
+        .key-points {
+            background: #eceff4;
+            border-left: 4px solid #5e81ac;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .key-points h3 { color: #3b4252; margin-bottom: 12px; margin-top: 0; }
+        .key-points ul { list-style: none; padding-left: 0; }
+        .key-points li {
+            padding: 8px 0;
+            padding-left: 28px;
+            position: relative;
+            color: #2e3440;
+            line-height: 1.5;
+        }
+        .key-points li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #5e81ac;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .deep-card {
+            background: #313845;
+            color: #d8dee9;
+            border-radius: 8px;
+            padding: 22px;
+            margin: 15px 0;
+        }
+        .deep-card h3 { color: #88c0d0; margin: 0 0 12px; font-size: 1.12em; }
+        .deep-card p { line-height: 1.7; margin-bottom: 10px; }
+        .deep-card .dc-inline {
+            background: rgba(255,255,255,0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #ebcb8b;
+        }
+
+        .bonus-card {
+            background: #f7f3e8;
+            border: 1px solid #d0a850;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .bonus-card h3 { color: #a07d2c; margin: 0 0 8px; }
+
+        .footer {
+            background: #eceff4;
+            padding: 30px;
+            text-align: center;
+            color: #4c566a;
+            border-top: 1px solid #d8dee9;
+        }
+        .footer-note {
+            background: white;
+            border: 1px solid #5e81ac;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            color: #3b4252;
+            line-height: 1.7;
+            text-align: left;
+        }
+        .footer-note h3 { margin-bottom: 10px; text-align: center; color: #5e81ac; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧪 ДЗ: TestCases</h1>
+            <p>Kotlin 4.8 — расставляем ==, ===, equals в 24 тестах</p>
+        </div>
+
+        <div class="content">
+
+            <div class="section">
+                <h2>📋 Условие</h2>
+                <div class="idea-box">
+                    В классе <span class="inline-code">TestCases</span> — 24 теста, но в каждом <strong>пропущен оператор сравнения</strong> между двумя объектами. Нужно вставить подходящий оператор, чтобы каждый тест прошёл (<span class="inline-code">passed</span>, а не <span class="inline-code">throw</span>).
+                    <br><br>
+                    Плюс переопределить <span class="inline-code">equals</span> у <span class="inline-code">Person</span> (по <span class="inline-code">id</span>) и <span class="inline-code">Product</span> (по <span class="inline-code">uniqueCode</span>). У <span class="inline-code">Order</span> equals <strong>не</strong> переопределён.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🧭 Метод решения — три уровня анализа</h2>
+                <div class="idea-box">
+                    Каждый тест разбирается по трём вопросам подряд. Ошибка возникает, если пропустить хотя бы один.
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr><th>Уровень</th><th>Вопрос</th><th>Где смотреть</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>1. Чем сравнивать</td><td>по значению или по ссылке?</td><td>комментарий над тестом</td></tr>
+                            <tr><td>2. Какой результат нужен</td><td>условие должно быть true или false?</td><td>структура if/else</td></tr>
+                            <tr><td>3. Каковы данные</td><td>объекты реально равны? та же ссылка?</td><td>как создавались объекты</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="deep-card">
+                    <h3>Разбор уровня 2 — структура if/else</h3>
+                    <p>
+                        <span class="dc-inline">if (cond) passed else throw</span> — тест проходит, когда <strong>cond = true</strong>.
+                    </p>
+                    <p>
+                        <span class="dc-inline">if (cond) throw else passed</span> — «перевёрнутый», тест проходит, когда <strong>cond = false</strong>.
+                    </p>
+                    <p>
+                        Поэтому нельзя ставить оператор только по комментарию — надо ещё понять, какой булев результат ведёт к <span class="dc-inline">passed</span>.
+                    </p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🔑 equals у Person и Product</h2>
+                <div class="solution-card">
+                    <h3>Сравнение по одному идентифицирующему полю</h3>
+                    Важное отличие от ДЗ по Worker: там сравнивались ВСЕ поля. Здесь — только <strong>id</strong> (Person) и <strong>uniqueCode</strong> (Product). Имя намеренно игнорируется.
+                </div>
+                <pre class="code-block"><span class="keyword">override</span> <span class="keyword">fun</span> <span class="function">equals</span>(other: <span class="type">Any</span>?): <span class="type">Boolean</span> {
+    <span class="keyword">if</span> (other !<span class="keyword">is</span> <span class="type">Person</span>) <span class="keyword">return</span> <span class="keyword">false</span>
+    <span class="keyword">return</span> <span class="keyword">this</span>.id == other.id        <span class="comment">// только id, имя не важно</span>
+}
+
+<span class="comment">// Product — по тому же принципу, но по uniqueCode:</span>
+<span class="keyword">override</span> <span class="keyword">fun</span> <span class="function">equals</span>(other: <span class="type">Any</span>?): <span class="type">Boolean</span> {
+    <span class="keyword">if</span> (other !<span class="keyword">is</span> <span class="type">Product</span>) <span class="keyword">return</span> <span class="keyword">false</span>
+    <span class="keyword">return</span> <span class="keyword">this</span>.uniqueCode == other.uniqueCode
+}</pre>
+                <div class="idea-box">
+                    Отсюда: <span class="inline-code">Person(1, "Alice")</span> и <span class="inline-code">Person(1, "Alicia")</span> равны по <span class="inline-code">==</span> (одинаковый id), хотя имена разные. Это и проверяют тесты «по значению».
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>⚠️ Особый случай — Order</h2>
+                <div class="warn-card">
+                    <h3>equals НЕ переопределён → == работает как ===</h3>
+                    У <span class="inline-code">Order</span> нет своего <span class="inline-code">equals</span>, поэтому используется реализация из <span class="inline-code">Any</span> — сравнение ссылок. Значит для Order даже <span class="inline-code">==</span> фактически сравнивает ссылки, а не поля.
+                    <br><br>
+                    Поэтому <span class="inline-code">order1 != order2</span> (разные объекты, хоть и id=100 у обоих) даёт <span class="inline-code">true</span> — они не равны, потому что это разные ссылки.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>✅ Итоговая таблица ответов</h2>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr><th>#</th><th>Оператор</th><th>Почему</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>1</td><td class="mono">==</td><td>по значению, id совпадает → true, passed в then</td></tr>
+                            <tr><td>2</td><td class="mono">===</td><td>по ссылке, разные объекты → false, passed в else</td></tr>
+                            <tr><td>3</td><td class="mono">!person1.equals(...)</td><td>по значению, id разные → equals false → !false=true</td></tr>
+                            <tr><td>4</td><td class="mono">===</td><td>person4=person1, та же ссылка → true</td></tr>
+                            <tr><td>5</td><td class="mono">!==</td><td>по ссылке, разные объекты → true</td></tr>
+                            <tr><td>6</td><td class="mono">==</td><td>по значению, id=3 у обоих → true</td></tr>
+                            <tr><td>7</td><td class="mono">.equals()</td><td>по значению, uniqueCode совпадает → true</td></tr>
+                            <tr><td>8</td><td class="mono">===</td><td>по ссылке, разные → false, passed в else</td></tr>
+                            <tr><td>9</td><td class="mono">!...equals()</td><td>по значению, uniqueCode разные → true</td></tr>
+                            <tr><td>10</td><td class="mono">===</td><td>product4=product1 → true</td></tr>
+                            <tr><td>11</td><td class="mono">!==</td><td>по ссылке, разные → true</td></tr>
+                            <tr><td>12</td><td class="mono">==</td><td>по значению, uniqueCode совпадает → true</td></tr>
+                            <tr><td>13</td><td class="mono">!=</td><td>Order без equals, разные ссылки → !=  true</td></tr>
+                            <tr><td>14</td><td class="mono">!==</td><td>по ссылке, разные → true</td></tr>
+                            <tr><td>15</td><td class="mono">!=</td><td>разные объекты → true</td></tr>
+                            <tr><td>16</td><td class="mono">!==</td><td>по ссылке, разные → true</td></tr>
+                            <tr><td>17</td><td class="mono">===</td><td>order4=order1 → true</td></tr>
+                            <tr><td>18</td><td class="mono">==</td><td>по значению, id=4 у обоих → true</td></tr>
+                            <tr><td>19</td><td class="mono">==</td><td>по значению, uniqueCode совпадает → true</td></tr>
+                            <tr><td>20</td><td class="mono">!=</td><td>разные объекты → true</td></tr>
+                            <tr><td>21</td><td class="mono">!==</td><td>по ссылке, разные → true</td></tr>
+                            <tr><td>22</td><td class="mono">!=</td><td>разные объекты → true</td></tr>
+                            <tr><td>23</td><td class="mono">!==</td><td>⚠️ по ссылке, разные объекты → нужен !==, не ===</td></tr>
+                            <tr><td>24</td><td class="mono">!==</td><td>⚠️ по ссылке, разные объекты → нужен !==, не ===</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🎯 Ловушка тестов 23 и 24</h2>
+                <div class="idea-box">
+                    Комментарий говорит «по ссылке» — рука тянется поставить <span class="inline-code">===</span>. Но объекты <span class="inline-code">product7/product8</span> и <span class="inline-code">person7/person8</span> — <strong>разные</strong> (два вызова конструктора), а структура <span class="inline-code">if (cond) passed else throw</span> требует <span class="inline-code">true</span>. Разные ссылки дают <span class="inline-code">true</span> только через <span class="inline-code">!==</span>, а не <span class="inline-code">===</span>.
+                    <br><br>
+                    <strong>Вывод-правило:</strong> комментарий говорит только про <em>тип</em> сравнения (значение/ссылка). А <em>какой оператор</em> — <span class="inline-code">===</span> или <span class="inline-code">!==</span> — решают данные + структура if/else. Читай все три уровня.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>📊 Что закрепил</h2>
+                <div class="key-points">
+                    <ul>
+                        <li><span class="inline-code">==</span> — по значению (вызывает equals), <span class="inline-code">===</span> — по ссылке (всегда)</li>
+                        <li><span class="inline-code">equals</span> можно сравнивать по одному полю (id / uniqueCode), а не по всем</li>
+                        <li>Нет переопределённого equals (Order) → <span class="inline-code">==</span> ведёт себя как <span class="inline-code">===</span></li>
+                        <li>Оператор выбирается по трём уровням: комментарий + структура if/else + данные</li>
+                        <li>Нельзя ставить оператор «на автомате» по одному комментарию (ловушка 23, 24)</li>
+                        <li><span class="inline-code">throw</span> и <span class="inline-code">hashCode()</span> в задании — незнакомый код, который правильно было проигнорировать</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🚀 Заглядывая вперёд (бонус)</h2>
+                <div class="bonus-card">
+                    <h3>В 4.10 equals будет автоматическим</h3>
+                    Метод <span class="inline-code">equals</span>, который здесь пишется руками, у <span class="inline-code">data class</span> (тема 4.10) генерируется автоматически — по всем полям первичного конструктора. Тогда же бесплатно приходят <span class="inline-code">toString()</span>, <span class="inline-code">hashCode()</span> и <span class="inline-code">copy()</span> (который ты писал вручную в 4.7).
+                    <br><br>
+                    То есть сейчас ты понимаешь <em>под капотом</em> то, что скоро язык начнёт делать за тебя. Это правильный порядок: сначала руками, потом инструмент.
+                </div>
+            </div>
+
+        </div>
+
+        <div class="footer">
+            <h2 style="color: #3b4252;">🏁 Итог</h2>
+            <div class="footer-note">
+                <h3>Не оператор, а рассуждение</h3>
+                Ценность этого ДЗ не в том, чтобы вставить 24 символа, а в привычке <strong>рассуждать</strong> перед каждым: что сравниваем (значение/ссылка), какой результат нужен (true/false), каковы данные. Тесты 23 и 24 наказывали именно за автопилот — и ты их прошёл, добавив третий уровень проверки.
+                <br><br>
+                Это тот же навык «иди по улике», что и в отладке: не гадать, а читать факты по порядку.
+            </div>
+            <p style="margin-top: 20px; color: #88909e;">Kotlin 4.8 HW | TestCases: ==, ===, equals | 24/24 | 2026</p>
+        </div>
+    </div>
+</body>
+</html>

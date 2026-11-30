@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kotlin 4.4 — Рефакторинг и StringBuilder</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #e8eaed;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 920px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #3b4252 0%, #4c566a 100%);
+            color: #eceff4;
+            padding: 38px 30px;
+            text-align: center;
+        }
+        .header h1 { font-size: 2.0em; margin-bottom: 10px; }
+        .header p { font-size: 1.1em; opacity: 0.85; }
+
+        .content { padding: 40px 30px; }
+        .section { margin-bottom: 35px; }
+
+        .section h2 {
+            color: #3b4252;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #88c0d0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section h3 { color: #5e81ac; font-size: 1.12em; margin: 18px 0 10px; }
+
+        .idea-box {
+            background: #eceff4;
+            border-left: 4px solid #5e81ac;
+            padding: 18px;
+            margin: 15px 0;
+            border-radius: 4px;
+            color: #2e3440;
+            line-height: 1.6;
+        }
+
+        .code-block {
+            background: #2b2b2b;
+            color: #a9b7c6;
+            padding: 22px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
+            font-size: 0.88em;
+            line-height: 1.6;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3);
+            white-space: pre;
+            tab-size: 4;
+        }
+        .code-block .keyword { color: #cc7832; font-weight: bold; }
+        .code-block .string { color: #6a8759; }
+        .code-block .comment { color: #808080; font-style: italic; }
+        .code-block .function { color: #ffc66d; }
+        .code-block .type { color: #a9b7c6; }
+        .code-block .num { color: #6897bb; }
+
+        .inline-code {
+            background: #e5e9f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #bf616a;
+            font-size: 0.9em;
+        }
+
+        .error-block {
+            background: #2e3440;
+            color: #d08770;
+            padding: 14px 16px;
+            border-radius: 8px;
+            font-family: 'JetBrains Mono', 'Consolas', monospace;
+            font-size: 0.85em;
+            line-height: 1.6;
+            margin: 12px 0;
+            white-space: pre-wrap;
+            overflow-x: auto;
+        }
+
+        .problem-card {
+            background: #f7eef0;
+            border: 1px solid #bf616a;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .problem-card h3 { color: #bf616a; margin: 0 0 8px; }
+
+        .solution-card {
+            background: #edf3ed;
+            border: 1px solid #a3be8c;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .solution-card h3 { color: #5a7a4f; margin: 0 0 8px; }
+
+        .missing-card {
+            background: #f7f3e8;
+            border: 1px dashed #d0a850;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .missing-card h3 { color: #a07d2c; margin: 0 0 8px; }
+
+        .compare-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin: 15px 0;
+        }
+        @media (max-width: 600px) { .compare-grid { grid-template-columns: 1fr; } }
+        .bad-box { background: #f7eef0; border: 1px solid #bf616a; border-radius: 8px; padding: 15px; }
+        .bad-box .label { color: #bf616a; font-weight: bold; margin-bottom: 8px; }
+        .good-box { background: #edf3ed; border: 1px solid #a3be8c; border-radius: 8px; padding: 15px; }
+        .good-box .label { color: #5a7a4f; font-weight: bold; margin-bottom: 8px; }
+
+        .table-wrapper { overflow-x: auto; margin: 20px 0; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+        }
+        table th {
+            background: #4c566a;
+            color: #eceff4;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        table td { padding: 12px; border-bottom: 1px solid #e5e9f0; vertical-align: top; }
+        table tr:hover { background: #f5f7fa; }
+
+        .key-points {
+            background: #eceff4;
+            border-left: 4px solid #5e81ac;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .key-points h3 { color: #3b4252; margin-bottom: 12px; margin-top: 0; }
+        .key-points ul { list-style: none; padding-left: 0; }
+        .key-points li {
+            padding: 8px 0;
+            padding-left: 28px;
+            position: relative;
+            color: #2e3440;
+            line-height: 1.5;
+        }
+        .key-points li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #5e81ac;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .deep-card {
+            background: #313845;
+            color: #d8dee9;
+            border-radius: 8px;
+            padding: 22px;
+            margin: 15px 0;
+        }
+        .deep-card h3 { color: #88c0d0; margin: 0 0 12px; font-size: 1.12em; }
+        .deep-card p { line-height: 1.7; margin-bottom: 10px; }
+        .deep-card .dc-inline {
+            background: rgba(255,255,255,0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: # ebcb8b;
+            color: #ebcb8b;
+        }
+
+        .mem-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin: 15px 0;
+        }
+        @media (max-width: 600px) { .mem-grid { grid-template-columns: 1fr; } }
+        .mem-box { border-radius: 8px; padding: 16px; }
+        .mem-ram { background: #eaf0f4; border: 1px solid #88c0d0; }
+        .mem-ram h4 { color: #5e81ac; margin-bottom: 8px; }
+        .mem-disk { background: #eef0ea; border: 1px solid #a3be8c; }
+        .mem-disk h4 { color: #5a7a4f; margin-bottom: 8px; }
+        .mem-box ul { margin: 0 0 0 18px; line-height: 1.6; color: #2e3440; font-size: 0.92em; }
+
+        .footer {
+            background: #eceff4;
+            padding: 30px;
+            text-align: center;
+            color: #4c566a;
+            border-top: 1px solid #d8dee9;
+        }
+        .footer-note {
+            background: white;
+            border: 1px solid #5e81ac;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            color: #3b4252;
+            line-height: 1.7;
+            text-align: left;
+        }
+        .footer-note h3 { margin-bottom: 10px; text-align: center; color: #5e81ac; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔧 Рефакторинг и StringBuilder</h1>
+            <p>Kotlin 4.4 — память, оптимизация и эффективная сборка строк</p>
+        </div>
+
+        <div class="content">
+
+            <!-- Проблема -->
+            <div class="section">
+                <h2>📌 Проблема текущей реализации</h2>
+                <div class="idea-box">
+                    Сейчас при любой операции с данными мы постоянно дёргаем файл. Чтобы изменить зарплату одному сотруднику: считываем <strong>весь</strong> файл → очищаем его → меняем одну запись → пишем <strong>всех</strong> обратно. То же при увольнении и добавлении.
+                    <br><br>
+                    Представь 10 000 сотрудников: ради правки одной строки — чтение и перезапись 10 000 строк. Это сильно тормозит программу. На маленьких данных незаметно, на больших — критично.
+                </div>
+            </div>
+
+            <!-- Виды памяти -->
+            <div class="section">
+                <h2>🧠 Два вида памяти</h2>
+                <div class="idea-box">
+                    Почему объекты исчезают после закрытия программы, а файлы — нет? Потому что они хранятся в <strong>разной памяти</strong>.
+                </div>
+                <div class="mem-grid">
+                    <div class="mem-box mem-ram">
+                        <h4>⚡ Оперативная (RAM)</h4>
+                        <ul>
+                            <li>быстрая</li>
+                            <li>меньше по объёму</li>
+                            <li>очищается при завершении программы</li>
+                            <li>здесь живут все создаваемые объекты</li>
+                        </ul>
+                    </div>
+                    <div class="mem-box mem-disk">
+                        <h4>💾 Постоянная (диск, файлы)</h4>
+                        <ul>
+                            <li>медленная</li>
+                            <li>большая по объёму</li>
+                            <li>сохраняется после выключения</li>
+                            <li>здесь живут файлы</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="idea-box">
+                    <strong>Вывод-правило:</strong> к постоянной памяти (файлам) обращаться как можно <strong>реже</strong>, а основную работу вести в оперативной (с объектами/коллекциями). Это и есть идея сегодняшнего рефакторинга.
+                </div>
+            </div>
+
+            <!-- Решение -->
+            <div class="section">
+                <h2>♻️ Решение: данные в память, файл — дважды</h2>
+                <div class="idea-box">
+                    План: при создании репозитория <strong>один раз</strong> читаем файл в коллекцию (оперативная память). Все операции (добавить/удалить/изменить) делаем с коллекцией. А при выходе из программы <strong>один раз</strong> сохраняем коллекцию в файл.
+                    <br><br>
+                    Итого обращений к диску: <strong>чтение при старте</strong> + <strong>запись при выходе</strong>. Всё.
+                </div>
+
+                <h3>Коллекция в памяти (загрузка один раз)</h3>
+                <pre class="code-block"><span class="keyword">private</span> <span class="keyword">val</span> workers = <span class="function">loadAllEmployees</span>()   <span class="comment">// читаем файл ОДИН раз при создании репозитория</span></pre>
+
+                <h3>changeSalary — работаем с коллекцией</h3>
+                <pre class="code-block"><span class="keyword">fun</span> <span class="function">changeSalary</span>(id: <span class="type">Int</span>, salary: <span class="type">Int</span>) {
+    <span class="keyword">for</span> (worker <span class="keyword">in</span> workers) {
+        <span class="keyword">if</span> (worker.id == id) {
+            worker.<span class="function">setSalary</span>(salary)
+            <span class="keyword">break</span>            <span class="comment">// нашли нужного — выходим, дальше искать незачем</span>
+        }
+    }
+}</pre>
+
+                <h3>fireEmployee — удаление из коллекции</h3>
+                <pre class="code-block"><span class="keyword">fun</span> <span class="function">fireEmployee</span>(id: <span class="type">Int</span>) {
+    <span class="keyword">for</span> (worker <span class="keyword">in</span> workers) {
+        <span class="keyword">if</span> (worker.id == id) {
+            workers.<span class="function">remove</span>(worker)   <span class="comment">// remove есть у изменяемых коллекций</span>
+            <span class="keyword">break</span>
+        }
+    }
+}</pre>
+
+                <h3>registerNewEmployee — добавление в коллекцию</h3>
+                <pre class="code-block"><span class="keyword">fun</span> <span class="function">registerNewEmployee</span>(worker: <span class="type">Worker</span>) {
+    workers.<span class="function">add</span>(worker)   <span class="comment">// в память, а НЕ в файл</span>
+}</pre>
+                <div class="idea-box">
+                    Важно: в репозитории поведение поменялось, а в бухгалтере — почти нет. Это не его ответственность — решать, как хранятся данные (привет, SRP из 4.3). Единственная правка у бухгалтера: вместо вызова загрузки он обращается к свойству <span class="inline-code">workers</span> напрямую (метод <span class="inline-code">loadAllEmployees</span> сделали <span class="inline-code">private</span>).
+                </div>
+            </div>
+
+            <!-- StringBuilder теория -->
+            <div class="section">
+                <h2>🧱 Почему нельзя клеить строки в цикле</h2>
+                <div class="idea-box">
+                    Сначала <span class="inline-code">saveChanges</span> собирал контент так: <span class="inline-code">content += workerAsText</span> в цикле. Работает, но есть скрытая проблема — она встречается на собеседованиях.
+                </div>
+                <div class="deep-card">
+                    <h3>Строки неизменяемы (immutable)</h3>
+                    <p>
+                        С числами: <span class="dc-inline">x += 5</span> меняет <strong>тот же</strong> объект в памяти. Одна переменная — один объект.
+                    </p>
+                    <p>
+                        Со строками иначе. <span class="dc-inline">b = "hello"</span>, потом <span class="dc-inline">b += "world"</span> — старая строка <strong>не меняется</strong>. Создаётся <strong>новый</strong> объект <span class="dc-inline">"helloworld"</span>, а старый <span class="dc-inline">"hello"</span> остаётся висеть в памяти без дела.
+                    </p>
+                    <p>
+                        В цикле это превращается в беду: на каждой итерации — новый объект, а все предыдущие остаются мусором в оперативной памяти. 10 000 записей → 10 000 ненужных объектов, которые ждут сборщик мусора. Результат: память засоряется, программа тормозит (на уборку мусора уходят ресурсы).
+                    </p>
+                </div>
+                <div class="idea-box">
+                    🗑️ <strong>Сборщик мусора (garbage collector)</strong> — отдельный механизм, который сам удаляет ненужные объекты из памяти. Подробно — позже; пока достаточно знать, что чем больше мусора ты плодишь, тем больше ему работы и тем медленнее программа.
+                </div>
+            </div>
+
+            <!-- StringBuilder решение -->
+            <div class="section">
+                <h2>✅ StringBuilder — изменяемый буфер</h2>
+                <div class="idea-box">
+                    <span class="inline-code">StringBuilder</span> — это один объект-«черновик», который накапливает строки через <span class="inline-code">append()</span>, не создавая новых объектов на каждом шаге. В конце <span class="inline-code">toString()</span> даёт финальную строку. Один объект вместо тысячи.
+                </div>
+                <div class="compare-grid">
+                    <div class="bad-box">
+                        <div class="label">❌ Было (мусор в цикле)</div>
+                        <div class="inline-code">var content = ""<br>for (w in workers) {<br>&nbsp;&nbsp;content += w.asText<br>}</div>
+                    </div>
+                    <div class="good-box">
+                        <div class="label">✅ Стало (один буфер)</div>
+                        <div class="inline-code">val content = StringBuilder()<br>for (w in workers) {<br>&nbsp;&nbsp;content.append(w.asText)<br>}</div>
+                    </div>
+                </div>
+
+                <h3>Финальный saveChanges (сотрудники)</h3>
+                <pre class="code-block"><span class="keyword">fun</span> <span class="function">saveChanges</span>() {
+    <span class="keyword">val</span> content = <span class="type">StringBuilder</span>()              <span class="comment">// val — объект один, меняется его содержимое</span>
+    <span class="keyword">for</span> (worker <span class="keyword">in</span> workers) {
+        <span class="keyword">val</span> workerAsText =
+            <span class="string">"</span>${worker.id}<span class="string">%</span>${worker.name}<span class="string">%</span>${worker.age}<span class="string">%</span>${worker.<span class="function">getSalary</span>()}<span class="string">%</span>${worker.position}<span class="string">\n"</span>
+        content.<span class="function">append</span>(workerAsText)         <span class="comment">// дописываем в буфер</span>
+    }
+    fileEmployees.<span class="function">writeText</span>(content.<span class="function">toString</span>())   <span class="comment">// writeText (перезапись!), один раз</span>
+}</pre>
+                <div class="idea-box">
+                    🔑 <span class="inline-code">writeText</span>, а не <span class="inline-code">appendText</span>: при сохранении мы <strong>обновляем весь</strong> файл целиком, а не дописываем в конец. Метод <span class="inline-code">saveWorkerToFile</span> теперь не нужен — удаляем.
+                </div>
+                <div class="idea-box">
+                    Вызвать <span class="inline-code">saveChanges()</span> нужно у бухгалтера при выходе: когда вводят <span class="inline-code">0</span> (Exit) — сначала сохраняем изменения, потом выходим из программы.
+                </div>
+            </div>
+
+            <!-- ДЗ ProductCardRepository -->
+            <div class="section">
+                <h2>📦 ДЗ: ProductCardRepository (твоё решение)</h2>
+                <p style="color:#555; margin-bottom:10px;">Та же логика перенесена на репозиторий товаров — данные в коллекцию, сохранение через StringBuilder:</p>
+                <pre class="code-block"><span class="keyword">class</span> <span class="type">ProductCardRepository</span> {
+
+    <span class="keyword">private</span> <span class="keyword">val</span> fileProductCard = <span class="type">File</span>(<span class="string">"product_cards.txt"</span>)
+    <span class="keyword">val</span> productsCards = <span class="function">loadAllCards</span>()        <span class="comment">// загрузка ОДИН раз</span>
+
+    <span class="keyword">fun</span> <span class="function">registerNewItem</span>(card: <span class="type">ProductCard</span>) {
+        productsCards.<span class="function">add</span>(card)              <span class="comment">// в коллекцию</span>
+    }
+
+    <span class="keyword">fun</span> <span class="function">removeProductCard</span>(name: <span class="type">String</span>) {
+        <span class="keyword">for</span> (card <span class="keyword">in</span> productsCards) {
+            <span class="keyword">if</span> (card.name == name) {
+                productsCards.<span class="function">remove</span>(card)
+                <span class="keyword">break</span>
+            }
+        }
+    }
+
+    <span class="keyword">fun</span> <span class="function">saveChanges</span>() {
+        <span class="keyword">val</span> content = <span class="type">StringBuilder</span>()
+        <span class="keyword">for</span> (productCard <span class="keyword">in</span> productsCards) {
+            content.<span class="function">append</span>(<span class="string">"</span>${productCard.name}<span class="string">%</span>${productCard.brand}<span class="string">%</span>${productCard.price}<span class="string">%"</span>)
+            <span class="keyword">when</span> (productCard) {
+                <span class="keyword">is</span> <span class="type">FoodCard</span>      -> content.<span class="function">append</span>(<span class="string">"</span>${productCard.caloric}<span class="string">%"</span>)
+                <span class="keyword">is</span> <span class="type">ApplianceCard</span> -> content.<span class="function">append</span>(<span class="string">"</span>${productCard.wattage}<span class="string">%"</span>)
+                <span class="keyword">is</span> <span class="type">ShoeCard</span>      -> content.<span class="function">append</span>(<span class="string">"</span>${productCard.size}<span class="string">%"</span>)
+                <span class="keyword">is</span> <span class="type">ClothesCard</span>   -> content.<span class="function">append</span>(<span class="string">"</span>${productCard.material}<span class="string">%"</span>)
+            }
+            content.<span class="function">append</span>(<span class="string">"</span>${productCard.productType}<span class="string">\n"</span>)
+        }
+        fileProductCard.<span class="function">writeText</span>(content.<span class="function">toString</span>())
+    }
+
+    <span class="keyword">private</span> <span class="keyword">fun</span> <span class="function">loadAllCards</span>(): <span class="type">MutableList</span>&lt;<span class="type">ProductCard</span>&gt; { <span class="comment">/* чтение и парсинг файла */</span> }
+}</pre>
+                <div class="missing-card">
+                    <h3>🧹 Мелочь, которую можно почистить</h3>
+                    В ветке <span class="inline-code">is FoodCard</span> у тебя есть «мёртвая» строка: <span class="inline-code">(productCard as FoodCard).caloric</span> — она обращается к свойству, но никуда не сохраняет результат, висит впустую. Плюс приведение <span class="inline-code">as FoodCard</span> здесь не нужно: внутри <span class="inline-code">is FoodCard</span> работает <strong>смарт-каст</strong> — <span class="inline-code">productCard</span> уже виден как <span class="inline-code">FoodCard</span>. В конспекте я показал ветки в очищенном виде (<span class="inline-code">append(productCard.caloric)</span>).
+                </div>
+            </div>
+
+            <!-- Две ошибки -->
+            <div class="section">
+                <h2>🐛 Две ошибки в конце (программа пока не работает)</h2>
+
+                <h3>Ошибка 1: порядок объявления свойств</h3>
+                <div class="problem-card">
+                    <h3>Обращение к файлу до его создания → null</h3>
+                    <span class="inline-code">loadAllEmployees()</span> вызывался при создании репозитория и внутри обращался к объекту файла. Но файл объявлен <strong>строкой ниже</strong> — на момент вызова его ещё нет.
+                </div>
+                <div class="error-block">workersRepository.kt:42 — обращение к файлу, значение null</div>
+                <div class="solution-card">
+                    <h3>Решение: правильный порядок</h3>
+                    Свойства инициализируются <strong>сверху вниз</strong>. Сначала объявляем файл, потом коллекцию, которая его читает.
+                </div>
+                <pre class="code-block"><span class="keyword">private</span> <span class="keyword">val</span> fileEmployees = <span class="type">File</span>(<span class="string">"employee_cards.txt"</span>)   <span class="comment">// 1) сначала файл</span>
+<span class="keyword">private</span> <span class="keyword">val</span> workers = <span class="function">loadAllEmployees</span>()                  <span class="comment">// 2) потом то, что его использует</span></pre>
+
+                <h3>Ошибка 2: StackOverflowError (рекурсия)</h3>
+                <div class="problem-card">
+                    <h3>Бухгалтер создаёт репозиторий → репозиторий создаёт бухгалтера → ...</h3>
+                    Accountant при создании заводит Repository; Repository в <span class="inline-code">loadAllEmployees</span> создаёт Accountant; тот снова заводит Repository — и так бесконечно. Стек вызовов переполняется.
+                </div>
+                <div class="idea-box">
+                    🎓 Сайт <strong>StackOverflow</strong> назван именно в честь этой ошибки переполнения стека.
+                </div>
+                <div class="missing-card">
+                    <h3>⏭️ Чиним в 4.5</h3>
+                    Решение — <strong>Singleton Object</strong> (следующая тема): чтобы объекты не плодили друг друга бесконечно.
+                </div>
+            </div>
+
+            <!-- Итог -->
+            <div class="section">
+                <h2>📊 Что важно из урока</h2>
+                <div class="key-points">
+                    <ul>
+                        <li>Память: <strong>оперативная</strong> (быстрая, временная) vs <strong>постоянная</strong> (медленная, файлы)</li>
+                        <li>К файлам обращаться <strong>минимально</strong>; работать в оперативной памяти с коллекцией</li>
+                        <li>Загружаем из файла 1 раз при старте, сохраняем 1 раз при выходе</li>
+                        <li>Строки <strong>неизменяемы</strong> → склейка в цикле плодит мусор и тормозит программу</li>
+                        <li><span class="inline-code">StringBuilder</span> + <span class="inline-code">append</span> → один буфер, в конце <span class="inline-code">toString()</span></li>
+                        <li><span class="inline-code">writeText</span> (перезапись) vs <span class="inline-code">appendText</span> (дозапись)</li>
+                        <li>Порядок свойств важен: используемое — выше использующего</li>
+                        <li><span class="inline-code">StackOverflowError</span> — переполнение стека (часто бесконечная рекурсия)</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="footer">
+            <h2 style="color: #3b4252;">🏁 Итог</h2>
+            <div class="footer-note">
+                <h3>Рефакторинг ради скорости</h3>
+                В 4.3 рефакторинг был про <strong>чистоту</strong> (SRP — кто за что отвечает). Здесь — про <strong>эффективность</strong>: реже трогать медленный диск, больше работать в быстрой памяти, а строки собирать через StringBuilder, не засоряя память мусором.
+                <br><br>
+                Две ошибки в конце (порядок свойств и StackOverflow) — классика. Вторую, с рекурсией «бухгалтер ↔ репозиторий», починим в 4.5 через Singleton.
+            </div>
+            <p style="margin-top: 20px; color: #88909e;">Kotlin 4.4 | Рефакторинг и StringBuilder | продолжение в 4.5 | 2026</p>
+        </div>
+    </div>
+</body>
+</html>

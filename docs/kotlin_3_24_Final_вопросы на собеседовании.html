@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kotlin 3.24 — Обзор ООП (вопросы с собеседований)</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #6d28d9 0%, #db2777 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 920px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #6d28d9 0%, #db2777 100%);
+            color: white;
+            padding: 44px 30px;
+            text-align: center;
+        }
+        .header h1 { font-size: 2.3em; margin-bottom: 10px; text-shadow: 2px 2px 4px rgba(0,0,0,0.2); }
+        .header p { font-size: 1.2em; opacity: 0.95; }
+        .header .badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.25);
+            border: 1px solid rgba(255,255,255,0.5);
+            padding: 6px 18px;
+            border-radius: 20px;
+            margin-top: 14px;
+            font-weight: bold;
+        }
+
+        .content { padding: 40px 30px; }
+        .section { margin-bottom: 38px; }
+
+        .section h2 {
+            color: #6d28d9;
+            font-size: 1.65em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #db2777;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .idea-box {
+            background: #f5f3ff;
+            border-left: 4px solid #6d28d9;
+            padding: 18px;
+            margin: 15px 0;
+            border-radius: 4px;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .code-block {
+            background: #2b2b2b;
+            color: #a9b7c6;
+            padding: 22px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.6;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3);
+            white-space: pre;
+            tab-size: 4;
+        }
+        .code-block .keyword { color: #cc7832; font-weight: bold; }
+        .code-block .string { color: #6a8759; }
+        .code-block .comment { color: #808080; font-style: italic; }
+        .code-block .function { color: #ffc66d; }
+        .code-block .type { color: #a9b7c6; }
+        .code-block .iface { color: #b5b6e3; }
+
+        .inline-code {
+            background: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #d63384;
+            font-size: 0.9em;
+        }
+
+        .principle-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        @media (max-width: 600px) { .principle-grid { grid-template-columns: 1fr; } }
+        .principle {
+            border-radius: 10px;
+            padding: 18px;
+            border: 2px solid;
+        }
+        .principle h3 { margin-bottom: 8px; font-size: 1.15em; }
+        .principle p { line-height: 1.5; font-size: 0.95em; color: #444; }
+        .p-teal { background: #f0fdfa; border-color: #0d9488; }
+        .p-teal h3 { color: #0d9488; }
+        .p-blue { background: #eff6ff; border-color: #2563eb; }
+        .p-blue h3 { color: #2563eb; }
+        .p-purple { background: #f5f3ff; border-color: #7c3aed; }
+        .p-purple h3 { color: #7c3aed; }
+        .p-amber { background: #fffbeb; border-color: #d97706; }
+        .p-amber h3 { color: #b45309; }
+
+        .table-wrapper { overflow-x: auto; margin: 20px 0; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        table th {
+            background: #6d28d9;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        table td { padding: 12px; border-bottom: 1px solid #eee; vertical-align: top; }
+        table tr:hover { background: #f8f9fa; }
+
+        .key-points {
+            background: #f5f3ff;
+            border-left: 4px solid #6d28d9;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .key-points h3 { color: #6d28d9; margin-bottom: 12px; }
+        .key-points ul { list-style: none; padding-left: 0; }
+        .key-points li {
+            padding: 8px 0;
+            padding-left: 28px;
+            position: relative;
+            color: #333;
+            line-height: 1.5;
+        }
+        .key-points li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #6d28d9;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .qa-card {
+            background: #fff;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            margin: 14px 0;
+            overflow: hidden;
+        }
+        .qa-q {
+            background: linear-gradient(135deg, #6d28d9 0%, #db2777 100%);
+            color: white;
+            padding: 14px 18px;
+            font-weight: bold;
+            font-size: 1.05em;
+            display: flex;
+            gap: 10px;
+            align-items: flex-start;
+        }
+        .qa-q .qmark {
+            background: rgba(255,255,255,0.25);
+            border-radius: 50%;
+            width: 26px;
+            height: 26px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        .qa-a { padding: 16px 18px; color: #333; line-height: 1.6; }
+        .qa-a strong { color: #6d28d9; }
+
+        .correction {
+            background: #fffbeb;
+            border: 2px solid #f59e0b;
+            border-radius: 8px;
+            padding: 16px;
+            margin: 14px 0;
+        }
+        .correction h3 { color: #b45309; margin-bottom: 8px; font-size: 1.05em; }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 30px;
+            text-align: center;
+            color: #666;
+            border-top: 1px solid #eee;
+        }
+        .footer-final {
+            background: linear-gradient(135deg, #f5f3ff 0%, #fdf2f8 100%);
+            border: 2px solid #6d28d9;
+            border-radius: 8px;
+            padding: 24px;
+            margin: 20px 0;
+            color: #6d28d9;
+            line-height: 1.7;
+        }
+        .footer-final h3 { margin-bottom: 10px; color: #6d28d9; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎓 Обзор ООП</h1>
+            <p>Kotlin 3.24 — итог раздела + вопросы с собеседований</p>
+            <div class="badge">🎉 Раздел ООП завершён</div>
+        </div>
+
+        <div class="content">
+
+            <!-- Основа -->
+            <div class="section">
+                <h2>🧱 Основа: классы и объекты</h2>
+                <div class="idea-box">
+                    В основе ООП лежат <strong>классы и объекты</strong>.
+                    <br><br>
+                    <strong>Класс</strong> — это шаблон, по которому строится объект. Он содержит описание объекта: его <strong>свойства</strong> (данные) и <strong>поведение</strong> (функции/методы).
+                    <br><br>
+                    <strong>Объект</strong> — конкретный экземпляр, созданный по этому шаблону. Класс <span class="inline-code">Worker</span> — чертёж; <span class="inline-code">Accountant(101, "Christian", 30)</span> — готовое «изделие» по чертежу.
+                </div>
+            </div>
+
+            <!-- Четыре принципа -->
+            <div class="section">
+                <h2>🏛️ Четыре принципа ООП</h2>
+                <div class="principle-grid">
+                    <div class="principle p-teal">
+                        <h3>Инкапсуляция</h3>
+                        <p>Объединяет данные и код, управляющий ими, в одну сущность. Данные защищены от внешнего вмешательства модификаторами доступа.</p>
+                    </div>
+                    <div class="principle p-blue">
+                        <h3>Наследование</h3>
+                        <p>Строит иерархию классов. Общие свойства и методы выносятся в родителя; наследники получают их и могут добавлять своё.</p>
+                    </div>
+                    <div class="principle p-purple">
+                        <h3>Полиморфизм</h3>
+                        <p>Один интерфейс — множество реализаций. Один метод ведёт себя по-разному у разных классов.</p>
+                    </div>
+                    <div class="principle p-amber">
+                        <h3>Абстракция</h3>
+                        <p>Выделяет общие характеристики, игнорируя детали реализации. В Kotlin — через интерфейсы и абстрактные классы.</p>
+                    </div>
+                </div>
+                <div class="correction">
+                    <h3>⚠️ Уточнение про «3 или 4 принципа»</h3>
+                    Часто в книгах называют только <strong>три</strong> принципа: инкапсуляция, наследование, полиморфизм. Абстракцию иногда не выделяют отдельно — её считают результатом применения остальных. Это не значит, что наследование и абстракция «одно и то же»: они разные. Просто абстракция — более общее понятие (выделение сути), а наследование — конкретный механизм. Для собеседования: знай все четыре, но будь готов, что спросят «назови три» — тогда называй инкапсуляцию, наследование, полиморфизм.
+                </div>
+            </div>
+
+            <!-- Наследование -->
+            <div class="section">
+                <h2>🌳 Наследование подробнее</h2>
+                <div class="idea-box">
+                    Позволяет строить иерархию классов. Общее выносим в <strong>родительский класс</strong>, наследники получают всё это автоматически + могут иметь свои уникальные характеристики.
+                </div>
+                <div class="key-points">
+                    <ul>
+                        <li>Главный вопрос перед наследованием: <strong>«является ли объект представителем этого класса?»</strong> (is-a)</li>
+                        <li>Director <strong>является</strong> Worker → наследование уместно</li>
+                        <li>Наследоваться можно только от <strong>одного</strong> класса</li>
+                        <li><span class="inline-code">open</span> — разрешает наследование; <span class="inline-code">abstract</span> — обязывает; <span class="inline-code">override</span> — переопределяет</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Абстракция -->
+            <div class="section">
+                <h2>🎭 Абстракция подробнее</h2>
+                <div class="idea-box">
+                    Нужна, чтобы выделить общие характеристики и функциональность объектов, <strong>игнорируя детали реализации</strong>. В Kotlin реализуется через <strong>интерфейсы</strong> и <strong>абстрактные классы/методы</strong>.
+                    <br><br>
+                    Пример: интерфейс <span class="inline-code">Cleaner</span> говорит, что все уборщики <strong>могут убирать</strong> — но <em>как именно</em> они это делают, не указано. Мы отделили «что» от «как».
+                </div>
+                <pre class="code-block"><span class="keyword">interface</span> <span class="iface">Cleaner</span> {
+    <span class="keyword">fun</span> <span class="function">clean</span>()      <span class="comment">// ЧТО умеет — есть. КАК делает — скрыто</span>
+}</pre>
+            </div>
+
+            <!-- Полиморфизм -->
+            <div class="section">
+                <h2>🎬 Полиморфизм подробнее</h2>
+                <div class="idea-box">
+                    Коротко: <strong>один интерфейс — множество реализаций</strong>. У полиморфизма два проявления:
+                </div>
+
+                <div class="key-points">
+                    <h3>Проявление 1: один метод, разное поведение</h3>
+                    <ul>
+                        <li>Интерфейс <span class="inline-code">Cleaner</span> с методом <span class="inline-code">clean()</span> реализуют <span class="inline-code">Accountant</span>, <span class="inline-code">Consultant</span>, <span class="inline-code">Secretary</span></li>
+                        <li>Вызываем <span class="inline-code">clean()</span> у каждого — поведение разное, в зависимости от реализации</li>
+                    </ul>
+                </div>
+
+                <div class="key-points">
+                    <h3>Проявление 2: метод принимает родительский тип</h3>
+                    <ul>
+                        <li>Метод принимает параметр <strong>родительского/интерфейсного типа</strong> → можно передать любого наследника</li>
+                        <li>Пример: <span class="inline-code">makeClean(cleaner: Cleaner)</span> примет и Accountant, и Consultant, и Secretary</li>
+                    </ul>
+                </div>
+
+                <pre class="code-block"><span class="comment">// метод принимает ИНТЕРФЕЙСНЫЙ тип Cleaner —</span>
+<span class="comment">// значит примет ЛЮБУЮ его реализацию</span>
+<span class="keyword">fun</span> <span class="function">makeCleanerClean</span>(cleaner: <span class="iface">Cleaner</span>) {
+    cleaner.<span class="function">clean</span>()    <span class="comment">// поведение зависит от того, кого передали</span>
+}
+
+<span class="comment">// в любой можно передать разные реализации:</span>
+<span class="function">makeCleanerClean</span>(accountant)   <span class="comment">// уборка по-бухгалтерски</span>
+<span class="function">makeCleanerClean</span>(consultant)   <span class="comment">// уборка по-консультантски</span></pre>
+            </div>
+
+            <!-- Инкапсуляция -->
+            <div class="section">
+                <h2>🔒 Инкапсуляция подробнее</h2>
+                <div class="idea-box">
+                    Объединяет данные и код, который ими управляет, в одну сущность (класс). При этом данные <strong>защищены от внешнего воздействия</strong>. Достигается <strong>модификаторами доступа</strong>: весь процесс работы с данными — внутри класса, наружу отдаём только безопасные методы.
+                </div>
+
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Модификатор</th>
+                                <th>Где доступен</th>
+                                <th>Заметка</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="inline-code">public</span></td>
+                                <td>В любом месте программы</td>
+                                <td>По умолчанию (можно не писать)</td>
+                            </tr>
+                            <tr>
+                                <td><span class="inline-code">private</span></td>
+                                <td>Только внутри класса</td>
+                                <td>Противоположность public</td>
+                            </tr>
+                            <tr>
+                                <td><span class="inline-code">protected</span></td>
+                                <td>Внутри класса и его наследников</td>
+                                <td>Снаружи недоступен</td>
+                            </tr>
+                            <tr>
+                                <td><span class="inline-code">internal</span></td>
+                                <td>В пределах модуля</td>
+                                <td>4-й модификатор — изучите позже</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p style="color:#555; font-size:0.92em;">В Kotlin всего <strong>4</strong> модификатора. На этом этапе нужны первые три; <span class="inline-code">internal</span> — на будущее.</p>
+            </div>
+
+            <!-- Приведение типов -->
+            <div class="section">
+                <h2>🔄 Приведение типов (касты)</h2>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Тип</th>
+                                <th>Что делает</th>
+                                <th>Как</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Upcast</strong> (апкаст)</td>
+                                <td>Приведение к типу <strong>выше</strong> по иерархии (к родителю)</td>
+                                <td>Автоматически</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Downcast</strong> (даункаст)</td>
+                                <td>Приведение к типу <strong>ниже</strong> по иерархии (к наследнику)</td>
+                                <td>Вручную (<span class="inline-code">as</span>)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Smart cast</strong> (умный)</td>
+                                <td>Компилятор сам приводит после проверки типа</td>
+                                <td>После <span class="inline-code">if (x is Type)</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <pre class="code-block"><span class="comment">// smart cast: проверили тип — компилятор сам привёл</span>
+<span class="keyword">if</span> (employee <span class="keyword">is</span> <span class="iface">Cleaner</span>) {
+    employee.<span class="function">clean</span>()    <span class="comment">// employee уже виден как Cleaner — каст не нужен</span>
+}</pre>
+            </div>
+
+            <!-- enum -->
+            <div class="section">
+                <h2>🔢 Enum-классы</h2>
+                <div class="idea-box">
+                    Вид классов, у которых <strong>строго определённое количество экземпляров</strong>, и все эти экземпляры объявляются прямо внутри класса. Удобно для фиксированных наборов: действия пользователя, статусы, дни недели.
+                </div>
+                <pre class="code-block"><span class="keyword">enum class</span> <span class="type">UserAction</span> {
+    <span class="type">LOGIN</span>, <span class="type">LOGOUT</span>, <span class="type">CLICK_BUTTON</span>, <span class="type">VIEW_PAGE</span>   <span class="comment">// все экземпляры — здесь</span>
+}</pre>
+            </div>
+
+            <!-- ВОПРОСЫ С СОБЕСЕДОВАНИЙ -->
+            <div class="section">
+                <h2>🎤 Вопросы с собеседований</h2>
+
+                <div class="qa-card">
+                    <div class="qa-q"><span class="qmark">?</span><span>Чем абстрактный класс отличается от интерфейса?</span></div>
+                    <div class="qa-a">
+                        <strong>Разное предназначение:</strong> абстрактный класс говорит, <strong>чем является</strong> объект; интерфейс определяет <strong>поведение</strong> объекта.
+                        <br><br>
+                        Технические отличия:<br>
+                        • от класса наследуются <strong>только одного</strong>, интерфейсов реализуют <strong>сколько угодно</strong>;<br>
+                        • абстрактный класс может иметь <strong>конструктор</strong>, интерфейс — нет;<br>
+                        • абстрактный класс может хранить <strong>состояние</strong> (поля), интерфейс — нет;<br>
+                        • <strong>общее:</strong> ни тот, ни другой нельзя инстанцировать, и оба могут содержать абстрактные методы без реализации.
+                    </div>
+                </div>
+
+                <div class="qa-card">
+                    <div class="qa-q"><span class="qmark">?</span><span>Что такое полиморфизм?</span></div>
+                    <div class="qa-a">
+                        <strong>Один интерфейс — множество реализаций.</strong> У разных объектов вызываем один и тот же метод — получаем разное поведение. Плюс: метод может принимать родительский тип и работать с любым наследником.
+                    </div>
+                </div>
+
+                <div class="qa-card">
+                    <div class="qa-q"><span class="qmark">?</span><span>Зачем нужна инкапсуляция?</span></div>
+                    <div class="qa-a">
+                        Чтобы <strong>защитить данные</strong> от неправильного использования извне. Данные и логика — в одном классе, наружу отдаются только безопасные методы. Контроль доступа через <span class="inline-code">private</span> / <span class="inline-code">protected</span> / <span class="inline-code">public</span>.
+                    </div>
+                </div>
+
+                <div class="qa-card">
+                    <div class="qa-q"><span class="qmark">?</span><span>Когда наследование, а когда интерфейс?</span></div>
+                    <div class="qa-a">
+                        <strong>«Является» (is-a) → наследование.</strong> Director является Worker.<br>
+                        <strong>«Умеет» (can-do) → интерфейс.</strong> Accountant умеет убираться, но уборщиком не является.
+                    </div>
+                </div>
+
+                <div class="qa-card">
+                    <div class="qa-q"><span class="qmark">?</span><span>Что такое класс Any?</span></div>
+                    <div class="qa-a">
+                        Общий <strong>предок всех классов</strong> в Kotlin (наследуется неявно). От него каждый класс получает <span class="inline-code">toString()</span>, <span class="inline-code">equals()</span>, <span class="inline-code">hashCode()</span>. (В Java аналог — <span class="inline-code">Object</span>.)
+                    </div>
+                </div>
+            </div>
+
+            <!-- Шпаргалка -->
+            <div class="section">
+                <h2>⚡ Финальная шпаргалка</h2>
+                <div class="key-points">
+                    <ul>
+                        <li><strong>Класс</strong> — шаблон, <strong>объект</strong> — экземпляр по шаблону</li>
+                        <li><strong>Инкапсуляция</strong> — защита данных модификаторами</li>
+                        <li><strong>Наследование</strong> — иерархия, общее в родителя (is-a)</li>
+                        <li><strong>Полиморфизм</strong> — один интерфейс, много реализаций</li>
+                        <li><strong>Абстракция</strong> — суть без деталей (интерфейсы, abstract)</li>
+                        <li>Модификаторы: <span class="inline-code">public</span> / <span class="inline-code">private</span> / <span class="inline-code">protected</span> (+ <span class="inline-code">internal</span> позже)</li>
+                        <li>Касты: upcast (авто, вверх), downcast (вручную, вниз), smart cast (после <span class="inline-code">is</span>)</li>
+                        <li><span class="inline-code">Any</span> — предок всех; <span class="inline-code">enum</span> — фиксированный набор экземпляров</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="footer">
+            <h2 style="color: #6d28d9;">🏁 Раздел завершён</h2>
+            <div class="footer-final">
+                <h3>Что пройдено в разделе ООП</h3>
+                Инкапсуляция и модификаторы доступа → абстрактные классы → интерфейсы → класс Any и toString() → итоговый обзор.
+                <br><br>
+                Это <strong>фундамент</strong>, на котором стоит весь объектно-ориентированный код. Дальнейшие темы (коллекции, дженерики, корутины) будут опираться на эти четыре принципа. Теперь у тебя есть и практика (ДЗ по каждой теме), и конспекты, и ответы на вопросы с собеседований — открывай и повторяй перед интервью.
+            </div>
+            <p style="margin-top: 20px; color: #999;">Kotlin 3.24 | Обзор ООП | 2026</p>
+        </div>
+    </div>
+</body>
+</html>

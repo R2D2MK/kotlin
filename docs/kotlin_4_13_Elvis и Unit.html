@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kotlin 4.13 — Elvis и Unit</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #e8eaed;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 920px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.18);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #434c5e 0%, #5e81ac 100%);
+            color: #eceff4;
+            padding: 38px 30px;
+            text-align: center;
+        }
+        .header h1 { font-size: 2.0em; margin-bottom: 10px; }
+        .header p { font-size: 1.1em; opacity: 0.9; }
+        .header .badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.4);
+            padding: 6px 16px;
+            border-radius: 20px;
+            margin-top: 14px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+        .content { padding: 40px 30px; }
+        .section { margin-bottom: 35px; }
+        .section h2 {
+            color: #3b4252;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #88c0d0;
+        }
+        .idea-box {
+            background: #eceff4;
+            border-left: 4px solid #5e81ac;
+            padding: 18px;
+            margin: 15px 0;
+            border-radius: 4px;
+            color: #2e3440;
+            line-height: 1.6;
+        }
+        .key-idea {
+            background: #eceff4;
+            border-left: 5px solid #88c0d0;
+            padding: 18px;
+            margin: 15px 0;
+            border-radius: 4px;
+            color: #2e3440;
+            line-height: 1.6;
+            font-weight: 600;
+        }
+        .code-block {
+            background: #2b2b2b;
+            color: #a9b7c6;
+            padding: 22px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'JetBrains Mono', 'Consolas', monospace;
+            font-size: 0.87em;
+            line-height: 1.6;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.3);
+            white-space: pre;
+            tab-size: 4;
+        }
+        .code-block .keyword { color: #cc7832; font-weight: bold; }
+        .code-block .string  { color: #6a8759; }
+        .code-block .comment { color: #808080; font-style: italic; }
+        .code-block .function{ color: #ffc66d; }
+        .code-block .type    { color: #a9b7c6; }
+        .code-block .num     { color: #6897bb; }
+        .code-block .elvis   { color: #cc7832; font-weight: bold; }
+        .inline-code {
+            background: #e5e9f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #bf616a;
+            font-size: 0.9em;
+        }
+        .before-after {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin: 15px 0;
+        }
+        @media (max-width: 640px) { .before-after { grid-template-columns: 1fr; } }
+        .ba-box { border-radius: 8px; padding: 15px; }
+        .ba-before { background: #f7eef0; border: 1px solid #bf616a; }
+        .ba-before .lbl { color: #bf616a; font-weight: bold; margin-bottom: 8px; }
+        .ba-after { background: #edf3ed; border: 1px solid #a3be8c; }
+        .ba-after .lbl { color: #5a7a4f; font-weight: bold; margin-bottom: 8px; }
+        .ba-box .mini {
+            font-family: 'Consolas', monospace;
+            font-size: 0.8em;
+            color: #333;
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+        .warn-card {
+            background: #f7eef0;
+            border: 1px solid #bf616a;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .warn-card h3 { color: #bf616a; margin: 0 0 8px; }
+        .table-wrapper { overflow-x: auto; margin: 20px 0; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+        }
+        table th {
+            background: #4c566a;
+            color: #eceff4;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        table td { padding: 12px; border-bottom: 1px solid #e5e9f0; vertical-align: top; line-height: 1.5; }
+        table tr:hover { background: #f5f7fa; }
+        table .mono { font-family: 'Consolas', monospace; color: #bf616a; }
+        .key-points {
+            background: #eceff4;
+            border-left: 4px solid #5e81ac;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .key-points h3 { color: #3b4252; margin-bottom: 12px; margin-top: 0; }
+        .key-points ul { list-style: none; padding-left: 0; }
+        .key-points li {
+            padding: 8px 0;
+            padding-left: 28px;
+            position: relative;
+            color: #2e3440;
+            line-height: 1.5;
+        }
+        .key-points li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #5e81ac;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        .deep-card {
+            background: #313845;
+            color: #d8dee9;
+            border-radius: 8px;
+            padding: 22px;
+            margin: 15px 0;
+        }
+        .deep-card h3 { color: #88c0d0; margin: 0 0 12px; font-size: 1.12em; }
+        .deep-card p { line-height: 1.7; margin-bottom: 10px; }
+        .deep-card .dc-inline {
+            background: rgba(255,255,255,0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #ebcb8b;
+        }
+        .interview-card {
+            background: #2e3440;
+            color: #d8dee9;
+            border-radius: 8px;
+            padding: 22px;
+            margin: 15px 0;
+        }
+        .interview-card h3 { color: #a3be8c; margin: 0 0 12px; }
+        .interview-card p { line-height: 1.7; margin-bottom: 10px; }
+        .interview-card .ic-inline {
+            background: rgba(255,255,255,0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #ebcb8b;
+        }
+        .footer {
+            background: #eceff4;
+            padding: 30px;
+            text-align: center;
+            color: #4c566a;
+            border-top: 1px solid #d8dee9;
+        }
+        .footer-note {
+            background: white;
+            border: 1px solid #5e81ac;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            color: #3b4252;
+            line-height: 1.7;
+            text-align: left;
+        }
+        .footer-note h3 { margin-bottom: 10px; text-align: center; color: #5e81ac; }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <div class="header">
+        <h1>🕺 Elvis и Unit</h1>
+        <p>Kotlin 4.13 — два маленьких, но важных понятия</p>
+        <div class="badge">🎤 Оба спрашивают на собеседованиях</div>
+    </div>
+
+    <div class="content">
+
+        <!-- ЧАСТЬ 1: ELVIS -->
+        <div class="section">
+            <h2>🎸 Часть 1 — Оператор Elvis (?:)</h2>
+            <div class="idea-box">
+                Нужно сложить зарплаты директора и секретаря. Оба — nullable. Null и 0 — разные вещи, нулабельные значения нельзя складывать напрямую. Нужно заменить null на 0 перед сложением.
+            </div>
+
+            <div class="warn-card">
+                <h3>⚠️ null ≠ 0 — важно понимать разницу</h3>
+                <span class="inline-code">0</span> — конкретное число, переменная инициализирована.<br>
+                <span class="inline-code">null</span> — отсутствие значения, переменная ни на что не ссылается.<br>
+                К нулю можно прибавить. К пустоте — нельзя. Поэтому <span class="inline-code">Int?</span> нельзя использовать в арифметике без защиты.
+            </div>
+
+            <h3>Эволюция решения</h3>
+            <div class="before-after">
+                <div class="ba-box ba-before">
+                    <div class="lbl">❌ Громоздко (var + if)</div>
+                    <div class="mini">var dSalary = director?.salary
+if (dSalary == null) dSalary = 0
+
+var aSalary = assistant?.salary
+if (aSalary == null) aSalary = 0
+
+val total = dSalary + aSalary</div>
+                </div>
+                <div class="ba-after">
+                    <div class="lbl">✅ Elvis (val, одна строка)</div>
+                    <div class="mini">val dSalary = director?.salary ?: 0
+
+val aSalary = assistant?.salary ?: 0
+
+val total = dSalary + aSalary</div>
+                </div>
+            </div>
+
+            <pre class="code-block"><span class="comment">// Полная цепочка: безопасный вызов + Elvis</span>
+<span class="keyword">val</span> directorSalary  = director<span class="elvis">?.</span>salary <span class="elvis">?:</span> <span class="num">0</span>
+<span class="keyword">val</span> assistantSalary = assistant<span class="elvis">?.</span>salary <span class="elvis">?:</span> <span class="num">0</span>
+<span class="keyword">val</span> total = directorSalary + assistantSalary</pre>
+
+            <div class="key-idea">
+                🔑 Читается так: «возьми левую часть — если она null, возьми правую». <br>
+                <span class="inline-code">director?.salary ?: 0</span> = «зарплата директора, или 0 если директора нет».
+            </div>
+
+            <div class="deep-card">
+                <h3>Как работает ?:</h3>
+                <p>
+                    <span class="dc-inline">A ?: B</span> — если <span class="dc-inline">A</span> не null → результат <span class="dc-inline">A</span>. Если <span class="dc-inline">A</span> равно null → результат <span class="dc-inline">B</span>.
+                </p>
+                <p>
+                    Обычно используется в паре с безопасным вызовом <span class="dc-inline">?.</span>: сначала пробуем получить значение у nullable-объекта, и если он null (а значит и результат null), Elvis подставляет дефолт. Именно так ДЗ 4.12 можно переписать короче:
+                </p>
+            </div>
+
+            <pre class="code-block"><span class="comment">// ДЗ 4.12 через if — было:</span>
+<span class="keyword">val</span> name  = <span class="keyword">if</span> (user.name  != <span class="keyword">null</span>) user.name  <span class="keyword">else</span> <span class="string">"Unknown Name"</span>
+
+<span class="comment">// Через Elvis — стало:</span>
+<span class="keyword">val</span> name  = user.name  <span class="elvis">?:</span> <span class="string">"Unknown Name"</span>
+<span class="keyword">val</span> email = user.email <span class="elvis">?:</span> <span class="string">"Unknown Email"</span>
+<span class="keyword">val</span> age   = user.age   <span class="elvis">?:</span> <span class="num">0</span></pre>
+
+            <div class="idea-box">
+                🎸 <strong>Откуда название:</strong> оператор <span class="inline-code">?:</span> напоминает причёску Элвиса Пресли — два глаза и знаменитый кок. Так и запоминается.
+            </div>
+        </div>
+
+        <!-- ЧАСТЬ 2: UNIT -->
+        <div class="section">
+            <h2>📦 Часть 2 — Тип Unit</h2>
+            <div class="idea-box">
+                В Kotlin у <strong>каждого</strong> метода есть возвращаемый тип. Если метод ничего не возвращает и тип не указан — компилятор автоматически ставит <span class="inline-code">Unit</span>. Писать его явно необязательно — IDE подсветит серым как избыточное.
+            </div>
+
+            <pre class="code-block"><span class="keyword">fun</span> <span class="function">doSomething</span>() {            <span class="comment">// ← возвращаемый тип Unit (неявно)</span>
+    <span class="function">println</span>(<span class="string">"работаю"</span>)
+}
+
+<span class="keyword">fun</span> <span class="function">doSomething</span>(): <span class="type">Unit</span> {     <span class="comment">// ← то же самое, но явно (IDE серым подсветит)</span>
+    <span class="function">println</span>(<span class="string">"работаю"</span>)
+}
+
+<span class="keyword">val</span> result = <span class="function">doSomething</span>()     <span class="comment">// тип result — Unit, можно положить в переменную</span></pre>
+
+            <div class="deep-card">
+                <h3>Что такое Unit изнутри</h3>
+                <p>
+                    <span class="dc-inline">Unit</span> — это <span class="dc-inline">object</span> (синглтон). Один экземпляр на всю программу. У него есть только один метод: <span class="dc-inline">toString()</span>, который возвращает <span class="dc-inline">"kotlin.Unit"</span>. Больше ничего.
+                </p>
+                <p>
+                    Это аналог <span class="dc-inline">void</span> из Java — но с важным отличием: <span class="dc-inline">void</span> — это «отсутствие типа», а <span class="dc-inline">Unit</span> — настоящий класс с настоящим единственным экземпляром. Поэтому результат метода можно положить в переменную (в Java с <span class="dc-inline">void</span> так нельзя).
+                </p>
+                <p>
+                    Активно используется в разделе 5 (функциональное программирование) — там будем передавать функции как параметры, и <span class="dc-inline">Unit</span> будет обозначать «функция ничего не возвращает».
+                </p>
+            </div>
+        </div>
+
+        <!-- Особые классы -->
+        <div class="section">
+            <h2>🎤 Особые классы Kotlin — спрашивают на собеседовании</h2>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr><th>Класс</th><th>Что такое</th><th>Для чего</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="mono">Any</td>
+                            <td>родитель всех классов</td>
+                            <td>содержит equals, hashCode, toString</td>
+                        </tr>
+                        <tr>
+                            <td class="mono">Unit</td>
+                            <td>object (синглтон)</td>
+                            <td>возвращаемый тип методов без return</td>
+                        </tr>
+                        <tr>
+                            <td class="mono">Nothing</td>
+                            <td>особый тип</td>
+                            <td>метод никогда не завершится нормально — впереди в 4.15</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Что важно -->
+        <div class="section">
+            <h2>📊 Что важно из урока</h2>
+            <div class="key-points">
+                <ul>
+                    <li><span class="inline-code">null</span> и <span class="inline-code">0</span> — разные вещи: null = отсутствие, 0 = конкретное число</li>
+                    <li>Нулабельные значения нельзя использовать в арифметике без защиты</li>
+                    <li><span class="inline-code">A ?: B</span> — Elvis: если A не null → A, иначе → B</li>
+                    <li>Заменяет громоздкую связку <span class="inline-code">var + if (... == null) ... = дефолт</span></li>
+                    <li>Все методы в Kotlin имеют возвращаемый тип</li>
+                    <li>Если метод ничего не возвращает → тип <span class="inline-code">Unit</span> (можно не писать)</li>
+                    <li><span class="inline-code">Unit</span> — object-синглтон, содержит только <span class="inline-code">toString()</span></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Собеседование -->
+        <div class="section">
+            <h2>🎤 Вопрос с собеседования</h2>
+            <div class="interview-card">
+                <h3>«Что такое Unit в Kotlin и чем отличается от void в Java?»</h3>
+                <p>
+                    <span class="ic-inline">Unit</span> — это настоящий класс-синглтон (<span class="ic-inline">object</span>), который используется как возвращаемый тип методов, не возвращающих значимого результата. В отличие от <span class="ic-inline">void</span> в Java, <span class="ic-inline">Unit</span> — это реальный тип: результат метода можно положить в переменную, передать как параметр.
+                </p>
+                <p>
+                    <span class="ic-inline">void</span> в Java означает «нет возвращаемого типа вообще». <span class="ic-inline">Unit</span> в Kotlin означает «возвращается единственный экземпляр Unit, несущий нулевую информацию».
+                </p>
+                <p>
+                    <strong>Три особых класса:</strong> <span class="ic-inline">Any</span> (родитель всех), <span class="ic-inline">Unit</span> (методы без return), <span class="ic-inline">Nothing</span> (методы, которые никогда не завершаются нормально).
+                </p>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="footer">
+        <h2 style="color: #3b4252;">🏁 Итог</h2>
+        <div class="footer-note">
+            <h3>Два маленьких, но практичных инструмента</h3>
+            Elvis <span class="inline-code">?:</span> ты уже применишь в следующем же ДЗ — он делает код с nullable заметно чище и позволяет оставаться на <span class="inline-code">val</span> вместо <span class="inline-code">var</span>. Unit пока фоновое знание, но в разделе 5 (функциональное программирование) станет активно использоваться — там функции будут передаваться как параметры, и <span class="inline-code">Unit</span> будет обозначать «функция ничего не возвращает».
+            <br><br>
+            Кстати, вспомни ДЗ 4.12 — три строки с <span class="inline-code">if (field != null) field else дефолт</span>. Теперь каждая из них сворачивается в <span class="inline-code">field ?: дефолт</span>. То, что раньше писалось на трёх строках, стало одной. Это и есть практическая ценность Elvis.
+        </div>
+        <p style="margin-top: 20px; color: #88909e;">Kotlin 4.13 | Elvis (?:) и Unit | далее — Try/Catch в 4.14 | 2026</p>
+    </div>
+
+</div>
+</body>
+</html>

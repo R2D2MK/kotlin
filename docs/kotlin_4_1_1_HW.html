@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kotlin 4.1 HW — Геттеры и сеттеры: класс Person</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #9333ea 0%, #db2777 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 920px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #9333ea 0%, #db2777 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+        .header h1 { font-size: 2.1em; margin-bottom: 10px; text-shadow: 2px 2px 4px rgba(0,0,0,0.2); }
+        .header p { font-size: 1.15em; opacity: 0.95; }
+
+        .content { padding: 40px 30px; }
+        .section { margin-bottom: 35px; }
+
+        .section h2 {
+            color: #9333ea;
+            font-size: 1.6em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #db2777;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section h3 { color: #db2777; font-size: 1.2em; margin: 18px 0 10px; }
+
+        .idea-box {
+            background: #faf5ff;
+            border-left: 4px solid #9333ea;
+            padding: 18px;
+            margin: 15px 0;
+            border-radius: 4px;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .code-block {
+            background: #2b2b2b;
+            color: #a9b7c6;
+            padding: 22px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.6;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3);
+            white-space: pre;
+            tab-size: 4;
+        }
+        .code-block .keyword { color: #cc7832; font-weight: bold; }
+        .code-block .string { color: #6a8759; }
+        .code-block .comment { color: #808080; font-style: italic; }
+        .code-block .function { color: #ffc66d; }
+        .code-block .type { color: #a9b7c6; }
+        .code-block .num { color: #6897bb; }
+        .code-block .field { color: #9876aa; font-weight: bold; }
+
+        .inline-code {
+            background: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #d63384;
+            font-size: 0.9em;
+        }
+
+        .output-block {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 16px;
+            border-radius: 8px;
+            font-family: 'JetBrains Mono', 'Consolas', monospace;
+            font-size: 0.85em;
+            line-height: 1.7;
+            margin: 12px 0;
+            white-space: pre;
+            overflow-x: auto;
+        }
+        .output-block .hl { color: #ce9178; }
+
+        .fix-card {
+            background: #f0fff4;
+            border: 2px solid #38b000;
+            border-radius: 8px;
+            padding: 16px;
+            margin: 12px 0;
+        }
+        .fix-card h3 { color: #2d8500; margin: 0 0 8px; font-size: 1.02em; }
+
+        .table-wrapper { overflow-x: auto; margin: 20px 0; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        table th {
+            background: #9333ea;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        table td { padding: 12px; border-bottom: 1px solid #eee; vertical-align: top; }
+        table tr:hover { background: #f8f9fa; }
+
+        .key-points {
+            background: #faf5ff;
+            border-left: 4px solid #9333ea;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .key-points h3 { color: #9333ea; margin-bottom: 12px; margin-top: 0; }
+        .key-points ul { list-style: none; padding-left: 0; }
+        .key-points li {
+            padding: 8px 0;
+            padding-left: 28px;
+            position: relative;
+            color: #333;
+            line-height: 1.5;
+        }
+        .key-points li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #9333ea;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .compare-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin: 15px 0;
+        }
+        @media (max-width: 600px) { .compare-grid { grid-template-columns: 1fr; } }
+        .col-box { border-radius: 8px; padding: 16px; }
+        .col-set { background: #fdf2f8; border: 2px solid #db2777; }
+        .col-set h4 { color: #db2777; margin-bottom: 8px; }
+        .col-get { background: #f5f3ff; border: 2px solid #9333ea; }
+        .col-get h4 { color: #9333ea; margin-bottom: 8px; }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 30px;
+            text-align: center;
+            color: #666;
+            border-top: 1px solid #eee;
+        }
+        .footer-note {
+            background: #faf5ff;
+            border: 2px solid #9333ea;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            color: #7e22ce;
+            line-height: 1.7;
+            text-align: left;
+        }
+        .footer-note h3 { margin-bottom: 10px; color: #9333ea; text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>👤 ДЗ: класс Person</h1>
+            <p>Kotlin 4.1 — кастомные геттер и сеттер на практике</p>
+        </div>
+
+        <div class="content">
+
+            <div class="section">
+                <h2>📝 Условие</h2>
+                <div class="idea-box">
+                    Доработать класс <span class="inline-code">Person</span>, управляя возрастом через геттер/сеттер:
+                    <br><br>
+                    • <span class="inline-code">age</span> — мутабельный (<span class="inline-code">var</span>), объявлен <strong>вне</strong> первичного конструктора<br>
+                    • <strong>Сеттер:</strong> возраст можно только <strong>увеличивать</strong>; если новое значение не больше старого — вывести сообщение и не менять<br>
+                    • <strong>Геттер:</strong> перед возвратом значения вывести «спрашивать о возрасте неприлично», затем вернуть <span class="inline-code">field</span>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>✅ Решение: класс Person</h2>
+                <pre class="code-block"><span class="keyword">package</span> profile
+
+<span class="keyword">class</span> <span class="type">Person</span>(
+    <span class="keyword">private</span> <span class="keyword">val</span> name: <span class="type">String</span>,
+    <span class="keyword">private</span> <span class="keyword">val</span> height: <span class="type">Int</span>,
+    <span class="keyword">private</span> <span class="keyword">val</span> weight: <span class="type">Int</span>
+) {
+    <span class="comment">// age объявлен ВНЕ конструктора — чтобы навесить свои get/set</span>
+    <span class="keyword">var</span> age: <span class="type">Int</span> = <span class="num">0</span>
+        <span class="keyword">set</span>(value) {
+            <span class="keyword">if</span> (value > <span class="field">field</span>) {        <span class="comment">// новый возраст больше текущего?</span>
+                <span class="field">field</span> = value             <span class="comment">// да → меняем</span>
+            } <span class="keyword">else</span> {
+                <span class="function">println</span>(<span class="string">"The new age must be bigger than the old one"</span>)
+            }
+        }
+        <span class="keyword">get</span>() {
+            <span class="function">println</span>(<span class="string">"спрашивать о возрасте неприлично"</span>)   <span class="comment">// побочный эффект при чтении</span>
+            <span class="keyword">return</span> <span class="field">field</span>
+        }
+
+    <span class="keyword">fun</span> <span class="function">sayHello</span>() {
+        <span class="function">println</span>(<span class="string">"Hello! My name is </span>$name<span class="string"> and I am </span>$age<span class="string"> years old"</span>)
+    }
+
+    <span class="keyword">fun</span> <span class="function">run</span>() {
+        <span class="function">repeat</span>(<span class="num">10</span>) {
+            <span class="function">print</span>(<span class="string">"Running..."</span>)
+        }
+        <span class="function">println</span>()
+    }
+
+    <span class="keyword">fun</span> <span class="function">printInfo</span>() {
+        <span class="function">println</span>(<span class="string">"Name: </span>$name<span class="string"> Age: </span>$age<span class="string"> Height: </span>$height<span class="string"> Weight: </span>$weight<span class="string">"</span>)
+    }
+}</pre>
+            </div>
+
+            <div class="section">
+                <h2>🔬 Разбор: два метода, две разные задачи</h2>
+                <div class="compare-grid">
+                    <div class="col-box col-set">
+                        <h4>set(value) — контроль записи</h4>
+                        <p style="color:#333; line-height:1.5;">Пускает только увеличение. <span class="inline-code">value</span> — новое значение, <span class="inline-code">field</span> — текущее. Сравниваем, и либо записываем в <span class="inline-code">field</span>, либо отказываем сообщением.</p>
+                    </div>
+                    <div class="col-box col-get">
+                        <h4>get() — побочный эффект при чтении</h4>
+                        <p style="color:#333; line-height:1.5;">Каждое обращение к <span class="inline-code">age</span> сначала печатает фразу, потом возвращает <span class="inline-code">field</span>. Геттер может не только отдавать значение, но и выполнять действие.</p>
+                    </div>
+                </div>
+                <div class="idea-box">
+                    💡 <strong>Важная мысль ДЗ:</strong> геттер — это не просто «отдать значение». Здесь он <strong>каждый раз печатает фразу</strong>. То есть чтение свойства может иметь побочный эффект. Это показывает: <span class="inline-code">age</span> внешне выглядит как обычная переменная, но за обращением к ней скрыт код.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🎬 Проверка в main()</h2>
+                <pre class="code-block"><span class="keyword">package</span> profile
+
+<span class="keyword">fun</span> <span class="function">main</span>() {
+    <span class="function">print</span>(<span class="string">"Input 1st name: "</span>);   <span class="keyword">val</span> firstName = <span class="function">readln</span>()
+    <span class="function">print</span>(<span class="string">"Input 2nd name: "</span>);   <span class="keyword">val</span> secondName = <span class="function">readln</span>()
+    <span class="function">print</span>(<span class="string">"Input 1st age: "</span>);    <span class="keyword">val</span> firstAge = <span class="function">readln</span>().<span class="function">toInt</span>()
+    <span class="function">print</span>(<span class="string">"Input 2nd age: "</span>);    <span class="keyword">val</span> secondAge = <span class="function">readln</span>().<span class="function">toInt</span>()
+    <span class="function">print</span>(<span class="string">"Input 1st height: "</span>); <span class="keyword">val</span> firstHeight = <span class="function">readln</span>().<span class="function">toInt</span>()
+    <span class="function">print</span>(<span class="string">"Input 2nd height: "</span>); <span class="keyword">val</span> secondHeight = <span class="function">readln</span>().<span class="function">toInt</span>()
+    <span class="function">print</span>(<span class="string">"Input 1st weight: "</span>); <span class="keyword">val</span> firstWeight = <span class="function">readln</span>().<span class="function">toInt</span>()
+    <span class="function">print</span>(<span class="string">"Input 2nd weight: "</span>); <span class="keyword">val</span> secondWeight = <span class="function">readln</span>().<span class="function">toInt</span>()
+
+    <span class="keyword">val</span> first = <span class="type">Person</span>(name = firstName, height = firstHeight, weight = firstWeight)
+    <span class="keyword">val</span> second = <span class="type">Person</span>(name = secondName, height = secondHeight, weight = secondWeight)
+
+    first.age = firstAge      <span class="comment">// сеттер: 0 → firstAge (больше → пройдёт)</span>
+    second.age = secondAge
+
+    first.<span class="function">printInfo</span>()           <span class="comment">// внутри читается age → геттер напечатает фразу</span>
+    second.<span class="function">printInfo</span>()
+
+    first.age = <span class="num">0</span>             <span class="comment">// сеттер: 0 не больше текущего → ОТКАЗ</span>
+    second.age = <span class="num">0</span>
+
+    first.<span class="function">sayHello</span>()
+    second.<span class="function">sayHello</span>()
+}</pre>
+                <div class="idea-box">
+                    Ключевые точки теста: <span class="inline-code">first.age = 0</span> — попытка понизить, сеттер её отклонит. А любое чтение <span class="inline-code">age</span> (в <span class="inline-code">printInfo</span> и <span class="inline-code">sayHello</span>) спровоцирует геттер с фразой про возраст.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🖥️ Что выведется (например, age 30 и 25)</h2>
+                <div class="output-block"><span class="hl">спрашивать о возрасте неприлично</span>
+Name: Maxim Age: 30 Height: 180 Weight: 75
+<span class="hl">спрашивать о возрасте неприлично</span>
+Name: Ann Age: 25 Height: 165 Weight: 55
+The new age must be bigger than the old one
+The new age must be bigger than the old one
+<span class="hl">спрашивать о возрасте неприлично</span>
+Hello! My name is Maxim and I am 30 years old
+<span class="hl">спрашивать о возрасте неприлично</span>
+Hello! My name is Ann and I am 25 years old</div>
+                <div class="idea-box">
+                    Обрати внимание: фраза про возраст печатается <strong>перед каждой</strong> строкой, где читается <span class="inline-code">age</span> — это и есть побочный эффект геттера в действии. А попытки поставить 0 дали два отказа подряд.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🐛 Что было исправлено в main (важно зафиксировать)</h2>
+                <div class="fix-card">
+                    <h3>Поймал два бага сам</h3>
+                    В черновике было: <span class="inline-code">first.age = firstWeight</span> (возрасту присваивался вес) и оба <span class="inline-code">Person</span> получали <span class="inline-code">height = secondHeight</span>. В финале — <span class="inline-code">first.age = firstAge</span> и у первого <span class="inline-code">height = firstHeight</span>. Исправлено верно.
+                </div>
+                <div class="idea-box">
+                    Косметика на будущее (не ошибка): в подсказках стоит <span class="inline-code">"2st"</span> — по-английски правильно <span class="inline-code">"2nd"</span>. На работу не влияет, но глаз радует.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🔑 Связь с теорией урока</h2>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Элемент</th>
+                                <th>Что делает здесь</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><span class="inline-code">var age</span> вне конструктора</td><td>Позволяет навесить кастомные get/set (в конструкторе так нельзя)</td></tr>
+                            <tr><td><span class="inline-code">field</span></td><td>Backing field — реальное хранилище возраста, скрытое от внешнего мира</td></tr>
+                            <tr><td><span class="inline-code">value</span></td><td>Новое значение, пришедшее в сеттер при <span class="inline-code">person.age = ...</span></td></tr>
+                            <tr><td><span class="inline-code">set</span> с проверкой</td><td>Запрещает понижение возраста</td></tr>
+                            <tr><td><span class="inline-code">get</span> с println</td><td>Побочный эффект при каждом чтении</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>📊 Что закрепил</h2>
+                <div class="key-points">
+                    <ul>
+                        <li>Кастомный сеттер для <strong>валидации записи</strong> (только увеличение)</li>
+                        <li>Кастомный геттер с <strong>побочным эффектом</strong> при чтении</li>
+                        <li><span class="inline-code">field</span> и <span class="inline-code">value</span> — на практике, а не только в теории</li>
+                        <li>Свойство выглядит как переменная, но за ним прячется код</li>
+                        <li>Чтобы навесить get/set — свойство объявляют вне первичного конструктора</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="footer">
+            <h2 style="color: #9333ea;">🏁 Итог</h2>
+            <div class="footer-note">
+                <h3>Зеркало темы про зарплату</h3>
+                Эта задача — точное отражение урока про <span class="inline-code">salary</span>, но с двух сторон сразу: там сеттер запрещал <strong>понижение</strong> зарплаты — здесь сеттер запрещает <strong>понижение</strong> возраста. А геттер тут добавляет своё: показывает, что чтение свойства тоже может выполнять код (печать фразы).
+                <br><br>
+                Главный вывод: <strong>геттер и сеттер превращают обычное свойство в управляемое</strong> — ты контролируешь и что в него записывают, и что происходит при чтении.
+            </div>
+            <p style="margin-top: 20px; color: #999;">Kotlin 4.1 HW | Геттеры и сеттеры | Файл: profile/Person | 2026</p>
+        </div>
+    </div>
+</body>
+</html>

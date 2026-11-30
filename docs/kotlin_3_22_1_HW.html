@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kotlin 3.22 ДЗ — Интерфейсы: Система обработки данных</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #7c3aed 0%, #2563eb 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #7c3aed 0%, #2563eb 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+        .header h1 { font-size: 2.1em; margin-bottom: 10px; text-shadow: 2px 2px 4px rgba(0,0,0,0.2); }
+        .header p { font-size: 1.15em; opacity: 0.95; }
+
+        .content { padding: 40px 30px; }
+        .section { margin-bottom: 35px; }
+
+        .section h2 {
+            color: #7c3aed;
+            font-size: 1.6em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #2563eb;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .idea-box {
+            background: #f5f3ff;
+            border-left: 4px solid #7c3aed;
+            padding: 18px;
+            margin: 15px 0;
+            border-radius: 4px;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .code-block {
+            background: #2b2b2b;
+            color: #a9b7c6;
+            padding: 22px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.6;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3);
+            white-space: pre;
+            tab-size: 4;
+        }
+        .code-block .keyword { color: #cc7832; font-weight: bold; }
+        .code-block .string { color: #6a8759; }
+        .code-block .comment { color: #808080; font-style: italic; }
+        .code-block .function { color: #ffc66d; }
+        .code-block .type { color: #a9b7c6; }
+        .code-block .num { color: #6897bb; }
+        .code-block .iface { color: #b5b6e3; }
+
+        .inline-code {
+            background: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #d63384;
+            font-size: 0.9em;
+        }
+
+        .modifier {
+            display: inline-block;
+            background: #7c3aed;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            margin: 0 3px;
+            font-size: 0.9em;
+        }
+
+        .fix-card {
+            background: #fff5f5;
+            border: 2px solid #ff6b6b;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .fix-card h3 { color: #ff6b6b; margin-bottom: 10px; font-size: 1.05em; }
+
+        .compare-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 15px 0;
+        }
+        @media (max-width: 600px) { .compare-grid { grid-template-columns: 1fr; } }
+        .wrong-box { background: #fff5f5; border: 2px solid #ff6b6b; border-radius: 8px; padding: 15px; }
+        .wrong-box .label { color: #ff6b6b; font-weight: bold; margin-bottom: 8px; }
+        .right-box { background: #f0fff4; border: 2px solid #38b000; border-radius: 8px; padding: 15px; }
+        .right-box .label { color: #2d8500; font-weight: bold; margin-bottom: 8px; }
+
+        .table-wrapper { overflow-x: auto; margin: 20px 0; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        table th {
+            background: #7c3aed;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        table td { padding: 12px; border-bottom: 1px solid #eee; vertical-align: top; }
+        table tr:hover { background: #f8f9fa; }
+
+        .key-points {
+            background: #f5f3ff;
+            border-left: 4px solid #7c3aed;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .key-points h3 { color: #7c3aed; margin-bottom: 12px; }
+        .key-points ul { list-style: none; padding-left: 0; }
+        .key-points li {
+            padding: 8px 0;
+            padding-left: 28px;
+            position: relative;
+            color: #333;
+            line-height: 1.5;
+        }
+        .key-points li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #7c3aed;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .output-block {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 18px;
+            border-radius: 8px;
+            font-family: 'JetBrains Mono', 'Consolas', monospace;
+            font-size: 0.85em;
+            line-height: 1.7;
+            margin: 15px 0;
+            white-space: pre;
+            overflow-x: auto;
+        }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 30px;
+            text-align: center;
+            color: #666;
+            border-top: 1px solid #eee;
+        }
+        .footer-note {
+            background: #f5f3ff;
+            border: 2px solid #7c3aed;
+            border-radius: 8px;
+            padding: 22px;
+            margin: 20px 0;
+            color: #5b21b6;
+            line-height: 1.7;
+            text-align: left;
+        }
+        .footer-note h3 { margin-bottom: 10px; color: #7c3aed; text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚙️ ДЗ: Система обработки данных</h1>
+            <p>Kotlin 3.22 — интерфейсы на практике</p>
+        </div>
+
+        <div class="content">
+
+            <!-- Задача -->
+            <div class="section">
+                <h2>📋 Что требовалось</h2>
+                <div class="idea-box">
+                    Построить систему обработчиков данных:
+                    <br><br>
+                    • <span class="modifier">interface</span> <span class="inline-code">Transformable</span> с методом <span class="inline-code">transform(data): String</span><br>
+                    • <span class="modifier">abstract class</span> <span class="inline-code">DataProcessor</span> со свойством <span class="inline-code">processorName</span> и методом <span class="inline-code">process()</span><br>
+                    • <span class="inline-code">Encryptor</span> и <span class="inline-code">Compressor</span> — наследуют класс <strong>и</strong> реализуют интерфейс<br>
+                    • <span class="inline-code">Logger</span> — <strong>только</strong> наследует класс, интерфейс не берёт
+                </div>
+            </div>
+
+            <!-- Главная идея -->
+            <div class="section">
+                <h2>🔑 Смысл задания: is-a vs can-do</h2>
+                <div class="idea-box">
+                    Все три класса <strong>являются</strong> обработчиками данных → наследуют <span class="inline-code">DataProcessor</span> (is-a).
+                    <br><br>
+                    Но только Encryptor и Compressor <strong>умеют</strong> преобразовывать данные → реализуют <span class="inline-code">Transformable</span> (can-do).
+                    <br><br>
+                    <span class="inline-code">Logger</span> — обработчик, но преобразовывать не умеет. Поэтому у него только наследование, без интерфейса. <strong>Это и есть проверка темы прошлого урока.</strong>
+                </div>
+            </div>
+
+            <!-- Финальное решение -->
+            <div class="section">
+                <h2>✅ Финальное решение</h2>
+                <pre class="code-block"><span class="keyword">package</span> less_3_22_HW
+
+<span class="keyword">interface</span> <span class="iface">Transformable</span> {
+    <span class="keyword">fun</span> <span class="function">transform</span>(data: <span class="type">String</span>): <span class="type">String</span>   <span class="comment">// контракт: принимает строку, возвращает строку</span>
+}
+
+<span class="keyword">abstract</span> <span class="keyword">class</span> <span class="type">DataProcessor</span>(<span class="keyword">val</span> processorName: <span class="type">String</span>) {
+    <span class="keyword">fun</span> <span class="function">process</span>(data: <span class="type">String</span>): <span class="type">String</span> {
+        <span class="keyword">return</span> <span class="string">"Обработчик: </span>$processorName<span class="string"> обработал данные"</span>   <span class="comment">// БЕЗ точки в конце!</span>
+    }
+}
+
+<span class="keyword">class</span> <span class="type">Encryptor</span> : <span class="type">DataProcessor</span>(<span class="string">"Encryptor"</span>), <span class="iface">Transformable</span> {
+    <span class="keyword">override</span> <span class="keyword">fun</span> <span class="function">transform</span>(data: <span class="type">String</span>): <span class="type">String</span> {
+        <span class="keyword">return</span> <span class="string">"</span>$processorName<span class="string"> преобразовал данные: encoded_</span>$data<span class="string">"</span>
+    }
+}
+
+<span class="keyword">class</span> <span class="type">Compressor</span> : <span class="type">DataProcessor</span>(<span class="string">"Compressor"</span>), <span class="iface">Transformable</span> {
+    <span class="keyword">override</span> <span class="keyword">fun</span> <span class="function">transform</span>(data: <span class="type">String</span>): <span class="type">String</span> {
+        <span class="keyword">return</span> <span class="string">"</span>$processorName<span class="string"> преобразовал данные: compressed_</span>$data<span class="string">"</span>
+    }
+}
+
+<span class="keyword">class</span> <span class="type">Logger</span> : <span class="type">DataProcessor</span>(<span class="string">"Logger"</span>)   <span class="comment">// без интерфейса — и это правильно</span></pre>
+            </div>
+
+            <!-- Вывод -->
+            <div class="section">
+                <h2>🖥️ Ожидаемый вывод</h2>
+                <div class="output-block">Обработчик: Encryptor обработал данные
+Encryptor преобразовал данные: encoded_sensitive data
+Обработчик: Compressor обработал данные
+Compressor преобразовал данные: compressed_large data
+Обработчик: Logger обработал данные</div>
+            </div>
+
+            <!-- Ошибки, которые чинили -->
+            <div class="section">
+                <h2>🐛 Ошибки, которые ловили</h2>
+
+                <div class="fix-card">
+                    <h3>1. Потерянные закрывающие скобки</h3>
+                    У <span class="inline-code">Compressor</span> не закрылась <span class="inline-code">}</span>, из-за чего <span class="inline-code">Logger</span> «провалился» внутрь. Правило: <strong>каждому классу — своя закрывающая скобка.</strong> Одна потерянная <span class="inline-code">}</span> роняет всё, что ниже.
+                </div>
+
+                <div class="fix-card">
+                    <h3>2. Метод назван не как в контракте</h3>
+                    В классах был метод <span class="inline-code">encrypt()</span> вместо <span class="inline-code">transform()</span>. Интерфейс — это контракт: подписал <span class="inline-code">, Transformable</span> → обязан реализовать <strong>ровно его метод, с тем же именем</strong>. Иначе компилятор считает контракт невыполненным.
+                </div>
+
+                <div class="fix-card">
+                    <h3>3. Лишняя точка в строке</h3>
+                    <div class="compare-grid">
+                        <div class="wrong-box">
+                            <div class="label">❌ Было</div>
+                            <div class="inline-code">обработал данные.</div>
+                        </div>
+                        <div class="right-box">
+                            <div class="label">✅ Надо</div>
+                            <div class="inline-code">обработал данные</div>
+                        </div>
+                    </div>
+                    Тесты на строки сравнивают <strong>символ в символ</strong>. Лишняя <span class="inline-code">.</span> валит тесты 7, 9, 11. Всегда сверяй вывод с эталоном побуквенно.
+                </div>
+            </div>
+
+            <!-- Что закрепил -->
+            <div class="section">
+                <h2>📊 Что закрепил</h2>
+                <div class="key-points">
+                    <ul>
+                        <li>Порядок объявления: <strong>сначала класс</strong> в скобках (вызов конструктора), <strong>потом интерфейс</strong> через запятую (без скобок)</li>
+                        <li><span class="inline-code">override</span> обязателен для метода интерфейса — это «реализация» контракта</li>
+                        <li>Класс может наследовать один класс <strong>и</strong> реализовать интерфейс одновременно</li>
+                        <li>Logger без интерфейса — наследование без «умения» (is-a без can-do)</li>
+                        <li>Строковые тесты придирчивы к пробелам и точкам — сверяй посимвольно</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Таблица соответствия -->
+            <div class="section">
+                <h2>🗺️ Карта классов</h2>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Класс</th>
+                                <th>Наследует DataProcessor</th>
+                                <th>Реализует Transformable</th>
+                                <th>Префикс</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><strong>Encryptor</strong></td><td>✅ да</td><td>✅ да</td><td><span class="inline-code">encoded_</span></td></tr>
+                            <tr><td><strong>Compressor</strong></td><td>✅ да</td><td>✅ да</td><td><span class="inline-code">compressed_</span></td></tr>
+                            <tr><td><strong>Logger</strong></td><td>✅ да</td><td>❌ нет</td><td>—</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="footer">
+            <h2 style="color: #7c3aed;">💪 Главное за день</h2>
+            <div class="footer-note">
+                <h3>Не про код, а про подход</h3>
+                Сегодня был день избегания — сложная задача отпугивала с утра, настроение испортилось, мотивации не было совсем.
+                <br><br>
+                И всё равно: сел за редактор и <strong>решил задачу правильно</strong> — ту, что утром казалась неподъёмной. Не «кое-как», а на все 11 тестов.
+                <br><br>
+                Вывод на будущее: <strong>мотивация не обязана приходить до действия.</strong> Чаще она появляется уже в процессе — как сегодня. Возвращение к задаче важнее, чем безупречность. Один шаг (исправить интерфейс) сдвинул всё остальное.
+            </div>
+            <p style="margin-top: 20px; color: #999;">Kotlin 3.22 ДЗ | Интерфейсы | Файл: less_3_22_HW | 2026</p>
+        </div>
+    </div>
+</body>
+</html>

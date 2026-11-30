@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kotlin 4.10 — Data Classes</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #e8eaed;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 920px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #5e81ac 0%, #a3be8c 100%);
+            color: #eceff4;
+            padding: 38px 30px;
+            text-align: center;
+        }
+        .header h1 { font-size: 2.0em; margin-bottom: 10px; }
+        .header p { font-size: 1.1em; opacity: 0.9; }
+        .header .badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.45);
+            padding: 6px 16px;
+            border-radius: 20px;
+            margin-top: 14px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .content { padding: 40px 30px; }
+        .section { margin-bottom: 35px; }
+
+        .section h2 {
+            color: #3b4252;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #88c0d0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section h3 { color: #5e81ac; font-size: 1.12em; margin: 18px 0 10px; }
+
+        .idea-box {
+            background: #eceff4;
+            border-left: 4px solid #5e81ac;
+            padding: 18px;
+            margin: 15px 0;
+            border-radius: 4px;
+            color: #2e3440;
+            line-height: 1.6;
+        }
+
+        .code-block {
+            background: #2b2b2b;
+            color: #a9b7c6;
+            padding: 22px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
+            font-size: 0.87em;
+            line-height: 1.6;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3);
+            white-space: pre;
+            tab-size: 4;
+        }
+        .code-block .keyword { color: #cc7832; font-weight: bold; }
+        .code-block .string { color: #6a8759; }
+        .code-block .comment { color: #808080; font-style: italic; }
+        .code-block .function { color: #ffc66d; }
+        .code-block .type { color: #a9b7c6; }
+        .code-block .num { color: #6897bb; }
+
+        .inline-code {
+            background: #e5e9f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #bf616a;
+            font-size: 0.9em;
+        }
+
+        .solution-card {
+            background: #edf3ed;
+            border: 1px solid #a3be8c;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .solution-card h3 { color: #5a7a4f; margin: 0 0 8px; }
+
+        .warn-card {
+            background: #f7eef0;
+            border: 1px solid #bf616a;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .warn-card h3 { color: #bf616a; margin: 0 0 8px; }
+
+        .rule-card {
+            background: #f7f3e8;
+            border: 1px solid #d0a850;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .rule-card h3 { color: #a07d2c; margin: 0 0 8px; }
+
+        .before-after {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin: 15px 0;
+        }
+        @media (max-width: 640px) { .before-after { grid-template-columns: 1fr; } }
+        .ba-box { border-radius: 8px; padding: 15px; }
+        .ba-before { background: #f7eef0; border: 1px solid #bf616a; }
+        .ba-before .lbl { color: #bf616a; font-weight: bold; margin-bottom: 8px; }
+        .ba-after { background: #edf3ed; border: 1px solid #a3be8c; }
+        .ba-after .lbl { color: #5a7a4f; font-weight: bold; margin-bottom: 8px; }
+        .ba-box .mini {
+            font-family: 'Consolas', monospace;
+            font-size: 0.8em;
+            color: #333;
+            line-height: 1.5;
+            white-space: pre-wrap;
+        }
+
+        .table-wrapper { overflow-x: auto; margin: 20px 0; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+        }
+        table th {
+            background: #4c566a;
+            color: #eceff4;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        table td { padding: 12px; border-bottom: 1px solid #e5e9f0; vertical-align: top; }
+        table tr:hover { background: #f5f7fa; }
+
+        .key-points {
+            background: #eceff4;
+            border-left: 4px solid #5e81ac;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .key-points h3 { color: #3b4252; margin-bottom: 12px; margin-top: 0; }
+        .key-points ul { list-style: none; padding-left: 0; }
+        .key-points li {
+            padding: 8px 0;
+            padding-left: 28px;
+            position: relative;
+            color: #2e3440;
+            line-height: 1.5;
+        }
+        .key-points li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #5e81ac;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .deep-card {
+            background: #313845;
+            color: #d8dee9;
+            border-radius: 8px;
+            padding: 22px;
+            margin: 15px 0;
+        }
+        .deep-card h3 { color: #88c0d0; margin: 0 0 12px; font-size: 1.12em; }
+        .deep-card p { line-height: 1.7; margin-bottom: 10px; }
+        .deep-card .dc-inline {
+            background: rgba(255,255,255,0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #ebcb8b;
+        }
+
+        .interview-card {
+            background: #2e3440;
+            color: #d8dee9;
+            border-radius: 8px;
+            padding: 22px;
+            margin: 15px 0;
+        }
+        .interview-card h3 { color: #a3be8c; margin: 0 0 12px; font-size: 1.12em; }
+        .interview-card p { line-height: 1.7; margin-bottom: 10px; }
+        .interview-card .ic-inline {
+            background: rgba(255,255,255,0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #ebcb8b;
+        }
+
+        .footer {
+            background: #eceff4;
+            padding: 30px;
+            text-align: center;
+            color: #4c566a;
+            border-top: 1px solid #d8dee9;
+        }
+        .footer-note {
+            background: white;
+            border: 1px solid #5e81ac;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            color: #3b4252;
+            line-height: 1.7;
+            text-align: left;
+        }
+        .footer-note h3 { margin-bottom: 10px; text-align: center; color: #5e81ac; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📦 Data Classes</h1>
+            <p>Kotlin 4.10 — весь раздел «под капотом» в одном слове</p>
+            <div class="badge">☀️ Тот самый просвет: код, что писали руками, теперь бесплатно</div>
+        </div>
+
+        <div class="content">
+
+            <div class="section">
+                <h2>🎁 Что даёт data class</h2>
+                <div class="idea-box">
+                    Всё, что ты писал вручную весь раздел, <span class="inline-code">data class</span> генерирует <strong>автоматически</strong>, на основе полей первичного конструктора:
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr><th>Метод</th><th>Что делает</th><th>Где писал руками</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td><span class="inline-code">equals()</span></td><td>сравнение по значению полей</td><td>4.8</td></tr>
+                            <tr><td><span class="inline-code">hashCode()</span></td><td>числовой отпечаток по полям</td><td>4.9</td></tr>
+                            <tr><td><span class="inline-code">toString()</span></td><td>читаемое представление</td><td>раньше</td></tr>
+                            <tr><td><span class="inline-code">copy()</span></td><td>копия с изменением любого поля</td><td>4.7</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="idea-box">
+                    Есть и другие генерируемые методы (<span class="inline-code">componentN</span> и др.) — до них дойдём позже. Само слово добавляется просто перед <span class="inline-code">class</span>:
+                </div>
+                <pre class="code-block"><span class="keyword">data class</span> <span class="type">Person</span>(
+    <span class="keyword">val</span> name: <span class="type">String</span>,
+    <span class="keyword">val</span> lastName: <span class="type">String</span>,
+    <span class="keyword">val</span> height: <span class="type">Int</span>,
+    <span class="keyword">val</span> weight: <span class="type">Int</span>,
+)
+<span class="comment">// всё! equals, hashCode, toString, copy уже есть — свои реализации удаляем</span>
+
+<span class="keyword">fun</span> <span class="function">main</span>() {
+    <span class="keyword">val</span> person1 = <span class="type">Person</span>(<span class="string">"John"</span>, <span class="string">"Smith"</span>, <span class="num">180</span>, <span class="num">90</span>)
+    <span class="keyword">val</span> person2 = <span class="type">Person</span>(<span class="string">"John"</span>, <span class="string">"Smith"</span>, <span class="num">180</span>, <span class="num">90</span>)   <span class="comment">// дубликат</span>
+    <span class="keyword">val</span> person3 = person1.<span class="function">copy</span>(name = <span class="string">"Nick"</span>)          <span class="comment">// copy сгенерирован!</span>
+    <span class="keyword">val</span> people = <span class="function">setOf</span>(person1, person2, person3)
+
+    <span class="keyword">for</span> (person <span class="keyword">in</span> people) <span class="function">println</span>(person)   <span class="comment">// в Set 2 элемента: дубликат отсеян</span>
+}                                              <span class="comment">// toString даёт читаемый вывод</span></pre>
+                <div class="idea-box">
+                    Проверка из урока: два одинаковых Person + копия с другим именем → в Set только 2 элемента (equals/hashCode работают), println выводит читаемо (toString работает), copy вызывается, хотя его никто не писал. Все четыре метода — на месте.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🧹 До и после</h2>
+                <div class="before-after">
+                    <div class="ba-box ba-before">
+                        <div class="lbl">❌ Было (руками)</div>
+                        <div class="mini">class Person(...) {
+  override fun equals(...) {...}
+  override fun hashCode() {...}
+  override fun toString() {...}
+  fun copy(...) {...}
+  // десятки строк
+}</div>
+                    </div>
+                    <div class="ba-box ba-after">
+                        <div class="lbl">✅ Стало</div>
+                        <div class="mini">data class Person(
+  val name: String,
+  val lastName: String,
+  val height: Int,
+  val weight: Int,
+)
+// одно ключевое слово</div>
+                    </div>
+                </div>
+                <div class="idea-box">
+                    💡 <strong>«Зачем тогда писали руками?»</strong> — вопрос студентов из урока. Два ответа: (1) чтобы <em>понимать</em>, как работает каждый метод — иначе data class был бы «магией», которую быстро забываешь; (2) на практике иногда всё равно нужно переопределять вручную — например, равенство по одному полю (как <span class="inline-code">User</span> по id в прошлом ДЗ) data class не сделает: он всегда берёт <strong>все</strong> поля конструктора.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>⚠️ Только поля первичного конструктора</h2>
+                <div class="warn-card">
+                    <h3>Свойства в теле класса НЕ участвуют</h3>
+                    equals, hashCode, toString, copy строятся <strong>только</strong> по полям в круглых скобках конструктора. Всё, что объявлено в теле класса, — игнорируется.
+                </div>
+                <div class="deep-card">
+                    <h3>Пример с Person</h3>
+                    <p>
+                        У <span class="dc-inline">Person</span> есть <span class="dc-inline">age</span> и <span class="dc-inline">fullName</span> — но они объявлены <strong>в теле</strong>, не в конструкторе. Значит:
+                    </p>
+                    <p>
+                        • в <span class="dc-inline">toString()</span> их не будет — в консоли age не увидишь;<br>
+                        • два объекта с одинаковыми полями конструктора, но <strong>разным age</strong> — для Set всё равно <strong>дубликаты</strong>: age не участвует в equals/hashCode, второй объект добавлен не будет.
+                    </p>
+                    <p>
+                        Это важно учитывать при проектировании: «равенство» data class определяется <strong>исключительно</strong> конструктором.
+                    </p>
+                </div>
+                <div class="idea-box">
+                    🔗 Помнишь баг из ДЗ 4.9, где <span class="inline-code">age</span> в toString печатал лишнее «спрашивать неприлично»? Data class решает это радикально: он <strong>не берёт</strong> age в toString, потому что его нет в конструкторе. Геттер с побочным эффектом больше не дёргается.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🚫 Правила data class</h2>
+                <div class="rule-card">
+                    <h3>Три ограничения — запомнить для собеседования</h3>
+                    1. <strong>Обязателен первичный конструктор со свойствами</strong> — иначе не на чем генерировать методы.<br>
+                    2. <strong>От data class нельзя наследоваться</strong> — его нельзя сделать <span class="inline-code">open</span>; абстрактный класс не может быть data class.<br>
+                    3. Следствие: <strong>родитель остаётся обычным классом</strong>, data class — только «листья» иерархии (наследники).
+                </div>
+                <div class="idea-box">
+                    Почему нельзя наследоваться: на основе полей конструктора генерируется много кода, и наследование внесло бы путаницу (чьи поля брать — свои или родительские?) и привело бы к ошибкам. Поэтому <span class="inline-code">Worker</span> и <span class="inline-code">ProductCard</span> остаются <span class="inline-code">abstract</span>, а data class — это <span class="inline-code">Director</span>, <span class="inline-code">Accountant</span>, <span class="inline-code">FoodCard</span> и т.д.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🔄 Переопределение свойств: open val → override val</h2>
+                <div class="idea-box">
+                    Проблема по шагам (как в уроке): делаем <span class="inline-code">Accountant</span> дата-классом → ошибка «конструктор обязан содержать свойства» (у нас просто параметры). Добавляем <span class="inline-code">val</span> → ошибка «свойство уже объявлено в родителе». Решение: <strong>переопределить</strong> свойства.
+                </div>
+                <pre class="code-block"><span class="comment">// РОДИТЕЛЬ — обычный abstract класс, поля open</span>
+<span class="keyword">abstract class</span> <span class="type">Worker</span>(
+    <span class="keyword">open val</span> id: <span class="type">Int</span>,
+    <span class="keyword">open val</span> name: <span class="type">String</span>,
+    <span class="keyword">open val</span> age: <span class="type">Int</span> = <span class="num">0</span>,
+    <span class="keyword">open val</span> salary: <span class="type">Int</span> = <span class="num">15000</span>,
+    <span class="keyword">val</span> position: <span class="type">Position</span>       <span class="comment">// position не переопределяем — без open</span>
+) {
+    <span class="keyword">abstract fun</span> <span class="function">work</span>()
+    <span class="keyword">open fun</span> <span class="function">printInfo</span>() { <span class="function">println</span>(<span class="keyword">this</span>) }
+}
+
+<span class="comment">// НАСЛЕДНИК — data class, поля override</span>
+<span class="keyword">data class</span> <span class="type">Director</span>(
+    <span class="keyword">override val</span> id: <span class="type">Int</span>,
+    <span class="keyword">override val</span> name: <span class="type">String</span>,
+    <span class="keyword">override val</span> age: <span class="type">Int</span> = <span class="num">0</span>,
+    <span class="keyword">override val</span> salary: <span class="type">Int</span> = <span class="num">0</span>,
+) : <span class="type">Worker</span>(id, name, age, salary, <span class="type">Position</span>.DIRECTOR), <span class="type">Supplier</span> {
+    <span class="keyword">override fun</span> <span class="function">work</span>() { <span class="function">println</span>(<span class="string">"I'm drinking coffee..."</span>) }
+    <span class="comment">// equals / hashCode / toString — сгенерированы, руками не пишем</span>
+}</pre>
+                <div class="idea-box">
+                    🔑 Новое знание урока: переопределять можно не только <strong>методы</strong>, но и <strong>свойства</strong>. Зачем: раньше конструктор наследника принимал <em>просто параметры</em> — это не свойства класса, и data class не понимал, из чего генерировать методы. <span class="inline-code">override val</span> делает их настоящими свойствами наследника — теперь есть из чего строить equals/hashCode/toString/copy.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🔧 Репозиторий: MutableList → MutableSet</h2>
+                <div class="solution-card">
+                    <h3>Объекты теперь корректно сравниваются — можно доверить дубликаты Set</h3>
+                    Коллекция создаётся через <span class="inline-code">mutableSetOf()</span>. Ручные проверки при добавлении больше не нужны: Set сам не хранит дубли. Наружу по-прежнему отдаём <span class="inline-code">toList()</span> — любую коллекцию можно преобразовать в другой тип.
+                </div>
+                <div class="warn-card">
+                    <h3>Но у Set нет доступа по индексу!</h3>
+                    Внутреннее устройство Set другое (подробности — в «Профессиональном уровне»), к элементам <strong>нельзя обращаться по индексу</strong>. Старый приём <span class="inline-code">_workers[index] = newWorker</span> через <span class="inline-code">withIndex()</span> больше не компилируется.
+                </div>
+                <pre class="code-block"><span class="keyword">fun</span> <span class="function">changeSalary</span>(id: <span class="type">Int</span>, salary: <span class="type">Int</span>) {
+    <span class="keyword">for</span> (worker <span class="keyword">in</span> _workers) {
+        <span class="keyword">if</span> (worker.id == id) {
+            <span class="keyword">val</span> newWorker = worker.<span class="function">copy</span>(salary = salary)   <span class="comment">// copy от data class</span>
+            _workers.<span class="function">remove</span>(worker)                        <span class="comment">// удалить старый</span>
+            _workers.<span class="function">add</span>(newWorker)                        <span class="comment">// добавить новый</span>
+            <span class="keyword">break</span>                                          <span class="comment">// и выйти из цикла</span>
+        }
+    }
+}
+<span class="comment">// changeAge — та же схема, меняется только параметр copy(age = age)</span></pre>
+                <div class="idea-box">
+                    Новая схема замены в Set: <strong>remove(старый) → add(новый) → break</strong>. Логика прежняя (заменить объект новой копией), механика — под Set. <span class="inline-code">withIndex()</span> и индексы ушли.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>📦 ДЗ: карточки товара → data class</h2>
+                <pre class="code-block"><span class="comment">// ProductCard — родитель, остаётся обычным классом (поля open)</span>
+
+<span class="keyword">data class</span> <span class="type">ApplianceCard</span>(
+    <span class="keyword">override val</span> name: <span class="type">String</span>,
+    <span class="keyword">override val</span> brand: <span class="type">String</span>,
+    <span class="keyword">override val</span> price: <span class="type">Int</span>,
+    <span class="keyword">val</span> wattage: <span class="type">Int</span>                                  <span class="comment">// своё поле — просто val</span>
+) : <span class="type">ProductCard</span>(name, brand, price, <span class="type">ProductType</span>.APPLIANCE)
+
+<span class="comment">// аналогично: ClothesCard(material), FoodCard(caloric), ShoeCard(size)</span>
+<span class="comment">// toString у всех удалён — генерируется сам</span>
+
+<span class="keyword">private fun</span> <span class="function">loadAllCards</span>(): <span class="type">MutableSet</span>&lt;<span class="type">ProductCard</span>&gt; {   <span class="comment">// было MutableList</span>
+    <span class="keyword">val</span> cards = <span class="function">mutableSetOf</span>&lt;<span class="type">ProductCard</span>&gt;()
+    <span class="comment">// ... остальная загрузка без изменений</span>
+}</pre>
+                <div class="idea-box">
+                    Всё по схеме урока: родитель обычный, наследники — data class с <span class="inline-code">override val</span> для общих полей и обычным <span class="inline-code">val</span> для своего (wattage/material/caloric/size). Коллекция — <span class="inline-code">MutableSet</span>, ручных проверок не нужно.
+                    <br><br>
+                    🖨️ Мелочь из урока: если карточки печатаются в одну строку — в <span class="inline-code">printInfo</span> замени <span class="inline-code">print(this)</span> на <span class="inline-code">println(this)</span>, чтобы после каждого объекта был перенос строки.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>📊 Что важно из урока</h2>
+                <div class="key-points">
+                    <ul>
+                        <li><span class="inline-code">data class</span> генерирует equals, hashCode, toString, copy автоматически</li>
+                        <li>Всё — по полям <strong>первичного конструктора</strong>; свойства тела класса игнорируются</li>
+                        <li>Обязателен первичный конструктор со свойствами</li>
+                        <li>Нельзя наследоваться от data class, нельзя <span class="inline-code">open</span>/<span class="inline-code">abstract</span></li>
+                        <li>Родитель — обычный класс, data class — только наследники</li>
+                        <li>Свойства тоже переопределяются: <span class="inline-code">open val</span> в родителе → <span class="inline-code">override val</span> в наследнике</li>
+                        <li>У Set нет индексов → замена элемента: remove + add + break</li>
+                        <li>Data class — для сущностей-данных: работники, карточки, модели</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🎤 Вопрос с собеседования</h2>
+                <div class="interview-card">
+                    <h3>«Чем data class отличается от обычного класса?»</h3>
+                    <p>
+                        Data class автоматически генерирует <span class="ic-inline">equals</span>, <span class="ic-inline">hashCode</span>, <span class="ic-inline">toString</span>, <span class="ic-inline">copy</span> (и <span class="ic-inline">componentN</span>) на основе полей первичного конструктора. Обычный класс наследует реализации из <span class="ic-inline">Any</span> (сравнение по ссылке, нечитаемый toString).
+                    </p>
+                    <p>
+                        <strong>Ограничения:</strong> обязателен первичный конструктор со свойствами; нельзя <span class="ic-inline">open</span>/<span class="ic-inline">abstract</span>; наследоваться от него нельзя; поля тела класса в генерации не участвуют.
+                    </p>
+                    <p>
+                        <strong>Когда НЕ подходит:</strong> если нужно нестандартное равенство (по одному полю id, как User/Account из 4.9) — data class всегда берёт все поля конструктора, придётся переопределять вручную. Вот зачем это умение остаётся нужным.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="footer">
+            <h2 style="color: #3b4252;">🏁 Итог</h2>
+            <div class="footer-note">
+                <h3>Просвет, к которому шёл весь раздел</h3>
+                Помнишь разговор про «дальше будет легче»? Вот это оно. Весь раздел ты писал equals, hashCode, toString, copy руками — теперь одно слово <span class="inline-code">data</span> делает это за тебя.
+                <br><br>
+                И это было не зря: именно потому, что ты писал их сам, ты <strong>точно знаешь</strong>, что генерирует data class, почему только по конструктору и почему от него нельзя наследоваться. Для тебя это не магия, а понятный инструмент на понятном фундаменте. Самая тяжёлая часть раздела 4 — позади.
+            </div>
+            <p style="margin-top: 20px; color: #88909e;">Kotlin 4.10 | Data Classes | 2026</p>
+        </div>
+    </div>
+</body>
+</html>

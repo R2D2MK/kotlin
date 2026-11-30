@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kotlin 4.5 — Singleton Object</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #e8eaed;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 920px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #434c5e 0%, #5e81ac 100%);
+            color: #eceff4;
+            padding: 38px 30px;
+            text-align: center;
+        }
+        .header h1 { font-size: 2.0em; margin-bottom: 10px; }
+        .header p { font-size: 1.1em; opacity: 0.85; }
+        .header .badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.18);
+            border: 1px solid rgba(255,255,255,0.4);
+            padding: 6px 16px;
+            border-radius: 20px;
+            margin-top: 14px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .content { padding: 40px 30px; }
+        .section { margin-bottom: 35px; }
+
+        .section h2 {
+            color: #3b4252;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #88c0d0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section h3 { color: #5e81ac; font-size: 1.12em; margin: 18px 0 10px; }
+
+        .idea-box {
+            background: #eceff4;
+            border-left: 4px solid #5e81ac;
+            padding: 18px;
+            margin: 15px 0;
+            border-radius: 4px;
+            color: #2e3440;
+            line-height: 1.6;
+        }
+
+        .code-block {
+            background: #2b2b2b;
+            color: #a9b7c6;
+            padding: 22px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
+            font-size: 0.88em;
+            line-height: 1.6;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3);
+            white-space: pre;
+            tab-size: 4;
+        }
+        .code-block .keyword { color: #cc7832; font-weight: bold; }
+        .code-block .string { color: #6a8759; }
+        .code-block .comment { color: #808080; font-style: italic; }
+        .code-block .function { color: #ffc66d; }
+        .code-block .type { color: #a9b7c6; }
+        .code-block .num { color: #6897bb; }
+
+        .inline-code {
+            background: #e5e9f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #bf616a;
+            font-size: 0.9em;
+        }
+
+        .problem-card {
+            background: #f7eef0;
+            border: 1px solid #bf616a;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .problem-card h3 { color: #bf616a; margin: 0 0 8px; }
+
+        .solution-card {
+            background: #edf3ed;
+            border: 1px solid #a3be8c;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .solution-card h3 { color: #5a7a4f; margin: 0 0 8px; }
+
+        .analogy-card {
+            background: #f7f3e8;
+            border: 1px solid #d0a850;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .analogy-card h3 { color: #a07d2c; margin: 0 0 8px; }
+
+        .compare-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin: 15px 0;
+        }
+        @media (max-width: 600px) { .compare-grid { grid-template-columns: 1fr; } }
+        .bad-box { background: #f7eef0; border: 1px solid #bf616a; border-radius: 8px; padding: 15px; }
+        .bad-box .label { color: #bf616a; font-weight: bold; margin-bottom: 8px; }
+        .good-box { background: #edf3ed; border: 1px solid #a3be8c; border-radius: 8px; padding: 15px; }
+        .good-box .label { color: #5a7a4f; font-weight: bold; margin-bottom: 8px; }
+
+        .table-wrapper { overflow-x: auto; margin: 20px 0; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+        }
+        table th {
+            background: #4c566a;
+            color: #eceff4;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        table td { padding: 12px; border-bottom: 1px solid #e5e9f0; vertical-align: top; }
+        table tr:hover { background: #f5f7fa; }
+
+        .key-points {
+            background: #eceff4;
+            border-left: 4px solid #5e81ac;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .key-points h3 { color: #3b4252; margin-bottom: 12px; margin-top: 0; }
+        .key-points ul { list-style: none; padding-left: 0; }
+        .key-points li {
+            padding: 8px 0;
+            padding-left: 28px;
+            position: relative;
+            color: #2e3440;
+            line-height: 1.5;
+        }
+        .key-points li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #5e81ac;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .deep-card {
+            background: #313845;
+            color: #d8dee9;
+            border-radius: 8px;
+            padding: 22px;
+            margin: 15px 0;
+        }
+        .deep-card h3 { color: #88c0d0; margin: 0 0 12px; font-size: 1.12em; }
+        .deep-card p { line-height: 1.7; margin-bottom: 10px; }
+        .deep-card .dc-inline {
+            background: rgba(255,255,255,0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #ebcb8b;
+        }
+
+        .interview-card {
+            background: #2e3440;
+            color: #d8dee9;
+            border-radius: 8px;
+            padding: 22px;
+            margin: 15px 0;
+        }
+        .interview-card h3 { color: #a3be8c; margin: 0 0 12px; font-size: 1.12em; }
+        .interview-card p { line-height: 1.7; margin-bottom: 10px; }
+        .interview-card .ic-inline {
+            background: rgba(255,255,255,0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #ebcb8b;
+        }
+
+        .footer {
+            background: #eceff4;
+            padding: 30px;
+            text-align: center;
+            color: #4c566a;
+            border-top: 1px solid #d8dee9;
+        }
+        .footer-note {
+            background: white;
+            border: 1px solid #5e81ac;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            color: #3b4252;
+            line-height: 1.7;
+            text-align: left;
+        }
+        .footer-note h3 { margin-bottom: 10px; text-align: center; color: #5e81ac; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎯 Singleton Object</h1>
+            <p>Kotlin 4.5 — первый паттерн проектирования</p>
+            <div class="badge">🔧 Чинит StackOverflowError из 4.4</div>
+        </div>
+
+        <div class="content">
+
+            <!-- Напоминание проблемы -->
+            <div class="section">
+                <h2>🔙 Проблема из прошлого урока</h2>
+                <div class="problem-card">
+                    <h3>StackOverflowError — бесконечная рекурсия</h3>
+                    Репозиторий при создании грузит сотрудников → внутри создаёт бухгалтера → бухгалтер создаёт <strong>свой</strong> репозиторий → тот снова грузит сотрудников → снова бухгалтер... и так до переполнения стека.
+                    <br><br>
+                    Корень зла: <strong>для каждого бухгалтера создавался свой экземпляр репозитория.</strong>
+                </div>
+            </div>
+
+            <!-- Аналогия -->
+            <div class="section">
+                <h2>📚 Аналогия из жизни</h2>
+                <div class="analogy-card">
+                    <h3>Репозиторий = архив / библиотека</h3>
+                    Репозиторий — это место хранения и обработки данных. Представь, что это большой архив организации.
+                    <br><br>
+                    Каждому бухгалтеру нужно работать с этим архивом. Но разве разумно <strong>для каждого нового бухгалтера строить отдельный архив</strong>? Наняли бухгалтера — новый архив, ещё одного — ещё архив...
+                    <br><br>
+                    Это, во-первых, дорого. Во-вторых — опасно: в одном архиве данные изменили, а другой об этом не знает. Появляется рассинхрон, и непонятно, где правда.
+                </div>
+                <div class="idea-box">
+                    <strong>Вывод:</strong> архив должен быть <strong>один на всех</strong>. Каждый бухгалтер заходит в один и тот же репозиторий. На языке программирования это значит — репозиторий должен быть <strong>синглтоном</strong>.
+                </div>
+            </div>
+
+            <!-- Паттерны -->
+            <div class="section">
+                <h2>🧩 Что такое паттерны проектирования</h2>
+                <div class="idea-box">
+                    Разработчики по всему миру постоянно сталкиваются с одними и теми же проблемами. Когда-то каждый придумывал своё решение — одни лучше, другие хуже. В какой-то момент лучшие подходы <strong>описали и структурировали</strong> — как и когда их применять. Это и есть <strong>паттерны (шаблоны) проектирования</strong>.
+                </div>
+                <div class="idea-box">
+                    📖 В <strong>1994 году</strong> вышла культовая книга «Приёмы объектно-ориентированного проектирования. Паттерны проектирования» от четырёх авторов — её называют <strong>«Банда четырёх»</strong> (Gang of Four, GoF). В ней описано <strong>23 паттерна</strong>. Знать все не нужно, но часть используется постоянно — их знать обязательно. Читать книгу сейчас рано (многое будет непонятно), но позже — стоит.
+                </div>
+            </div>
+
+            <!-- Singleton суть -->
+            <div class="section">
+                <h2>🎯 Паттерн Singleton (одиночка)</h2>
+                <div class="idea-box">
+                    <strong>Singleton</strong> (рус. «одиночка», но чаще не переводят) — паттерн, который проектирует класс так, что во всей программе может существовать <strong>только один экземпляр</strong> этого класса. Создать больше — невозможно.
+                    <br><br>
+                    Это ровно наш случай: нужно, чтобы кто бы ни обращался к репозиторию, все работали с <strong>одним и тем же объектом</strong>.
+                </div>
+            </div>
+
+            <!-- Реализация object -->
+            <div class="section">
+                <h2>✨ Реализация в Kotlin — одно слово</h2>
+                <div class="solution-card">
+                    <h3>class → object</h3>
+                    Если у класса <strong>нет конструктора</strong>, вместо ключевого слова <span class="inline-code">class</span> пишем <span class="inline-code">object</span>. Это самая простая реализация синглтона.
+                </div>
+                <div class="compare-grid">
+                    <div class="bad-box">
+                        <div class="label">❌ Было (class + new экземпляры)</div>
+                        <div class="inline-code">class WorkersRepository { ... }<br><br>val repo = WorkersRepository()<br><span style="color:#999">// каждый раз новый объект</span></div>
+                    </div>
+                    <div class="good-box">
+                        <div class="label">✅ Стало (object = один экземпляр)</div>
+                        <div class="inline-code">object WorkersRepository { ... }<br><br>val repo = WorkersRepository<br><span style="color:#999">// тот же самый, без скобок</span></div>
+                    </div>
+                </div>
+
+                <div class="deep-card">
+                    <h3>Что значит object под капотом</h3>
+                    <p>
+                        <span class="dc-inline">object WorkersRepository</span> означает: есть класс <span class="dc-inline">WorkersRepository</span>, и у него есть <strong>ровно один</strong> экземпляр с тем же именем.
+                    </p>
+                    <p>
+                        То есть <span class="dc-inline">WorkersRepository</span> — это <strong>одновременно и класс, и его единственный объект</strong>. Поэтому конструктор вызывать не нужно (и нельзя): обращаемся прямо по имени — <span class="dc-inline">WorkersRepository</span>, <strong>без скобок</strong>.
+                    </p>
+                    <p>
+                        Создать второй экземпляр невозможно — язык не даст. Вся «магия» паттерна спрятана под капотом разработчиками Kotlin. В Java одним словом не обойтись — там пришлось бы писать полную реализацию из «Банды четырёх» (её разберём позже).
+                    </p>
+                </div>
+            </div>
+
+            <!-- Проверка через логирование -->
+            <div class="section">
+                <h2>🔍 Как убедились, что экземпляр один (логирование)</h2>
+                <div class="idea-box">
+                    В начало <span class="inline-code">loadAllEmployees()</span> добавили <span class="inline-code">println("Loading all employees")</span>, а перед созданием бухгалтера — <span class="inline-code">println("Creating accountant")</span>. Запустили и увидели, что <strong>«Loading all employees» вывелось всего один раз</strong> — значит, репозиторий создался единожды, рекурсии больше нет.
+                </div>
+                <pre class="code-block"><span class="keyword">object</span> <span class="type">WorkersRepository</span> {
+    <span class="keyword">private</span> <span class="keyword">fun</span> <span class="function">loadAllEmployees</span>(): <span class="type">MutableList</span>&lt;<span class="type">Worker</span>&gt; {
+        <span class="function">println</span>(<span class="string">"Loading all employees"</span>)   <span class="comment">// лог: вызвалось 1 раз</span>
+        <span class="comment">// ...</span>
+    }
+}</pre>
+                <div class="idea-box">
+                    📝 Кстати, такой приём — расставлять в коде печать полезной информации, чтобы потом читать в консоли, — называется <strong>логирование</strong>. Очень популярный способ отслеживать работу программы и искать ошибки. Подробнее — дальше по курсу.
+                </div>
+            </div>
+
+            <!-- main упростился -->
+            <div class="section">
+                <h2>🎬 main стал чище</h2>
+                <div class="idea-box">
+                    Раз репозиторий теперь синглтон и доступен отовсюду, в <span class="inline-code">main</span> больше не нужно вручную создавать бухгалтера — обращаемся к репозиторию напрямую:
+                </div>
+                <pre class="code-block"><span class="keyword">fun</span> <span class="function">main</span>() {
+    <span class="keyword">val</span> repository = <span class="type">WorkersRepository</span>          <span class="comment">// без скобок — это object</span>
+    <span class="function">println</span>(<span class="string">"Creating accountant"</span>)
+    <span class="keyword">val</span> workers = repository.workers
+    <span class="keyword">for</span> (worker <span class="keyword">in</span> workers) {
+        worker.<span class="function">work</span>()                          <span class="comment">// каждый сотрудник работает по-своему (полиморфизм)</span>
+    }
+}</pre>
+                <div class="idea-box">
+                    Программа наконец работает: загружаются сотрудники → директор пьёт кофе, бухгалтер работает, секретарь отвечает на звонки, консультант обслуживает клиентов. Каждый класс обращается к <strong>одному и тому же</strong> репозиторию.
+                </div>
+            </div>
+
+            <!-- ДЗ -->
+            <div class="section">
+                <h2>📦 ДЗ: второй репозиторий тоже Singleton</h2>
+                <pre class="code-block"><span class="keyword">object</span> <span class="type">ProductCardRepository</span> {   <span class="comment">// class → object</span>
+    <span class="comment">// ...</span>
+}
+
+<span class="comment">// обращение — по имени, без конструктора:</span>
+<span class="keyword">private</span> <span class="keyword">val</span> productCardRepository = <span class="type">ProductCardRepository</span></pre>
+                <div class="idea-box">
+                    Задача простая: меняем <span class="inline-code">class</span> на <span class="inline-code">object</span> и обращаемся к нему по имени. Теперь оба репозитория — синглтоны, данные во всей программе едины.
+                </div>
+            </div>
+
+            <!-- Ограничение -->
+            <div class="section">
+                <h2>⚠️ Важное ограничение</h2>
+                <div class="problem-card">
+                    <h3>object нельзя, если нужен конструктор с параметрами</h3>
+                    Простая реализация через <span class="inline-code">object</span> работает <strong>только если у класса нет конструктора</strong>. Если конструктор должен принимать параметры — будет ошибка «конструкторы не разрешены в object».
+                    <br><br>
+                    В таком случае нужна полноценная реализация Singleton из «Банды четырёх» — её разберём дальше в курсе.
+                </div>
+            </div>
+
+            <!-- Итог -->
+            <div class="section">
+                <h2>📊 Что важно из урока</h2>
+                <div class="key-points">
+                    <ul>
+                        <li><strong>Паттерны</strong> — проверенные подходы к типовым задачам (книга GoF, 23 паттерна)</li>
+                        <li><strong>Singleton</strong> — гарантирует ровно один экземпляр класса на программу</li>
+                        <li>В Kotlin: <span class="inline-code">class</span> → <span class="inline-code">object</span> = простейший синглтон</li>
+                        <li><span class="inline-code">object</span> — это и класс, и его единственный объект сразу</li>
+                        <li>Обращаемся по имени, <strong>без конструктора и скобок</strong></li>
+                        <li>Работает только если у класса нет конструктора с параметрами</li>
+                        <li>Репозиторий — классический пример: данные должны быть едины во всей программе</li>
+                        <li><strong>Логирование</strong> — печать в консоль для отслеживания работы программы</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Собеседование -->
+            <div class="section">
+                <h2>🎤 Вопрос с собеседования</h2>
+                <div class="interview-card">
+                    <h3>«Что такое Singleton и когда его применять?»</h3>
+                    <p>
+                        Singleton — паттерн, гарантирующий, что у класса <strong>ровно один экземпляр</strong> на всю программу, с единой точкой доступа к нему.
+                    </p>
+                    <p>
+                        <strong>Когда нужен:</strong> когда несколько частей программы должны работать с одним и тем же состоянием/данными — репозитории, кэш, конфигурация, логгер, пул соединений. Если бы экземпляров было несколько, данные могли бы разойтись.
+                    </p>
+                    <p>
+                        <strong>В Kotlin</strong> простейшая реализация — ключевое слово <span class="ic-inline">object</span> (работает без конструктора с параметрами). Более гибкие варианты — позже в курсе.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="footer">
+            <h2 style="color: #3b4252;">🏁 Итог</h2>
+            <div class="footer-note">
+                <h3>Первый паттерн в копилке</h3>
+                Раздел паттернов начался с Singleton — и не случайно: он решил <strong>конкретную боль</strong> из прошлого урока (бесконечную рекурсию). Один <span class="inline-code">object</span> вместо <span class="inline-code">class</span> — и проблема исчезла, программа заработала.
+                <br><br>
+                Главная мысль не в синтаксисе (он минимальный), а в идее: <strong>иногда правильно, чтобы объект был ровно один.</strong> Репозиторий, конфиг, логгер — всё это про единый источник правды. Это первый из паттернов, которые ты будешь встречать на практике постоянно.
+            </div>
+            <p style="margin-top: 20px; color: #88909e;">Kotlin 4.5 | Singleton Object | паттерн из GoF | 2026</p>
+        </div>
+    </div>
+</body>
+</html>

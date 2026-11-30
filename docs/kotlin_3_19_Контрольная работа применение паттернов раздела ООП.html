@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kotlin 3.19 — Контрольная работа: Управление персоналом</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #e8eaed;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 920px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.18);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #3b4252 0%, #4c566a 50%, #5e81ac 100%);
+            color: #eceff4;
+            padding: 38px 30px;
+            text-align: center;
+        }
+        .header h1 { font-size: 2.0em; margin-bottom: 10px; }
+        .header p { font-size: 1.1em; opacity: 0.9; }
+        .header .badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.4);
+            padding: 6px 16px;
+            border-radius: 20px;
+            margin-top: 14px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+        .content { padding: 40px 30px; }
+        .section { margin-bottom: 32px; }
+        .section h2 {
+            color: #3b4252;
+            font-size: 1.4em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #88c0d0;
+        }
+        .section h3 { color: #5e81ac; font-size: 1.08em; margin: 20px 0 10px; }
+        .idea-box {
+            background: #eceff4;
+            border-left: 4px solid #5e81ac;
+            padding: 18px;
+            margin: 15px 0;
+            border-radius: 4px;
+            color: #2e3440;
+            line-height: 1.6;
+        }
+
+        /* Единый стиль кода — для ВСЕХ блоков */
+        .code-block {
+            background: #2b2b2b;
+            color: #a9b7c6;
+            padding: 22px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'JetBrains Mono', 'Consolas', monospace;
+            font-size: 0.87em;
+            line-height: 1.6;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.3);
+            white-space: pre;
+            tab-size: 4;
+        }
+        .code-block .keyword  { color: #cc7832; font-weight: bold; }
+        .code-block .string   { color: #6a8759; }
+        .code-block .comment  { color: #808080; font-style: italic; }
+        .code-block .function { color: #ffc66d; }
+        .code-block .type     { color: #a9b7c6; }
+        .code-block .num      { color: #6897bb; }
+
+        .inline-code {
+            background: #e5e9f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #bf616a;
+            font-size: 0.9em;
+        }
+
+        /* before-after — одинаковый pre в обоих колонках */
+        .before-after {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin: 15px 0;
+        }
+        @media (max-width: 640px) { .before-after { grid-template-columns: 1fr; } }
+        .ba-box { border-radius: 8px; overflow: hidden; }
+        .ba-label {
+            padding: 10px 14px;
+            font-weight: 600;
+            font-size: 0.88em;
+        }
+        .ba-before .ba-label { background: #f7eef0; color: #bf616a; border-bottom: 1px solid #bf616a; }
+        .ba-after  .ba-label { background: #edf3ed; color: #5a7a4f; border-bottom: 1px solid #a3be8c; }
+        .ba-before { border: 1px solid #bf616a; }
+        .ba-after  { border: 1px solid #a3be8c; }
+        /* pre внутри ba-box использует тот же стиль что code-block */
+        .ba-box pre {
+            background: #2b2b2b;
+            color: #a9b7c6;
+            padding: 16px;
+            margin: 0;
+            font-family: 'JetBrains Mono', 'Consolas', monospace;
+            font-size: 0.84em;
+            line-height: 1.6;
+            white-space: pre;
+            tab-size: 4;
+            overflow-x: auto;
+        }
+        .ba-box pre .keyword  { color: #cc7832; font-weight: bold; }
+        .ba-box pre .comment  { color: #808080; font-style: italic; }
+        .ba-box pre .function { color: #ffc66d; }
+        .ba-box pre .string   { color: #6a8759; }
+
+        .warn-card {
+            background: #f7eef0;
+            border: 1px solid #bf616a;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .warn-card h3 { color: #bf616a; margin: 0 0 10px; }
+        .safe-card {
+            background: #edf3ed;
+            border: 1px solid #a3be8c;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .safe-card h3 { color: #5a7a4f; margin: 0 0 10px; }
+        .info-card {
+            background: #f7f3e8;
+            border: 1px solid #d0a850;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .info-card h3 { color: #a07d2c; margin: 0 0 8px; }
+        .deep-card {
+            background: #313845;
+            color: #d8dee9;
+            border-radius: 8px;
+            padding: 22px;
+            margin: 15px 0;
+        }
+        .deep-card h3 { color: #88c0d0; margin: 0 0 12px; }
+        .deep-card p { line-height: 1.7; margin-bottom: 10px; }
+        .deep-card .dc-inline {
+            background: rgba(255,255,255,0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #ebcb8b;
+        }
+        .flow-steps { margin: 15px 0; }
+        .flow-step {
+            display: flex;
+            gap: 14px;
+            align-items: flex-start;
+            padding: 12px 0;
+            border-bottom: 1px solid #e5e9f0;
+        }
+        .flow-step:last-child { border-bottom: none; }
+        .step-num {
+            min-width: 32px;
+            height: 32px;
+            background: #5e81ac;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.9em;
+            flex-shrink: 0;
+        }
+        .step-content { flex: 1; color: #2e3440; line-height: 1.6; padding-top: 4px; }
+        .step-content strong { color: #3b4252; }
+        .table-wrapper { overflow-x: auto; margin: 20px 0; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+        }
+        table th {
+            background: #4c566a;
+            color: #eceff4;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        table td { padding: 12px; border-bottom: 1px solid #e5e9f0; vertical-align: top; line-height: 1.5; }
+        table tr:hover { background: #f5f7fa; }
+        table .mono { font-family: 'Consolas', monospace; color: #bf616a; }
+        .key-points {
+            background: #eceff4;
+            border-left: 4px solid #5e81ac;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .key-points h3 { color: #3b4252; margin-bottom: 12px; margin-top: 0; }
+        .key-points ul { list-style: none; padding-left: 0; }
+        .key-points li {
+            padding: 8px 0;
+            padding-left: 28px;
+            position: relative;
+            color: #2e3440;
+            line-height: 1.5;
+        }
+        .key-points li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #5e81ac;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        .footer {
+            background: #eceff4;
+            padding: 30px;
+            text-align: center;
+            color: #4c566a;
+            border-top: 1px solid #d8dee9;
+        }
+        .footer-note {
+            background: white;
+            border: 1px solid #5e81ac;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            color: #3b4252;
+            line-height: 1.7;
+            text-align: left;
+        }
+        .footer-note h3 { margin-bottom: 10px; text-align: center; color: #5e81ac; }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <div class="header">
+        <h1>👔 Управление персоналом</h1>
+        <p>Kotlin 3.19 — Контрольная работа: применение паттернов раздела 3</p>
+        <div class="badge">🎓 Финал раздела 3 — ООП</div>
+    </div>
+
+    <div class="content">
+
+        <!-- АРХИТЕКТУРА -->
+        <div class="section">
+            <h2>🏗️ Архитектура решения</h2>
+            <div class="idea-box">
+                Контрольная работа — применение тех же паттернов, что использовались для товаров, но теперь для сотрудников. <span class="inline-code">ProductCard</span> → <span class="inline-code">EmployeeCard</span>, <span class="inline-code">ProductType</span> → <span class="inline-code">EmployeeType</span>. Три операции: нанять, уволить, показать всех.
+            </div>
+
+            <h3>EmployeeType — enum должностей</h3>
+            <pre class="code-block"><span class="keyword">enum class</span> <span class="type">EmployeeType</span>(<span class="keyword">val</span> title: <span class="type">String</span>) {
+    DIRECTOR(<span class="string">"Director"</span>),
+    ACCOUNTANT(<span class="string">"Accountant"</span>),
+    ASSISTANT(<span class="string">"Assistant"</span>),
+    CONSULTANT(<span class="string">"Consultant"</span>),
+}</pre>
+            <div class="info-card">
+                <h3>💡 Зачем enum, а не строка</h3>
+                Если хранить должность как <span class="inline-code">String</span> — ничто не мешает написать <span class="inline-code">"Drector"</span> с опечаткой. Enum — фиксированный набор значений: компилятор предупредит, если написал несуществующую должность. А в <span class="inline-code">when</span> по enum компилятор требует обработать все варианты.
+            </div>
+
+            <h3>EmployeeCard — карточка сотрудника</h3>
+            <pre class="code-block"><span class="keyword">open class</span> <span class="type">EmployeeCard</span>(
+    <span class="keyword">open val</span> name: <span class="type">String</span>,
+    <span class="keyword">open val</span> age: <span class="type">Int</span>,
+    <span class="keyword">open val</span> id: <span class="type">Int</span>,
+    <span class="keyword">open val</span> jobTitle: <span class="type">String</span>,
+) {
+    <span class="keyword">open fun</span> <span class="function">printInfo</span>() {
+        <span class="function">println</span>(<span class="string">"Name: $name  Age: $age  ID: $id  Job Title: $jobTitle"</span>)
+    }
+}</pre>
+        </div>
+
+        <!-- ТРИ ФУНКЦИИ -->
+        <div class="section">
+            <h2>🔧 Три основные функции</h2>
+
+            <h3>📝 registerNewEmployee() — нанять</h3>
+            <div class="flow-steps">
+                <div class="flow-step">
+                    <div class="step-num">1</div>
+                    <div class="step-content"><strong>Показать меню должностей</strong> — через <span class="inline-code">EmployeeType.entries</span> + <span class="inline-code">withIndex()</span></div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-num">2</div>
+                    <div class="step-content"><strong>Прочитать данные</strong> — id, имя, возраст через <span class="inline-code">readln()</span></div>
+                </div>
+                <div class="flow-step">
+                    <div class="step-num">3</div>
+                    <div class="step-content"><strong>Создать EmployeeCard</strong> и сохранить в файл</div>
+                </div>
+            </div>
+            <pre class="code-block"><span class="keyword">fun</span> <span class="function">registerNewEmployee</span>() {
+    <span class="keyword">val</span> employeeTypes = <span class="type">EmployeeType</span>.entries
+
+    <span class="comment">// 1. Меню должностей</span>
+    <span class="keyword">for</span> ((index, type) <span class="keyword">in</span> employeeTypes.<span class="function">withIndex</span>()) {
+        <span class="function">println</span>(<span class="string">"$index - ${type.title}"</span>)
+    }
+    <span class="keyword">val</span> employeeType = employeeTypes[<span class="function">readln</span>().<span class="function">toInt</span>()]
+
+    <span class="comment">// 2. Данные сотрудника</span>
+    <span class="keyword">val</span> id    = <span class="function">readln</span>().<span class="function">toInt</span>()
+    <span class="keyword">val</span> name  = <span class="function">readln</span>()
+    <span class="keyword">val</span> age   = <span class="function">readln</span>().<span class="function">toInt</span>()
+
+    <span class="comment">// 3. Создаём и сохраняем</span>
+    <span class="keyword">val</span> card = <span class="type">EmployeeCard</span>(name, age, id, employeeType.title)
+    <span class="function">saveEmployeeCardToFile</span>(card)
+}</pre>
+
+            <h3>🗑️ fireEmployee() — уволить</h3>
+            <pre class="code-block"><span class="keyword">fun</span> <span class="function">fireEmployee</span>() {
+    <span class="keyword">val</span> cards = <span class="function">loadAllCardsEmployees</span>()
+    <span class="keyword">val</span> id = <span class="function">readln</span>().<span class="function">toInt</span>()
+
+    <span class="keyword">for</span> (card <span class="keyword">in</span> cards.<span class="function">toList</span>()) {    <span class="comment">// итерируем по копии</span>
+        <span class="keyword">if</span> (card.id == id) {
+            cards.<span class="function">remove</span>(card)           <span class="comment">// удаляем из оригинала</span>
+            <span class="keyword">break</span>
+        }
+    }
+
+    <span class="comment">// Паттерн "очистка и перезапись"</span>
+    fileEmployee.<span class="function">writeText</span>(<span class="string">""</span>)           <span class="comment">// очищаем файл</span>
+    <span class="keyword">for</span> (card <span class="keyword">in</span> cards) {
+        <span class="function">saveEmployeeCardToFile</span>(card)     <span class="comment">// пишем оставшихся</span>
+    }
+}</pre>
+
+            <h3>👥 showAllEmployees() — показать всех</h3>
+            <pre class="code-block"><span class="keyword">fun</span> <span class="function">showAllEmployees</span>() {
+    <span class="keyword">val</span> cards = <span class="function">loadAllCardsEmployees</span>()
+    <span class="keyword">if</span> (cards.<span class="function">isEmpty</span>()) {
+        <span class="function">println</span>(<span class="string">"Нет сотрудников"</span>)
+        <span class="keyword">return</span>
+    }
+    <span class="keyword">for</span> (card <span class="keyword">in</span> cards) {
+        card.<span class="function">printInfo</span>()
+    }
+}</pre>
+        </div>
+
+        <!-- СЕРИАЛИЗАЦИЯ -->
+        <div class="section">
+            <h2>💾 Сериализация и десериализация</h2>
+            <div class="idea-box">
+                Формат строки в файле: <span class="inline-code">Name%Age%ID%JobTitle\n</span> — поля через <span class="inline-code">%</span>, строки через <span class="inline-code">\n</span>. Важно: <strong>без</strong> <span class="inline-code">%</span> в конце строки — иначе при чтении появляется лишний пустой элемент.
+            </div>
+
+            <h3>Запись в файл</h3>
+            <pre class="code-block"><span class="keyword">fun</span> <span class="function">saveEmployeeCardToFile</span>(card: <span class="type">EmployeeCard</span>) {
+    <span class="comment">// формат: Name%Age%ID%JobTitle\n  (% в конце НЕТ)</span>
+    fileEmployee.<span class="function">appendText</span>(
+        <span class="string">"${card.name}%${card.age}%${card.id}%${card.jobTitle}\n"</span>
+    )
+}</pre>
+
+            <h3>Чтение из файла</h3>
+            <pre class="code-block"><span class="keyword">fun</span> <span class="function">loadAllCardsEmployees</span>(): <span class="type">MutableList</span>&lt;<span class="type">EmployeeCard</span>&gt; {
+    <span class="keyword">val</span> cards   = <span class="function">mutableListOf</span>&lt;<span class="type">EmployeeCard</span>&gt;()
+    <span class="keyword">val</span> content = fileEmployee.<span class="function">readText</span>().<span class="function">trim</span>()
+    <span class="keyword">if</span> (content.<span class="function">isEmpty</span>()) <span class="keyword">return</span> cards
+
+    <span class="keyword">for</span> (line <span class="keyword">in</span> content.<span class="function">split</span>(<span class="string">"\n"</span>)) {
+        <span class="keyword">val</span> props    = line.<span class="function">split</span>(<span class="string">"%"</span>)
+        <span class="keyword">val</span> name     = props[<span class="num">0</span>]
+        <span class="keyword">val</span> age      = props[<span class="num">1</span>].<span class="function">toInt</span>()
+        <span class="keyword">val</span> id       = props[<span class="num">2</span>].<span class="function">toInt</span>()
+        <span class="keyword">val</span> jobTitle = props[<span class="num">3</span>]
+        cards.<span class="function">add</span>(<span class="type">EmployeeCard</span>(name, age, id, jobTitle))
+    }
+    <span class="keyword">return</span> cards
+}</pre>
+        </div>
+
+        <!-- БАГИ -->
+        <div class="section">
+            <h2>🐛 Ошибки и как были решены</h2>
+
+            <div class="warn-card">
+                <h3>❌ Баг 1: пустой jobTitle при загрузке</h3>
+                В файле строка выглядела так: <span class="inline-code">Maxim%33%0%Director%</span> — с лишним <span class="inline-code">%</span> в конце.<br><br>
+                <span class="inline-code">split("%")</span> разрезал строку и создавал лишний пустой элемент после последнего процента. В итоге <span class="inline-code">props[3]</span> = <span class="inline-code">"Director"</span>, а <span class="inline-code">props[4]</span> = <span class="inline-code">""</span> — и если где-то брали <span class="inline-code">props.last()</span>, получали пустую строку.<br><br>
+                <strong>Решение:</strong> убрать <span class="inline-code">%</span> перед <span class="inline-code">\n</span> в методе сохранения.
+            </div>
+
+            <div class="deep-card">
+                <h3>Почему split() создаёт лишний элемент</h3>
+                <p>
+                    <span class="dc-inline">"A%B%C%".split("%")</span> → <span class="dc-inline">["A", "B", "C", ""]</span> — четыре элемента, последний пустой.<br>
+                    <span class="dc-inline">"A%B%C".split("%")</span>  → <span class="dc-inline">["A", "B", "C"]</span> — три элемента, всё чисто.
+                </p>
+                <p>
+                    <span class="dc-inline">split()</span> создаёт элемент между каждой парой разделителей. Разделитель в конце → элемент между ним и «концом строки» → пустая строка. Правило: <strong>никогда не ставить разделитель в конце записи</strong>.
+                </p>
+            </div>
+
+            <div class="warn-card">
+                <h3>❌ Баг 2: очищался не тот файл</h3>
+                В <span class="inline-code">fireEmployee()</span> было написано <span class="inline-code">file.writeText("")</span> вместо <span class="inline-code">fileEmployee.writeText("")</span>. Файл с товарами стирался вместо файла с сотрудниками.<br><br>
+                <strong>Решение:</strong> всегда явно указывать нужную переменную файла. Если переменных несколько — давать понятные имена: <span class="inline-code">fileEmployees</span>, <span class="inline-code">fileProducts</span>.
+            </div>
+        </div>
+
+        <!-- ПАТТЕРН УДАЛЕНИЯ -->
+        <div class="section">
+            <h2>🗑️ Паттерн безопасного удаления</h2>
+            <div class="before-after">
+                <div class="ba-box ba-before">
+                    <div class="ba-label">❌ Падает — ConcurrentModificationException</div>
+                    <pre><span class="keyword">for</span> (card <span class="keyword">in</span> cards) {
+    <span class="keyword">if</span> (card.id == id) {
+        cards.<span class="function">remove</span>(card) <span class="comment">// CRASH!</span>
+        <span class="keyword">break</span>
+    }
+}</pre>
+                </div>
+                <div class="ba-after">
+                    <div class="ba-label">✅ Безопасно — итерация по копии</div>
+                    <pre><span class="keyword">for</span> (card <span class="keyword">in</span> cards.<span class="function">toList</span>()) {
+    <span class="keyword">if</span> (card.id == id) {
+        cards.<span class="function">remove</span>(card) <span class="comment">// OK</span>
+        <span class="keyword">break</span>
+    }
+}</pre>
+                </div>
+            </div>
+
+            <h3>Паттерн «очистка и перезапись» — для удаления из файла</h3>
+            <div class="idea-box">
+                В Kotlin нет встроенного способа удалить строку из середины текстового файла. Решение — записать файл заново: очистить, потом записать всё кроме удалённого.
+            </div>
+            <div class="before-after">
+                <div class="ba-box ba-before">
+                    <div class="ba-label">❌ Удалили из памяти, но не из файла</div>
+                    <pre>cards.<span class="function">remove</span>(card)
+<span class="comment">// файл не тронут — данные вернутся</span>
+<span class="comment">// при следующей загрузке</span></pre>
+                </div>
+                <div class="ba-after">
+                    <div class="ba-label">✅ Очистить и переписать</div>
+                    <pre>cards.<span class="function">remove</span>(card)
+fileEmployee.<span class="function">writeText</span>(<span class="string">""</span>)
+<span class="keyword">for</span> (c <span class="keyword">in</span> cards) {
+    <span class="function">saveEmployeeCardToFile</span>(c)
+}</pre>
+                </div>
+            </div>
+        </div>
+
+        <!-- ПАРАЛЛЕЛИ -->
+        <div class="section">
+            <h2>🔗 Параллель: товары vs сотрудники</h2>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr><th>Товары</th><th>Сотрудники</th><th>Назначение</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td class="mono">ProductCard</td><td class="mono">EmployeeCard</td><td>данные одного объекта</td></tr>
+                        <tr><td class="mono">ProductType</td><td class="mono">EmployeeType</td><td>enum типов</td></tr>
+                        <tr><td class="mono">saveProductCardToFile()</td><td class="mono">saveEmployeeCardToFile()</td><td>сериализация</td></tr>
+                        <tr><td class="mono">loadAllCards()</td><td class="mono">loadAllCardsEmployees()</td><td>десериализация</td></tr>
+                        <tr><td class="mono">removeProductCard()</td><td class="mono">fireEmployee()</td><td>удаление</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="idea-box">
+                Это и есть DRY в действии: один раз разобравшись с паттерном для товаров, ты применил его к сотрудникам без изобретения велосипеда. В будущем это можно вынести в generic-класс или abstract-репозиторий — но на этом этапе важно понять именно паттерн.
+            </div>
+        </div>
+
+        <!-- КЛЮЧЕВЫЕ КОНЦЕПЦИИ -->
+        <div class="section">
+            <h2>📊 Ключевые концепции урока</h2>
+            <div class="key-points">
+                <ul>
+                    <li><span class="inline-code">enum class</span> с полем <span class="inline-code">title</span> — типобезопасные должности вместо строк</li>
+                    <li><span class="inline-code">EmployeeType.entries</span> — получить все значения enum в виде списка</li>
+                    <li>Формат файла: <span class="inline-code">Name%Age%ID%JobTitle\n</span> — без <span class="inline-code">%</span> в конце строки</li>
+                    <li><span class="inline-code">split("%")</span> после последнего разделителя создаёт пустой элемент — ловушка</li>
+                    <li>Нельзя удалять из коллекции во время итерации → <span class="inline-code">for (x in list.toList())</span></li>
+                    <li>Паттерн «очистка и перезапись»: <span class="inline-code">writeText("") + for { save(item) }</span></li>
+                    <li>Именовать файловые переменные явно: <span class="inline-code">fileEmployees</span> vs <span class="inline-code">file</span></li>
+                    <li>DRY: паттерн товаров → паттерн сотрудников без переизобретения</li>
+                </ul>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="footer">
+        <div class="footer-note">
+            <h3>Связь с разделом 4</h3>
+            Оба бага из этого урока — классика, с которой сталкиваются на практике. Баг с <span class="inline-code">split()</span> и лишним разделителем ты увидишь снова в любом проекте, где читаешь CSV или конфиги. Паттерн «очистка и перезапись» остался в <span class="inline-code">saveChanges()</span> на протяжении всего раздела 4. А <span class="inline-code">toList()</span> для безопасного удаления — в каждом ДЗ, где была работа с коллекциями.
+        </div>
+        <p style="margin-top: 20px; color: #88909e;">Kotlin 3.19 | Контрольная работа: Управление персоналом | Раздел 3 — ООП | 2026</p>
+    </div>
+
+</div>
+</body>
+</html>

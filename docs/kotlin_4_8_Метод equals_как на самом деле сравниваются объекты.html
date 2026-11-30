@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kotlin 4.8 — Метод equals</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #e8eaed;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 920px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #434c5e 0%, #5e81ac 100%);
+            color: #eceff4;
+            padding: 38px 30px;
+            text-align: center;
+        }
+        .header h1 { font-size: 2.0em; margin-bottom: 10px; }
+        .header p { font-size: 1.1em; opacity: 0.85; }
+        .header .badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.18);
+            border: 1px solid rgba(255,255,255,0.4);
+            padding: 6px 16px;
+            border-radius: 20px;
+            margin-top: 14px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .content { padding: 40px 30px; }
+        .section { margin-bottom: 35px; }
+
+        .section h2 {
+            color: #3b4252;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #88c0d0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section h3 { color: #5e81ac; font-size: 1.12em; margin: 18px 0 10px; }
+
+        .idea-box {
+            background: #eceff4;
+            border-left: 4px solid #5e81ac;
+            padding: 18px;
+            margin: 15px 0;
+            border-radius: 4px;
+            color: #2e3440;
+            line-height: 1.6;
+        }
+
+        .code-block {
+            background: #2b2b2b;
+            color: #a9b7c6;
+            padding: 22px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
+            font-size: 0.88em;
+            line-height: 1.6;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3);
+            white-space: pre;
+            tab-size: 4;
+        }
+        .code-block .keyword { color: #cc7832; font-weight: bold; }
+        .code-block .string { color: #6a8759; }
+        .code-block .comment { color: #808080; font-style: italic; }
+        .code-block .function { color: #ffc66d; }
+        .code-block .type { color: #a9b7c6; }
+        .code-block .num { color: #6897bb; }
+
+        .inline-code {
+            background: #e5e9f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #bf616a;
+            font-size: 0.9em;
+        }
+
+        .output-block {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 14px 16px;
+            border-radius: 8px;
+            font-family: 'JetBrains Mono', 'Consolas', monospace;
+            font-size: 0.85em;
+            line-height: 1.7;
+            margin: 12px 0;
+            white-space: pre;
+            overflow-x: auto;
+        }
+        .output-block .hl { color: #d08770; }
+
+        .problem-card {
+            background: #f7eef0;
+            border: 1px solid #bf616a;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .problem-card h3 { color: #bf616a; margin: 0 0 8px; }
+
+        .solution-card {
+            background: #edf3ed;
+            border: 1px solid #a3be8c;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .solution-card h3 { color: #5a7a4f; margin: 0 0 8px; }
+
+        .table-wrapper { overflow-x: auto; margin: 20px 0; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+        }
+        table th {
+            background: #4c566a;
+            color: #eceff4;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        table td { padding: 12px; border-bottom: 1px solid #e5e9f0; vertical-align: top; }
+        table tr:hover { background: #f5f7fa; }
+
+        .key-points {
+            background: #eceff4;
+            border-left: 4px solid #5e81ac;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .key-points h3 { color: #3b4252; margin-bottom: 12px; margin-top: 0; }
+        .key-points ul { list-style: none; padding-left: 0; }
+        .key-points li {
+            padding: 8px 0;
+            padding-left: 28px;
+            position: relative;
+            color: #2e3440;
+            line-height: 1.5;
+        }
+        .key-points li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #5e81ac;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .deep-card {
+            background: #313845;
+            color: #d8dee9;
+            border-radius: 8px;
+            padding: 22px;
+            margin: 15px 0;
+        }
+        .deep-card h3 { color: #88c0d0; margin: 0 0 12px; font-size: 1.12em; }
+        .deep-card p { line-height: 1.7; margin-bottom: 10px; }
+        .deep-card .dc-inline {
+            background: rgba(255,255,255,0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #ebcb8b;
+        }
+
+        .memory-visual {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            margin: 18px 0;
+        }
+        .mem-obj {
+            background: #eceff4;
+            border: 2px solid #5e81ac;
+            border-radius: 8px;
+            padding: 14px 18px;
+            text-align: center;
+            font-family: 'Consolas', monospace;
+            font-size: 0.9em;
+            color: #2e3440;
+        }
+        .mem-arrow { color: #88c0d0; font-size: 1.3em; }
+
+        .interview-card {
+            background: #2e3440;
+            color: #d8dee9;
+            border-radius: 8px;
+            padding: 22px;
+            margin: 15px 0;
+        }
+        .interview-card h3 { color: #a3be8c; margin: 0 0 12px; font-size: 1.12em; }
+        .interview-card p { line-height: 1.7; margin-bottom: 10px; }
+        .interview-card .ic-inline {
+            background: rgba(255,255,255,0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #ebcb8b;
+        }
+
+        .footer {
+            background: #eceff4;
+            padding: 30px;
+            text-align: center;
+            color: #4c566a;
+            border-top: 1px solid #d8dee9;
+        }
+        .footer-note {
+            background: white;
+            border: 1px solid #5e81ac;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            color: #3b4252;
+            line-height: 1.7;
+            text-align: left;
+        }
+        .footer-note h3 { margin-bottom: 10px; text-align: center; color: #5e81ac; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 Метод equals</h1>
+            <p>Kotlin 4.8 — как на самом деле сравниваются объекты</p>
+            <div class="badge">🎤 Частый вопрос на собеседовании</div>
+        </div>
+
+        <div class="content">
+
+            <div class="section">
+                <h2>🕳️ Проблема: коллекция хранит дубликаты</h2>
+                <div class="idea-box">
+                    Добавили в репозиторий второго директора с точно теми же полями, что у первого. Оба оказались в коллекции — <strong>List может хранить полностью одинаковые элементы</strong>, это его особенность (в отличие от Set, который изучим позже).
+                </div>
+                <div class="output-block">Id: 1 Name: Maxim Age: 33 Position: Director Salary: 100000
+Id: 2 Name: Ksu Age: 40 Position: Accountant Salary: 50000
+Id: 3 Name: Ren Age: 40 Position: Assistant Salary: 70000
+Id: 4 Name: David Age: 33 Position: Consultant Salary: 50000
+<span class="hl">Id: 1 Name: Maxim Age: 33 Position: Director Salary: 100000</span>   ← дубликат!</div>
+            </div>
+
+            <div class="section">
+                <h2>🩹 Первая попытка — ручная проверка</h2>
+                <pre class="code-block"><span class="keyword">fun</span> <span class="function">registerNewEmployee</span>(newWorker: <span class="type">Worker</span>) {
+    <span class="keyword">for</span> (worker <span class="keyword">in</span> _workers) {
+        <span class="keyword">if</span> (worker == newWorker) {   <span class="comment">// если уже есть такой — не добавляем</span>
+            <span class="keyword">return</span>
+        }
+    }
+    _workers.<span class="function">add</span>(newWorker)
+}</pre>
+                <div class="problem-card">
+                    <h3>Не сработало! Дубликат всё равно добавился</h3>
+                    Логика выглядит правильно. Но <span class="inline-code">worker == newWorker</span> вернул <span class="inline-code">false</span>, хотя все поля были одинаковыми. Почему?
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🔬 Что на самом деле делает ==</h2>
+                <div class="idea-box">
+                    Эксперимент: два <span class="inline-code">Int</span> со значением 100 → <span class="inline-code">a == b</span> даёт <span class="inline-code">true</span>. Логично. Но два объекта класса <span class="inline-code">Test</span> с одинаковым полем <span class="inline-code">number</span> → <span class="inline-code">a == b</span> даёт <span class="inline-code">false</span>!
+                </div>
+                <div class="deep-card">
+                    <h3>== сравнивает не поля, а ССЫЛКИ</h3>
+                    <p>
+                        По умолчанию <span class="dc-inline">==</span> проверяет, <strong>ссылаются ли обе переменные на один и тот же объект в куче</strong>. Значения полей вообще не смотрятся.
+                    </p>
+                    <p>
+                        Доказательство: <span class="dc-inline">val a = Test(5)</span>, <span class="dc-inline">val b = a</span> (не новый объект, та же ссылка!). Теперь <span class="dc-inline">a == b</span> → <span class="dc-inline">true</span>. Изменили <span class="dc-inline">b.number = 10</span> → у <span class="dc-inline">a</span> тоже стало 10, потому что это <strong>один и тот же объект</strong>, просто под двумя именами.
+                    </p>
+                    <p>
+                        А когда создаём <strong>два разных</strong> объекта с одинаковыми полями через <span class="dc-inline">Test(5)</span> и <span class="dc-inline">Test(5)</span> — это два разных места в куче. Ссылки разные → <span class="dc-inline">==</span> даёт <span class="dc-inline">false</span>, даже если содержимое идентично.
+                    </p>
+                </div>
+                <div class="memory-visual">
+                    <div class="mem-obj">val a</div>
+                    <div class="mem-arrow">↘</div>
+                    <div class="mem-obj" style="border-color:#bf616a;">Object #1<br><small>number: 5</small></div>
+                    <div class="mem-arrow">↙</div>
+                    <div class="mem-obj">val b</div>
+                </div>
+                <div class="idea-box">
+                    Если бы <span class="inline-code">a</span> и <span class="inline-code">b</span> указывали на <strong>разные</strong> объекты #1 и #2 (даже с одинаковым number) — <span class="inline-code">a == b</span> дало бы <span class="inline-code">false</span>. Именно так и произошло с двумя «одинаковыми» директорами.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🧬 Класс Any — источник поведения</h2>
+                <div class="idea-box">
+                    <span class="inline-code">Any</span> — родительский класс для всех классов в Kotlin. В нём три метода: <span class="inline-code">toString()</span> (уже знаком), <span class="inline-code">equals()</span> и <span class="inline-code">hashCode()</span> (следующий урок).
+                </div>
+                <pre class="code-block"><span class="keyword">open</span> <span class="keyword">fun</span> <span class="function">equals</span>(other: <span class="type">Any</span>?): <span class="type">Boolean</span>   <span class="comment">// объявление в Any (упрощённо)</span></pre>
+                <div class="idea-box">
+                    🔑 <strong>Ключевая связь:</strong> запись <span class="inline-code">a == b</span> — это просто короткая форма вызова <span class="inline-code">a.equals(b)</span>. Одно и то же, IDE даже подскажет заменить. По умолчанию (пока не переопределён) <span class="inline-code">equals</span> сравнивает ссылки — ровно то поведение, что мы наблюдали.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>✅ Решение: переопределяем equals</h2>
+                <div class="solution-card">
+                    <h3>Сравниваем поля, а не ссылки</h3>
+                    Хотим, чтобы объекты считались равными, если у них совпадают <strong>значения свойств</strong>, а не адрес в памяти.
+                </div>
+                <pre class="code-block"><span class="keyword">class</span> <span class="type">Test</span>(<span class="keyword">var</span> number: <span class="type">Int</span>) {
+    <span class="keyword">override</span> <span class="keyword">fun</span> <span class="function">equals</span>(other: <span class="type">Any</span>?): <span class="type">Boolean</span> {
+        <span class="keyword">if</span> (other !<span class="keyword">is</span> <span class="type">Test</span>) <span class="keyword">return</span> <span class="keyword">false</span>   <span class="comment">// 1) другой тип — точно не равны</span>
+        <span class="keyword">return</span> <span class="keyword">this</span>.number == other.number   <span class="comment">// 2) смарт-каст: сравниваем поля</span>
+    }
+}</pre>
+                <div class="idea-box">
+                    Почему параметр <span class="inline-code">other: Any?</span>, а не сразу <span class="inline-code">Test</span>? Потому что сравнить можно вообще что угодно — даже число со строкой. Поэтому сначала проверка <span class="inline-code">is</span>: если тип не совпал — сразу <span class="inline-code">false</span>. Если совпал — благодаря <strong>смарт-касту</strong> дальше можно обращаться к полям напрямую, без ручного приведения.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>⚖️ == vs ===</h2>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Оператор</th>
+                                <th>Что делает</th>
+                                <th>Переопределяется?</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><span class="inline-code">==</span></td>
+                                <td>Вызывает <span class="inline-code">equals()</span> — сравнение по логике, которую вы задали</td>
+                                <td>✅ да, через override</td>
+                            </tr>
+                            <tr>
+                                <td><span class="inline-code">===</span></td>
+                                <td>Всегда сравнивает ссылки — один ли это объект в памяти</td>
+                                <td>❌ нет, фиксированное поведение</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="idea-box">
+                    На практике почти всегда используют <span class="inline-code">==</span>. Сравнение через <span class="inline-code">===</span> нужно редко — например, специально проверить, что это буквально один и тот же экземпляр в памяти.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>📦 ДЗ: equals для Worker</h2>
+                <pre class="code-block"><span class="keyword">override</span> <span class="keyword">fun</span> <span class="function">equals</span>(other: <span class="type">Any</span>?): <span class="type">Boolean</span> {
+    <span class="keyword">if</span> (other !<span class="keyword">is</span> <span class="type">Worker</span>) <span class="keyword">return</span> <span class="keyword">false</span>
+    <span class="keyword">return</span> <span class="keyword">this</span>.id == other.id &&
+           <span class="keyword">this</span>.name == other.name &&
+           <span class="keyword">this</span>.age == other.age &&
+           <span class="keyword">this</span>.salary == other.salary
+}</pre>
+                <div class="idea-box">
+                    <span class="inline-code">&&</span> — логическое И: <strong>все</strong> поля должны совпасть, чтобы получить <span class="inline-code">true</span>. После переопределения ручная проверка в <span class="inline-code">registerNewEmployee</span> заработала как задумано — второй директор больше не добавляется.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>📊 Что важно из урока</h2>
+                <div class="key-points">
+                    <ul>
+                        <li>List (и ArrayList) может хранить <strong>дубликаты</strong> — это его особенность</li>
+                        <li><span class="inline-code">==</span> по умолчанию сравнивает <strong>ссылки</strong>, не поля объекта</li>
+                        <li><span class="inline-code">a == b</span> — короткая запись <span class="inline-code">a.equals(b)</span></li>
+                        <li><span class="inline-code">equals()</span> объявлен в <span class="inline-code">Any</span> — родителе всех классов</li>
+                        <li>Переопределение: сначала проверка типа (<span class="inline-code">is</span>), потом сравнение полей через <span class="inline-code">&&</span></li>
+                        <li>Смарт-каст даёт доступ к полям сразу после успешной проверки <span class="inline-code">is</span></li>
+                        <li><span class="inline-code">===</span> — всегда про ссылки, не переопределяется, используется редко</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🎤 Вопрос с собеседования</h2>
+                <div class="interview-card">
+                    <h3>«В чём разница между == и === в Kotlin?»</h3>
+                    <p>
+                        <span class="ic-inline">==</span> — <em>структурное</em> сравнение, вызывает <span class="ic-inline">equals()</span>. Если метод не переопределён — по умолчанию сравниваются ссылки (похоже на <span class="ic-inline">==</span> для объектов в Java, где по умолчанию тоже сравниваются ссылки).
+                    </p>
+                    <p>
+                        <span class="ic-inline">===</span> — <em>ссылочное</em> сравнение всегда, независимо от того, переопределён ли equals. Проверяет, один ли это объект в памяти.
+                    </p>
+                    <p>
+                        <strong>Практика:</strong> для собственных классов, где важно сравнение "по значению" (например, координаты, деньги, идентичные записи), нужно переопределять <span class="ic-inline">equals()</span> — либо вручную, либо через <span class="ic-inline">data class</span> (получит это автоматически, тема 4.10).
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="footer">
+            <h2 style="color: #3b4252;">🏁 Итог</h2>
+            <div class="footer-note">
+                <h3>Сравнение — тоже поведение, которое можно настроить</h3>
+                Этот урок ломает интуитивное ожидание: «одинаковые объекты должны быть равны». В Kotlin (и большинстве ОО-языков) равенство по умолчанию — это равенство <strong>адресов в памяти</strong>, а не содержимого.
+                <br><br>
+                <span class="inline-code">equals()</span> — способ явно сказать, что значит «равны» именно для вашего класса. Это фундаментальная тема: она понадобится и для поиска элементов, и для коллекций типа Set (следующие уроки), и на почти каждом техническом собеседовании.
+            </div>
+            <p style="margin-top: 20px; color: #88909e;">Kotlin 4.8 | Метод equals | далее — hashCode и Set в 4.9 | 2026</p>
+        </div>
+    </div>
+</body>
+</html>

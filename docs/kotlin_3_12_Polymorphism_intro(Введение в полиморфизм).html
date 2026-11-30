@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kotlin 3.12 — Введение в полиморфизм</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f6f3ec; --card:#ffffff; --ink:#1b1a17; --muted:#4a463f; --line:#d9d2c3;
+  --poly:#6b2fb3; --poly-bg:#efe6fb;   /* полиморфизм — фиолетовый */
+  --open:#1f6f4a; --open-bg:#e3f2ea;   /* open — зелёный */
+  --fin:#9a3412; --fin-bg:#fdebdc;     /* final — терракота */
+  --any:#1e4fa8; --any-bg:#e4ecfb;     /* Any — синий */
+  --err:#a1121b; --err-bg:#fde4e6;
+  --code-bg:#1c1f26; --code-ink:#e8e6e1;
+  --kw:#ff9f6b; --ty:#7fd1ff; --st:#b7e08a; --cm:#9aa3b2; --fn:#ffd479;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#16171b; --card:#20222a; --ink:#f1efe9; --muted:#c9c4b8; --line:#373a44;
+    --poly:#cfa8ff; --poly-bg:#2c1f45; --open:#7fdcac; --open-bg:#163327; --fin:#ffb38a; --fin-bg:#3a2216;
+    --any:#9cbcff; --any-bg:#1a2744; --err:#ff9aa2; --err-bg:#3d1a1e; --code-bg:#0f1115;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#16171b; --card:#20222a; --ink:#f1efe9; --muted:#c9c4b8; --line:#373a44;
+  --poly:#cfa8ff; --poly-bg:#2c1f45; --open:#7fdcac; --open-bg:#163327; --fin:#ffb38a; --fin-bg:#3a2216;
+  --any:#9cbcff; --any-bg:#1a2744; --err:#ff9aa2; --err-bg:#3d1a1e; --code-bg:#0f1115;
+}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.65 Manrope,"Segoe UI",Arial,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:0 20px 80px}
+h1,h2,h3{font-family:Unbounded,"Arial Black",sans-serif;line-height:1.15;margin:0}
+h2{font-size:clamp(1.35rem,3.4vw,1.8rem);margin:64px 0 18px;display:flex;gap:14px;align-items:baseline}
+h2 .n{font-size:.8em;color:var(--muted);font-weight:500}
+h3{font-size:1.05rem;margin:26px 0 10px}
+p{margin:0 0 14px;max-width:72ch}
+code{font-family:"JetBrains Mono",Consolas,monospace;font-size:.88em;background:var(--card);border:1px solid var(--line);padding:1px 6px;border-radius:5px;color:var(--ink)}
+
+.hero{padding:56px 0 30px;border-bottom:2px solid var(--ink)}
+.hero .tag{font-family:"JetBrains Mono",monospace;font-size:.85rem;color:var(--muted);margin-bottom:18px}
+.hero h1{font-size:clamp(2.1rem,7vw,3.8rem);font-weight:800;letter-spacing:-.02em}
+.hero .def{margin-top:26px;display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;background:var(--poly-bg);border:2px solid var(--poly);border-radius:16px;padding:18px 22px}
+.hero .def .big{font:800 2.6rem Unbounded,sans-serif;color:var(--poly);line-height:1}
+.hero .def p{margin:0;font-size:1.08rem}
+.hero .lead{font-size:1.1rem;margin-top:20px;color:var(--muted)}
+
+/* one call → many behaviours */
+.fan{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin:26px 0;overflow-x:auto}
+.fan svg{display:block;min-width:620px;width:100%;height:auto}
+.box{fill:var(--card);stroke:var(--ink);stroke-width:1.6}
+.box-p{fill:var(--poly-bg);stroke:var(--poly);stroke-width:2}
+.box-any{fill:var(--any-bg);stroke:var(--any);stroke-width:2}
+.box-faded{fill:var(--paper);stroke:var(--muted);stroke-width:1.2;stroke-dasharray:5 4}
+.t-title{font:700 15px Unbounded,sans-serif;fill:var(--ink)}
+.t-mem{font:400 12.5px "JetBrains Mono",monospace;fill:var(--muted)}
+.t-out{font:600 12.5px "JetBrains Mono",monospace;fill:var(--poly)}
+.edge{stroke:var(--ink);stroke-width:1.5;fill:none}
+.edge-p{stroke:var(--poly);stroke-width:2;fill:none}
+.edge-any{stroke:var(--any);stroke-width:1.5;fill:none;stroke-dasharray:6 4}
+
+pre{background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:16px 18px;overflow-x:auto;font:400 14px/1.6 "JetBrains Mono",Consolas,monospace;margin:14px 0 20px}
+pre code{background:none;border:0;padding:0;color:inherit;font-size:inherit}
+.k{color:var(--kw)} .ty{color:var(--ty)} .s{color:var(--st)} .c{color:var(--cm);font-style:italic} .f{color:var(--fn)}
+.gray{color:#7d8492}
+.bad{background:rgba(255,80,90,.22);border-bottom:2px wavy #ff6b75}
+.hl{background:rgba(190,140,255,.28);border-radius:3px;padding:0 2px}
+.code-title{font:600 .8rem "JetBrains Mono",monospace;color:var(--muted);margin:18px 0 -8px}
+
+.note{border-left:5px solid var(--ink);background:var(--card);padding:14px 18px;border-radius:0 12px 12px 0;margin:18px 0}
+.note.poly{border-color:var(--poly);background:var(--poly-bg)}
+.note.open{border-color:var(--open);background:var(--open-bg)}
+.note.fin{border-color:var(--fin);background:var(--fin-bg)}
+.note.any{border-color:var(--any);background:var(--any-bg)}
+.note.err{border-color:var(--err);background:var(--err-bg)}
+.note b.h{display:block;margin-bottom:4px}
+.note.poly b.h{color:var(--poly)} .note.open b.h{color:var(--open)} .note.fin b.h{color:var(--fin)} .note.any b.h{color:var(--any)} .note.err b.h{color:var(--err)}
+.note p:last-child{margin-bottom:0}
+.star{display:inline-block;background:var(--ink);color:var(--paper);font:700 .75rem Manrope,sans-serif;padding:2px 8px;border-radius:20px;margin-left:6px;vertical-align:middle}
+
+.vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:18px 0}
+.vs > div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.vs .lab{font:700 .95rem Manrope,sans-serif;margin-bottom:6px}
+.vs .bad-l{color:var(--err)} .vs .good-l{color:var(--open)}
+.vs pre{margin:8px 0 0;font-size:13px}
+.vs p{margin:8px 0 0;font-size:.95rem;color:var(--muted)}
+
+.infer{display:grid;gap:10px;margin:16px 0}
+.row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.row code{font-size:.85em}
+.pill{font:700 .85rem "JetBrains Mono",monospace;padding:4px 10px;border-radius:8px;white-space:nowrap}
+.pill.w{background:var(--poly-bg);color:var(--poly)} .pill.a{background:var(--any-bg);color:var(--any)} .pill.c{background:var(--open-bg);color:var(--open)} .pill.e{background:var(--err-bg);color:var(--err)}
+
+.errs{display:grid;gap:12px;margin:16px 0}
+.err-step{display:grid;grid-template-columns:42px 1fr;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.err-step .num{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:700 14px Unbounded,sans-serif;color:#fff;background:var(--err)}
+.err-step.fix .num{background:var(--open)}
+.err-step p{margin:0 0 6px} .err-step p:last-child{margin:0}
+
+.keys{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:18px 0}
+.key{border-radius:14px;padding:18px;border:2px solid}
+.key.f{background:var(--fin-bg);border-color:var(--fin)} .key.o{background:var(--open-bg);border-color:var(--open)}
+.key b{font:700 1.3rem "JetBrains Mono",monospace;display:block}
+.key.f b{color:var(--fin)} .key.o b{color:var(--open)}
+.key ul{margin:8px 0 0;padding-left:18px}
+
+.kbd{display:inline-block;font:700 .95rem "JetBrains Mono",monospace;padding:3px 10px;border:2px solid var(--ink);border-bottom-width:4px;border-radius:8px;background:var(--card);color:var(--ink)}
+
+/* simulator */
+.sim{background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:20px;margin:22px 0}
+.sim .opts{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 14px}
+.sim label{display:flex;gap:8px;align-items:center;font:600 14px "JetBrains Mono",monospace;padding:8px 12px;border:1px solid var(--line);border-radius:9px;cursor:pointer;background:var(--paper);color:var(--ink)}
+.sim button{font:700 14px Manrope,sans-serif;padding:10px 18px;border-radius:10px;border:0;background:var(--poly);color:#fff;cursor:pointer}
+.console{margin-top:14px;background:var(--code-bg);color:var(--code-ink);border-radius:10px;padding:14px 16px;font:400 14px/1.7 "JetBrains Mono",monospace;min-height:120px}
+.console .who{color:var(--ty)} .console .ov{color:#d5b3ff} .console .base{color:#9aa3b2}
+
+.tbl{overflow-x:auto;margin:18px 0}
+table{border-collapse:collapse;width:100%;min-width:560px;background:var(--card);border-radius:12px;overflow:hidden}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--ink);color:var(--paper);font:600 .9rem Manrope,sans-serif}
+td:first-child{font-weight:700;white-space:nowrap}
+
+.check{display:grid;gap:8px;margin:14px 0}
+.check div{display:grid;grid-template-columns:28px 1fr;gap:8px;background:var(--open-bg);border-radius:10px;padding:10px 12px;color:var(--ink)}
+.check div::before{content:"✓";font-weight:800;color:var(--open)}
+.check div.tip{background:var(--any-bg)} .check div.tip::before{content:"💡"}
+
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin:10px 0}
+summary{cursor:pointer;font-weight:700}
+details[open] summary{margin-bottom:8px}
+.dict{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:16px 0}
+.dict div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
+.dict b{font-family:"JetBrains Mono",monospace;font-size:1.05rem;display:block}
+.dict span{color:var(--muted);font-size:.93rem}
+footer{margin-top:60px;padding-top:20px;border-top:2px solid var(--ink);color:var(--muted);font-size:.9rem}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="tag">Kotlin · Наследование · урок 3.12 · пакет corporation</div>
+  <h1>Введение в полиморфизм</h1>
+  <div class="def">
+    <div class="big">1 → ∞</div>
+    <p><b>Один интерфейс — множество реализаций.</b><br>Вызываем один и тот же метод <code>work()</code>, а каждый наследник выполняет его <b>по-своему</b>.</p>
+  </div>
+  <p class="lead">Страшное слово, простая идея. По пути разберём коллекции из разных типов, класс <code>Any</code>, ключевые слова <code>override</code>, <code>open</code>, <code>final</code> и горячую клавишу <span class="kbd">Ctrl</span> + <span class="kbd">O</span>.</p>
+</header>
+
+<div class="fan">
+<svg viewBox="0 0 760 300" role="img" aria-label="Один вызов employee.work() даёт разное поведение у разных наследников">
+  <rect class="box-p" x="250" y="16" width="260" height="62" rx="12"/>
+  <text class="t-title" x="380" y="44" text-anchor="middle">employee.work()</text>
+  <text class="t-mem" x="380" y="64" text-anchor="middle">тип переменной: Worker</text>
+  <path class="edge-p" d="M380 78 V110 H130 V140"/>
+  <path class="edge-p" d="M380 110 V140"/>
+  <path class="edge-p" d="M380 110 H630 V140"/>
+  <rect class="box" x="20" y="140" width="220" height="130" rx="12"/>
+  <text class="t-title" x="130" y="170" text-anchor="middle">Director</text>
+  <text class="t-mem" x="130" y="194" text-anchor="middle">override fun work()</text>
+  <text class="t-out" x="130" y="232" text-anchor="middle">I'm drinking coffee...</text>
+  <rect class="box" x="270" y="140" width="220" height="130" rx="12"/>
+  <text class="t-title" x="380" y="170" text-anchor="middle">Consultant</text>
+  <text class="t-mem" x="380" y="194" text-anchor="middle">override fun work()</text>
+  <text class="t-out" x="380" y="232" text-anchor="middle">serveCustomers()</text>
+  <rect class="box" x="520" y="140" width="220" height="130" rx="12"/>
+  <text class="t-title" x="630" y="170" text-anchor="middle">Assistant</text>
+  <text class="t-mem" x="630" y="194" text-anchor="middle">override fun work()</text>
+  <text class="t-out" x="630" y="226" text-anchor="middle">I'm answering</text>
+  <text class="t-out" x="630" y="244" text-anchor="middle">the phone now...</text>
+</svg>
+</div>
+
+<!-- 01 -->
+<h2><span class="n">01</span>Каждый работник умеет работать</h2>
+<p>Логично, что любой <code>Worker</code> должен уметь работать. Добавляем в родительский класс метод <code>work()</code>, который пока просто печатает строку:</p>
+<pre><code><span class="k">open class</span> <span class="ty">Worker</span>(
+    <span class="k">val</span> name: <span class="ty">String</span>,
+    <span class="k">val</span> age: <span class="ty">Int</span> = <span class="s">0</span>
+) {
+    <span class="k">fun</span> <span class="f">work</span>() {
+        <span class="f">println</span>(<span class="s">"I'm working now..."</span>)
+    }
+}</code></pre>
+<p>В <code>main</code> оставляем три объекта и <b>убираем явный тип</b>. Без явного типа переменная имеет тип самого класса: <code>val director = Director(…)</code> → тип <code>Director</code>. Если указать его явно, IDEA подсветит его серым, потому что он очевиден.</p>
+
+<!-- 02 -->
+<h2><span class="n">02</span>Задача: заставить всех работать</h2>
+<div class="vs">
+  <div>
+    <div class="lab bad-l">✗ Рабочее, но плохое решение</div>
+    <pre><code>director.<span class="f">work</span>()
+consultant.<span class="f">work</span>()
+assistant.<span class="f">work</span>()
+<span class="c">// … и так для каждого</span></code></pre>
+    <p>Сотрудников в компании может быть очень много: это долго, и кого-нибудь легко забыть.</p>
+  </div>
+  <div>
+    <div class="lab good-l">✓ Хорошее решение: коллекция + цикл</div>
+    <pre><code><span class="k">val</span> employees = <span class="f">listOf</span>&lt;<span class="ty">Worker</span>&gt;(
+    director, consultant, assistant
+)
+<span class="k">for</span> (employee <span class="k">in</span> employees) {
+    employee.<span class="f">work</span>()
+}</code></pre>
+    <p>Один цикл на любое количество сотрудников.</p>
+  </div>
+</div>
+
+<!-- 03 -->
+<h2><span class="n">03</span>Какой тип у коллекции?</h2>
+<p>Главный вопрос: что написать в угловых скобках <code>listOf&lt;???&gt;</code>?</p>
+<div class="infer">
+  <div class="row"><code>listOf&lt;Director&gt;(director, <span style="color:var(--err)">consultant, assistant</span>)</code><span class="pill e">❌ типы не те</span></div>
+  <div class="row"><code>listOf&lt;Worker&gt;(director, consultant, assistant)</code><span class="pill w">✅ Worker (серым)</span></div>
+  <div class="row"><code>listOf(consultant1, consultant2, consultant3)</code><span class="pill c">→ Consultant</span></div>
+  <div class="row"><code>listOf(director, consultant, assistant)</code><span class="pill w">→ Worker</span></div>
+  <div class="row"><code>listOf&lt;Worker&gt;(director, consultant, assistant, <span style="color:var(--err)">"строка"</span>)</code><span class="pill e">❌ String не Worker</span></div>
+  <div class="row"><code>listOf(director, consultant, assistant, "строка")</code><span class="pill a">→ Any</span></div>
+</div>
+<div class="note poly">
+  <b class="h">Как Kotlin выводит тип коллекции</b>
+  <p>Если в <code>listOf</code> переданы объекты <b>одного типа</b>, то и коллекция будет этого типа.</p>
+  <p>Если типы <b>разные</b>, Kotlin ищет их <b>общего родителя</b>. Для директора, консультанта и секретаря это <code>Worker</code>. Поэтому <code>&lt;Worker&gt;</code> подсвечивается серым: указывать его необязательно.</p>
+  <p>Если добавить строку, то <code>Worker</code> уже не общий для всех. Kotlin поднимается выше и находит класс, общий абсолютно для всех: <code>Any</code>.</p>
+</div>
+<p>При этом в коллекции <code>&lt;Worker&gt;</code> происходит <b>upcast</b> (урок 3.11): каждый объект приведён к типу <code>Worker</code>. У <code>employee</code> в цикле доступны только <code>work()</code>, <code>name</code> и <code>age</code>, а <code>takeCoffee()</code>, <code>bringCoffee()</code> и прочие методы наследников недоступны.</p>
+
+<!-- 04 -->
+<h2><span class="n">04</span>Класс <span style="color:var(--any)">Any</span> — вершина всех иерархий <span class="star">спрашивают на собеседовании</span></h2>
+<div class="fan">
+<svg viewBox="0 0 760 290" role="img" aria-label="Any — родитель всех классов">
+  <rect class="box-any" x="290" y="14" width="180" height="56" rx="12"/>
+  <text class="t-title" x="380" y="40" text-anchor="middle">Any</text>
+  <text class="t-mem" x="380" y="58" text-anchor="middle">«любой объект»</text>
+  <path class="edge-any" d="M380 70 V96 H110 V120"/>
+  <path class="edge-any" d="M380 96 H380 V120"/>
+  <path class="edge-any" d="M380 96 H650 V120"/>
+  <rect class="box" x="30" y="120" width="160" height="44" rx="10"/><text class="t-title" x="110" y="148" text-anchor="middle">Worker</text>
+  <rect class="box" x="300" y="120" width="160" height="44" rx="10"/><text class="t-title" x="380" y="148" text-anchor="middle">String</text>
+  <rect class="box-faded" x="570" y="120" width="160" height="44" rx="10"/><text class="t-title" x="650" y="148" text-anchor="middle">Животное</text>
+  <path class="edge" d="M110 164 V188 H46 V204 M110 188 H174 V204 M110 188 V204"/>
+  <text class="t-mem" x="46" y="222" text-anchor="middle">Director</text>
+  <text class="t-mem" x="116" y="240" text-anchor="middle">Consultant</text>
+  <text class="t-mem" x="180" y="222" text-anchor="middle">Assistant</text>
+  <path class="edge" d="M650 164 V190"/>
+  <rect class="box-faded" x="570" y="190" width="160" height="34" rx="9"/><text class="t-mem" x="650" y="212" text-anchor="middle">Млекопитающее</text>
+  <path class="edge" d="M650 224 V242"/>
+  <rect class="box-faded" x="570" y="242" width="160" height="34" rx="9"/><text class="t-mem" x="650" y="264" text-anchor="middle">Кошачьи …</text>
+</svg>
+</div>
+<div class="note any">
+  <b class="h">Запомни</b>
+  <p>Абсолютно <b>все классы в Kotlin неявно наследуются от <code>Any</code></b>. Иерархия может быть сколь угодно глубокой (Животное → Млекопитающее → Кошачьи …), но на её вершине всегда стоит <code>Any</code>.</p>
+  <p>Поэтому объекты, у которых «нет общего родителя», всё равно можно положить в одну коллекцию. <b>Но делать так не стоит</b>: коллекции предназначены для однотипных объектов.</p>
+</div>
+
+<!-- 05 -->
+<h2><span class="n">05</span>Хотим, чтобы каждый работал по-своему</h2>
+<p>Сейчас все печатают одно и то же: <code>I'm working now...</code>. Хотелось бы, чтобы <b>один и тот же метод</b> <code>work()</code> вёл себя по-разному в зависимости от типа объекта: директор пьёт кофе, секретарь отвечает на звонки, консультант обслуживает клиентов.</p>
+<p>Пробуем просто написать в <code>Director</code> метод с таким же именем и натыкаемся на две ошибки подряд:</p>
+<div class="errs">
+  <div class="err-step">
+    <div class="num">1</div>
+    <div>
+      <pre style="margin:0 0 8px"><code><span class="k">fun</span> <span class="bad">work</span>() { <span class="f">println</span>(<span class="s">"I'm drinking coffee..."</span>) }</code></pre>
+      <p><b>Метод с таким именем уже есть.</b> Наследник содержит все свойства и методы родителя, значит, в <code>Director</code> <code>work()</code> уже существует. Но мы и не хотим создавать новый метод: мы хотим <b>изменить поведение существующего</b>, то есть <b>переопределить</b> его.</p>
+      <p>Решение: ключевое слово <code>override</code> («переопределить»).</p>
+    </div>
+  </div>
+  <div class="err-step">
+    <div class="num">2</div>
+    <div>
+      <pre style="margin:0 0 8px"><code><span class="k">override fun</span> <span class="bad">work</span>() { … }</code></pre>
+      <p><b>«'work' in 'Worker' is final and cannot be overridden».</b> В родителе метод финальный, а финальный метод переопределить нельзя.</p>
+      <p>Решение: в родителе пометить метод как <code>open</code>.</p>
+    </div>
+  </div>
+  <div class="err-step fix">
+    <div class="num">✓</div>
+    <div>
+<pre style="margin:0"><code><span class="k">open class</span> <span class="ty">Worker</span>(…) {
+    <span class="hl"><span class="k">open</span></span> <span class="k">fun</span> <span class="f">work</span>() { <span class="f">println</span>(<span class="s">"I'm working now..."</span>) }
+}
+
+<span class="k">class</span> <span class="ty">Director</span>(name: <span class="ty">String</span>, age: <span class="ty">Int</span>) : <span class="ty">Worker</span>(name = name, age = age) {
+    <span class="hl"><span class="k">override</span></span> <span class="k">fun</span> <span class="f">work</span>() { <span class="f">println</span>(<span class="s">"I'm drinking coffee..."</span>) }
+}</code></pre>
+    </div>
+  </div>
+</div>
+
+<!-- 06 -->
+<h2><span class="n">06</span><span style="color:var(--fin)">final</span> по умолчанию, <span style="color:var(--open)">open</span> — чтобы разрешить</h2>
+<div class="keys">
+  <div class="key f">
+    <b>final</b>
+    «завершённый». Ставится <b>по умолчанию</b>, поэтому IDEA подсвечивает его серым, и писать его явно почти никогда не нужно.
+    <ul>
+      <li>у <b>класса</b> → от него нельзя наследоваться</li>
+      <li>у <b>метода</b> → его нельзя переопределить</li>
+    </ul>
+  </div>
+  <div class="key o">
+    <b>open</b>
+    «открытый». Пишется <b>явно</b>, когда нужно разрешить.
+    <ul>
+      <li>у <b>класса</b> → можно наследоваться</li>
+      <li>у <b>метода</b> → можно переопределять</li>
+    </ul>
+  </div>
+</div>
+<pre><code><span class="gray">final</span> <span class="k">class</span> <span class="ty">Worker</span>        <span class="c">// = class Worker        → наследоваться нельзя</span>
+<span class="k">open class</span> <span class="ty">Worker</span>         <span class="c">// → наследоваться можно</span>
+
+<span class="gray">final</span> <span class="k">fun</span> <span class="f">work</span>()          <span class="c">// = fun work()          → переопределить нельзя</span>
+<span class="k">open fun</span> <span class="f">work</span>()           <span class="c">// → переопределить можно</span>
+<span class="k">override fun</span> <span class="f">work</span>()       <span class="c">// в наследнике: «переопределяю метод родителя»</span></code></pre>
+<div class="note open">
+  <b class="h">Стрелки на полях IDEA</b>
+  <p>После <code>override</code> слева появляется стрелка. Клик по ней ведёт к методу родителя, который мы переопределяем. В классе <code>Worker</code> стрелки работают в обратную сторону: возле класса видно всех наследников, возле метода видны все его варианты («I'm working now...» у Worker, «I'm drinking coffee...» у Director).</p>
+</div>
+
+<!-- 07 -->
+<h2><span class="n">07</span>Быстрое переопределение: <span class="kbd">Ctrl</span> + <span class="kbd">O</span></h2>
+<p>Переопределение используется на практике постоянно. Внутри класса-наследника жмёшь <span class="kbd">Ctrl</span> + <span class="kbd">O</span> и выбираешь метод (например, <code>work</code> из <code>Worker</code>). IDEA сгенерирует заготовку:</p>
+<pre><code><span class="k">override fun</span> <span class="f">work</span>() {
+    <span class="bad">super.work()</span>   <span class="c">// пока удаляем — что это, узнаем в следующем уроке</span>
+}</code></pre>
+<div class="note any">
+  <b class="h">Ещё одно доказательство про Any</b>
+  <p>Если нажать <span class="kbd">Ctrl</span> + <span class="kbd">O</span> в самом <code>Worker</code>, который «ни от чего не наследуется», IDEA всё равно предложит <b>три метода для переопределения</b>. Они приходят из класса <code>Any</code> (что это за методы, разберём позже).</p>
+</div>
+
+<!-- 08 -->
+<h2><span class="n">08</span>Это и есть <span style="color:var(--poly)">полиморфизм</span></h2>
+<div class="note poly">
+  <b class="h">Определение</b>
+  <p><b>Один интерфейс — множество реализаций.</b></p>
+  <p>Проще говоря, у класса есть метод с каким-то названием (<code>work</code>), и он ведёт себя по-разному в зависимости от того, <b>у какого конкретно наследника</b> вызван. Коллекция имеет тип <code>Worker</code>, у каждого элемента вызывается один и тот же метод, а поведение разное.</p>
+</div>
+
+<div class="sim">
+  <h3 style="margin-top:0">▶ Симулятор: отметь, в каких классах <code>work()</code> переопределён, и запусти цикл</h3>
+  <div class="opts">
+    <label><input type="checkbox" data-c="Director" checked> Director</label>
+    <label><input type="checkbox" data-c="Consultant"> Consultant</label>
+    <label><input type="checkbox" data-c="Assistant"> Assistant</label>
+  </div>
+  <button id="run">for (employee in employees) employee.work()</button>
+  <div class="console" id="out"><span class="base">// нажми кнопку…</span></div>
+</div>
+<p>С одной галочкой у Director получается ровно результат из урока: двое «I'm working now...», а директор «I'm drinking coffee...». Отметь всё, и получится итог после домашки.</p>
+
+<!-- 09 -->
+<h2><span class="n">09</span>Домашка внутри урока и итоговый код</h2>
+<p>Задание: переопределить <code>work()</code> у секретаря и консультанта. <code>open</code> в родителе уже стоит, повторно добавлять не нужно. Строку <code>super.work()</code> удаляем.</p>
+<p class="code-title">Worker.kt</p>
+<pre><code><span class="k">package</span> corporation
+
+<span class="k">open class</span> <span class="ty">Worker</span>(
+    <span class="k">val</span> name: <span class="ty">String</span>,
+    <span class="k">val</span> age: <span class="ty">Int</span> = <span class="s">0</span>
+) {
+    <span class="k">open fun</span> <span class="f">work</span>() {
+        <span class="f">println</span>(<span class="s">"I'm working now..."</span>)
+    }
+}</code></pre>
+<p class="code-title">Director.kt</p>
+<pre><code><span class="k">class</span> <span class="ty">Director</span>(
+    name: <span class="ty">String</span>,
+    age: <span class="ty">Int</span>,
+) : <span class="ty">Worker</span>(name = name, age = age) {
+    <span class="k">override fun</span> <span class="f">work</span>() {
+        <span class="f">println</span>(<span class="s">"I'm drinking coffee..."</span>)
+    }
+    <span class="c">// … getConsultantWork(), takeCoffee()</span>
+}</code></pre>
+<p class="code-title">Assistant.kt и Consultant.kt (фрагменты)</p>
+<pre><code><span class="c">// Assistant</span>
+<span class="k">override fun</span> <span class="f">work</span>() {
+    <span class="f">println</span>(<span class="s">"I'm answering the phone now..."</span>)
+}
+
+<span class="c">// Consultant — переиспользуем уже готовый метод</span>
+<span class="k">override fun</span> <span class="f">work</span>() {
+    <span class="f">serveCustomers</span>()
+}</code></pre>
+<p>Реализация может быть любой: например, у секретаря в <code>work()</code> можно вызвать <code>bringCoffee()</code>, ведь пока это единственное, что он умеет.</p>
+<p class="code-title">main.kt</p>
+<pre><code><span class="k">package</span> corporation
+
+<span class="k">fun</span> <span class="f">main</span>() {
+    <span class="k">val</span> director = <span class="ty">Director</span>(<span class="s">"Maxim"</span>, <span class="s">33</span>)       <span class="c">// тип Director (выведен)</span>
+    <span class="k">val</span> consultant = <span class="ty">Consultant</span>(<span class="s">"Max"</span>)
+    <span class="k">val</span> assistant = <span class="ty">Assistant</span>(<span class="s">"Helen"</span>, <span class="s">20</span>)
+    <span class="k">val</span> employees = <span class="f">listOf</span>&lt;<span class="gray">Worker</span>&gt;(director, consultant, assistant) <span class="c">// upcast</span>
+
+    <span class="k">for</span> (employee <span class="k">in</span> employees) {
+        employee.<span class="f">work</span>()     <span class="c">// полиморфизм: у каждого своё поведение</span>
+    }
+    director.<span class="f">work</span>()        <span class="c">// то же самое, но вручную</span>
+    consultant.<span class="f">work</span>()
+    assistant.<span class="f">work</span>()
+}</code></pre>
+
+<!-- 10 -->
+<h2><span class="n">10</span>Домашняя работа: электроинструмент 🔧</h2>
+<div class="fan">
+<svg viewBox="0 0 760 250" role="img" aria-label="PowerTool и наследники Drill, AngleGrinder, ChainSaw">
+  <rect class="box-p" x="270" y="14" width="220" height="74" rx="12"/>
+  <text class="t-title" x="380" y="42" text-anchor="middle">PowerTool</text>
+  <text class="t-mem" x="380" y="62" text-anchor="middle">brand, model</text>
+  <text class="t-mem" x="380" y="80" text-anchor="middle">open fun turnOn()</text>
+  <path class="edge" d="M380 88 V112 H130 V130 M380 112 V130 M380 112 H630 V130"/>
+  <rect class="box" x="20" y="130" width="220" height="104" rx="12"/>
+  <text class="t-title" x="130" y="158" text-anchor="middle">Drill 🪛</text>
+  <text class="t-mem" x="130" y="180" text-anchor="middle">drillChuckDiameter</text>
+  <text class="t-out" x="130" y="212" text-anchor="middle">Дрель сверлит</text>
+  <rect class="box" x="270" y="130" width="220" height="104" rx="12"/>
+  <text class="t-title" x="380" y="158" text-anchor="middle">AngleGrinder</text>
+  <text class="t-mem" x="380" y="180" text-anchor="middle">discDiameter</text>
+  <text class="t-out" x="380" y="212" text-anchor="middle">УШМ режет</text>
+  <rect class="box" x="520" y="130" width="220" height="104" rx="12"/>
+  <text class="t-title" x="630" y="158" text-anchor="middle">ChainSaw 🪚</text>
+  <text class="t-mem" x="630" y="180" text-anchor="middle">chainSawTireLength</text>
+  <text class="t-out" x="630" y="212" text-anchor="middle">Цепная пила пилит</text>
+</svg>
+</div>
+<p><b>Условие:</b> сделать <code>turnOn()</code> в <code>PowerTool</code> открытым, переопределить его в трёх наследниках, а в <code>task()</code> собрать коллекцию и вызвать <code>turnOn()</code> в цикле.</p>
+<p class="code-title">Моё решение</p>
+<pre><code><span class="k">open class</span> <span class="ty">PowerTool</span>(
+    <span class="k">val</span> brand: <span class="ty">String</span>,
+    <span class="k">val</span> model: <span class="ty">String</span>,
+) {
+    <span class="hl"><span class="k">open</span></span> <span class="k">fun</span> <span class="f">turnOn</span>() {
+        <span class="f">println</span>(<span class="s">"Электроинструмент включен"</span>)
+    }
+}
+
+<span class="k">class</span> <span class="ty">Drill</span>(
+    brand: <span class="ty">String</span>,
+    model: <span class="ty">String</span>,
+    <span class="k">val</span> drillChuckDiameter: <span class="ty">Int</span>,
+) : <span class="ty">PowerTool</span>(brand, model) {
+    <span class="hl"><span class="k">override</span></span> <span class="k">fun</span> <span class="f">turnOn</span>() {
+        <span class="f">println</span>(<span class="s">"Дрель сверлит"</span>)
+    }
+}
+
+<span class="k">class</span> <span class="ty">AngleGrinder</span>(
+    brand: <span class="ty">String</span>,
+    model: <span class="ty">String</span>,
+    <span class="k">val</span> discDiameter: <span class="ty">Int</span>,
+) : <span class="ty">PowerTool</span>(brand, model) {
+    <span class="hl"><span class="k">override</span></span> <span class="k">fun</span> <span class="f">turnOn</span>() {
+        <span class="f">println</span>(<span class="s">"УШМ режет"</span>)
+    }
+}
+
+<span class="k">class</span> <span class="ty">ChainSaw</span>(
+    brand: <span class="ty">String</span>,
+    model: <span class="ty">String</span>,
+    <span class="k">val</span> chainSawTireLength: <span class="ty">Int</span>,
+) : <span class="ty">PowerTool</span>(brand, model) {
+    <span class="hl"><span class="k">override</span></span> <span class="k">fun</span> <span class="f">turnOn</span>() {
+        <span class="f">println</span>(<span class="s">"Цепная пила пилит"</span>)
+    }
+}
+
+<span class="k">fun</span> <span class="f">task</span>() {
+    <span class="k">val</span> drill = <span class="ty">Drill</span>(<span class="s">"Bosch"</span>, <span class="s">"PSB 500"</span>, <span class="s">13</span>)
+    <span class="k">val</span> angleGrinder = <span class="ty">AngleGrinder</span>(<span class="s">"Makita"</span>, <span class="s">"GA 4030"</span>, <span class="s">125</span>)
+    <span class="k">val</span> chainSaw = <span class="ty">ChainSaw</span>(<span class="s">"Denzel"</span>, <span class="s">"CS-45"</span>, <span class="s">20</span>)
+
+    <span class="k">val</span> powerTools = <span class="f">listOf</span>&lt;<span class="gray">PowerTool</span>&gt;(drill, angleGrinder, chainSaw)
+    <span class="k">for</span> (tool <span class="k">in</span> powerTools) {
+        tool.<span class="f">turnOn</span>()
+    }
+}</code></pre>
+<div class="console" style="margin-bottom:16px"><span class="base">// вывод task()</span><br><span class="ov">Дрель сверлит</span><br><span class="ov">УШМ режет</span><br><span class="ov">Цепная пила пилит</span></div>
+<div class="check">
+  <div><span><code>open fun turnOn()</code>: метод открыт для переопределения.</span></div>
+  <div><span><code>override</code> стоит во всех трёх наследниках, и тексты точно совпадают с условием.</span></div>
+  <div><span>Коллекция из трёх объектов и цикл <code>for</code> — это полиморфизм в чистом виде.</span></div>
+  <div class="tip"><span><code>&lt;PowerTool&gt;</code> можно не писать: Kotlin сам найдёт общего родителя трёх инструментов. Явный тип тоже не ошибка, он просто держит тип перед глазами.</span></div>
+</div>
+
+<!-- 11 -->
+<h2><span class="n">11</span>Шпаргалка</h2>
+<div class="dict">
+  <div><b style="color:var(--poly)">полиморфизм</b><span>один интерфейс — множество реализаций</span></div>
+  <div><b style="color:var(--any)">Any</b><span>неявный родитель всех классов Kotlin</span></div>
+  <div><b>override</b><span>«переопределить» метод родителя в наследнике</span></div>
+  <div><b style="color:var(--open)">open</b><span>разрешить наследование класса или переопределение метода</span></div>
+  <div><b style="color:var(--fin)">final</b><span>«завершённый», стоит по умолчанию: запрещено</span></div>
+  <div><b>Ctrl + O</b><span>быстро переопределить метод в IDEA</span></div>
+</div>
+<div class="tbl"><table>
+  <tr><th>Ситуация</th><th>Что получится</th></tr>
+  <tr><td>listOf(одинаковые типы)</td><td>Коллекция этого типа</td></tr>
+  <tr><td>listOf(разные типы)</td><td>Тип общего родителя (Worker)</td></tr>
+  <tr><td>listOf(нет общего родителя)</td><td><code>Any</code>, но так лучше не делать</td></tr>
+  <tr><td>fun в наследнике с тем же именем</td><td>Ошибка: нужен <code>override</code></td></tr>
+  <tr><td>override без open в родителе</td><td>Ошибка: метод final</td></tr>
+  <tr><td>class без open</td><td>Наследоваться нельзя (final)</td></tr>
+</table></div>
+
+<!-- 12 -->
+<h2><span class="n">12</span>Проверь себя</h2>
+<details><summary>Почему нельзя положить консультанта в <code>listOf&lt;Director&gt;</code>?</summary>
+<p>Консультант не является директором, типы не совпадают. Нужен общий родительский тип <code>Worker</code>.</p></details>
+<details><summary>Какой тип будет у <code>listOf(director, consultant, assistant, "text")</code> и почему?</summary>
+<p><code>Any</code>. У работников и строки нет общего родителя, кроме <code>Any</code>, от которого неявно наследуются все классы.</p></details>
+<details><summary>Почему в цикле у <code>employee</code> нельзя вызвать <code>takeCoffee()</code>?</summary>
+<p>Коллекция имеет тип <code>Worker</code>, и объекты внутри неё приведены к родителю (upcast). Доступно только то, что есть в <code>Worker</code>: <code>work()</code>, <code>name</code>, <code>age</code>.</p></details>
+<details><summary>Чем переопределение отличается от создания нового метода?</summary>
+<p>Новый метод с тем же именем создать нельзя: он уже унаследован. Переопределение (<code>override</code>) меняет поведение <b>существующего</b> метода родителя для конкретного наследника.</p></details>
+<details><summary>Что нужно, чтобы метод можно было переопределить?</summary>
+<p>Два условия. Класс-родитель должен быть <code>open</code>, чтобы от него можно было наследоваться. Сам метод в родителе должен быть <code>open</code>, потому что по умолчанию он <code>final</code>. В наследнике пишем <code>override</code>.</p></details>
+<details><summary>Что значит серая подсветка <code>final</code> в IDEA?</summary>
+<p>Что это значение по умолчанию: писать его явно не обязательно.</p></details>
+<details><summary>Как доказать, что Worker наследуется от Any, хотя это нигде не написано?</summary>
+<p>Нажать <span class="kbd">Ctrl</span> + <span class="kbd">O</span> внутри <code>Worker</code>: IDEA предложит три метода для переопределения, и все они пришли из <code>Any</code>.</p></details>
+
+<footer>Kotlin · урок 3.12 · Введение в полиморфизм. Дальше: что такое <code>super.work()</code> и ещё о полиморфизме.</footer>
+</div>
+
+<script>
+(function(){
+  var own={Director:"I'm drinking coffee...",Consultant:"serveCustomers() → обслуживаю клиентов",Assistant:"I'm answering the phone now..."};
+  var order=["Director","Consultant","Assistant"];
+  var out=document.getElementById('out');
+  document.getElementById('run').addEventListener('click',function(){
+    var on={};
+    document.querySelectorAll('.sim input').forEach(function(i){on[i.dataset.c]=i.checked});
+    out.innerHTML='';
+    order.forEach(function(c,idx){
+      setTimeout(function(){
+        var line=document.createElement('div');
+        var who='<span class="who">'+c+'</span> → ';
+        line.innerHTML=who+(on[c]?'<span class="ov">'+own[c]+'</span>  <span class="base">// override</span>':'<span class="base">I\'m working now...  // из Worker</span>');
+        out.appendChild(line);
+      },idx*350);
+    });
+  });
+})();
+</script>
+</body>
+</html>

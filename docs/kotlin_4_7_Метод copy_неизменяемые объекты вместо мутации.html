@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kotlin 4.7 — Метод copy</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #e8eaed;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 920px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #434c5e 0%, #81a1c1 100%);
+            color: #eceff4;
+            padding: 38px 30px;
+            text-align: center;
+        }
+        .header h1 { font-size: 2.0em; margin-bottom: 10px; }
+        .header p { font-size: 1.1em; opacity: 0.85; }
+        .header .badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.18);
+            border: 1px solid rgba(255,255,255,0.4);
+            padding: 6px 16px;
+            border-radius: 20px;
+            margin-top: 14px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .content { padding: 40px 30px; }
+        .section { margin-bottom: 35px; }
+
+        .section h2 {
+            color: #3b4252;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #88c0d0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section h3 { color: #5e81ac; font-size: 1.12em; margin: 18px 0 10px; }
+
+        .idea-box {
+            background: #eceff4;
+            border-left: 4px solid #5e81ac;
+            padding: 18px;
+            margin: 15px 0;
+            border-radius: 4px;
+            color: #2e3440;
+            line-height: 1.6;
+        }
+
+        .code-block {
+            background: #2b2b2b;
+            color: #a9b7c6;
+            padding: 22px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
+            font-size: 0.87em;
+            line-height: 1.6;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3);
+            white-space: pre;
+            tab-size: 4;
+        }
+        .code-block .keyword { color: #cc7832; font-weight: bold; }
+        .code-block .string { color: #6a8759; }
+        .code-block .comment { color: #808080; font-style: italic; }
+        .code-block .function { color: #ffc66d; }
+        .code-block .type { color: #a9b7c6; }
+        .code-block .num { color: #6897bb; }
+        .code-block .field { color: #9876aa; font-weight: bold; }
+
+        .inline-code {
+            background: #e5e9f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #bf616a;
+            font-size: 0.9em;
+        }
+
+        .problem-card {
+            background: #f7eef0;
+            border: 1px solid #bf616a;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .problem-card h3 { color: #bf616a; margin: 0 0 8px; }
+
+        .solution-card {
+            background: #edf3ed;
+            border: 1px solid #a3be8c;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .solution-card h3 { color: #5a7a4f; margin: 0 0 8px; }
+
+        .compare-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin: 15px 0;
+        }
+        @media (max-width: 600px) { .compare-grid { grid-template-columns: 1fr; } }
+        .bad-box { background: #f7eef0; border: 1px solid #bf616a; border-radius: 8px; padding: 15px; }
+        .bad-box .label { color: #bf616a; font-weight: bold; margin-bottom: 8px; }
+        .good-box { background: #edf3ed; border: 1px solid #a3be8c; border-radius: 8px; padding: 15px; }
+        .good-box .label { color: #5a7a4f; font-weight: bold; margin-bottom: 8px; }
+
+        .table-wrapper { overflow-x: auto; margin: 20px 0; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+        }
+        table th {
+            background: #4c566a;
+            color: #eceff4;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        table td { padding: 12px; border-bottom: 1px solid #e5e9f0; vertical-align: top; }
+        table tr:hover { background: #f5f7fa; }
+
+        .key-points {
+            background: #eceff4;
+            border-left: 4px solid #5e81ac;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .key-points h3 { color: #3b4252; margin-bottom: 12px; margin-top: 0; }
+        .key-points ul { list-style: none; padding-left: 0; }
+        .key-points li {
+            padding: 8px 0;
+            padding-left: 28px;
+            position: relative;
+            color: #2e3440;
+            line-height: 1.5;
+        }
+        .key-points li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #5e81ac;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .deep-card {
+            background: #313845;
+            color: #d8dee9;
+            border-radius: 8px;
+            padding: 22px;
+            margin: 15px 0;
+        }
+        .deep-card h3 { color: #88c0d0; margin: 0 0 12px; font-size: 1.12em; }
+        .deep-card p { line-height: 1.7; margin-bottom: 10px; }
+        .deep-card .dc-inline {
+            background: rgba(255,255,255,0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #ebcb8b;
+        }
+
+        .memory-visual {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            margin: 18px 0;
+        }
+        .mem-obj {
+            background: #eceff4;
+            border: 2px solid #5e81ac;
+            border-radius: 8px;
+            padding: 14px 18px;
+            text-align: center;
+            font-family: 'Consolas', monospace;
+            font-size: 0.9em;
+            color: #2e3440;
+        }
+        .mem-arrow { color: #88c0d0; font-size: 1.3em; }
+
+        .footer {
+            background: #eceff4;
+            padding: 30px;
+            text-align: center;
+            color: #4c566a;
+            border-top: 1px solid #d8dee9;
+        }
+        .footer-note {
+            background: white;
+            border: 1px solid #5e81ac;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            color: #3b4252;
+            line-height: 1.7;
+            text-align: left;
+        }
+        .footer-note h3 { margin-bottom: 10px; text-align: center; color: #5e81ac; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧬 Метод copy</h1>
+            <p>Kotlin 4.7 — неизменяемые объекты вместо мутации</p>
+            <div class="badge">⚠️ Продолжение темы инкапсуляции</div>
+        </div>
+
+        <div class="content">
+
+            <!-- Проблема -->
+            <div class="section">
+                <h2>🕳️ Новая дыра: копия коллекции не спасает объекты внутри</h2>
+                <div class="idea-box">
+                    В 4.6 мы защитили коллекцию — снаружи отдаём неизменяемую копию. Казалось бы, всё в безопасности. Но секретарь нашёл лазейку.
+                </div>
+                <pre class="code-block"><span class="keyword">fun</span> <span class="function">main</span>() {
+    <span class="keyword">val</span> workers = <span class="type">WorkersRepository</span>.workers
+    <span class="keyword">for</span> (worker <span class="keyword">in</span> workers) {
+        <span class="keyword">if</span> (worker <span class="keyword">is</span> <span class="type">Assistant</span>) {
+            worker.<span class="function">setSalary</span>(<span class="num">1_000_000</span>)   <span class="comment">// ← секретарь ставит себе зарплату!</span>
+        }
+    }
+}</pre>
+                <div class="problem-card">
+                    <h3>И это сработало</h3>
+                    Запустили — зарплата секретаря действительно стала 1 000 000, изменения отразились в самом репозитории. Хотя коллекция снаружи была копией!
+                </div>
+            </div>
+
+            <!-- Почему -->
+            <div class="section">
+                <h2>🔬 Почему так произошло — куча (heap)</h2>
+                <div class="deep-card">
+                    <h3>Копия коллекции ≠ копии объектов внутри</h3>
+                    <p>
+                        Все создаваемые объекты хранятся в оперативной памяти, точнее — в специальной области, которая называется <span class="dc-inline">куча (heap)</span>. Коллекция хранит не сами объекты, а <strong>ссылки</strong> на них.
+                    </p>
+                    <p>
+                        Когда мы делаем копию коллекции (<span class="dc-inline">toList()</span>), создаётся <strong>новый список</strong>, но ссылки внутри него указывают на <strong>те же самые объекты</strong> в куче.
+                    </p>
+                    <p>
+                        Если менять саму коллекцию (add/remove) — оригинал не тронут, это разные списки. Но если менять <strong>объект</strong>, на который обе коллекции ссылаются — изменение увидят <strong>все</strong>, кто держит ссылку на этот объект, в любой коллекции.
+                    </p>
+                </div>
+                <div class="memory-visual">
+                    <div class="mem-obj">_workers (оригинал)</div>
+                    <div class="mem-arrow">↘</div>
+                    <div class="mem-obj" style="border-color:#bf616a;">Object Assistant (в куче)<br><small>salary: 1 000 000</small></div>
+                    <div class="mem-arrow">↙</div>
+                    <div class="mem-obj">workers (копия снаружи)</div>
+                </div>
+                <div class="idea-box">
+                    Оба списка — разные объекты-коллекции, но <strong>указывают на один и тот же</strong> Assistant. Поменяли зарплату через любую ссылку — увидят все.
+                </div>
+            </div>
+
+            <!-- Корень зла -->
+            <div class="section">
+                <h2>🎯 Корень проблемы: var</h2>
+                <div class="idea-box">
+                    Ещё в начале курса было правило: <strong>используй val везде, где возможно</strong>. Сейчас видно, почему. Поле <span class="inline-code">salary</span> в <span class="inline-code">Worker</span> объявлено как <span class="inline-code">var</span> — а значит, у любого, кто получил ссылку на объект, есть доступ к его сеттеру.
+                </div>
+                <div class="problem-card">
+                    <h3>Изменяемые объекты — источник багов</h3>
+                    Если объект лежит в нескольких местах программы (в разных коллекциях, переменных), а поля у него <span class="inline-code">var</span> — кто угодно может незаметно его поменять, и это отразится <strong>везде</strong>, где объект используется.
+                </div>
+            </div>
+
+            <!-- Решение -->
+            <div class="section">
+                <h2>✅ Решение: все поля val + метод copy</h2>
+                <div class="solution-card">
+                    <h3>Объекты неизменяемы, а если нужно поменять — создаём новый</h3>
+                    <span class="inline-code">salary: var</span> → <span class="inline-code">salary: val</span>. Сеттер и геттер больше не нужны, удаляем. Если поле нужно изменить — вместо мутации создаём <strong>полную копию объекта</strong>, где только нужное поле другое.
+                </div>
+
+                <h3>Абстрактный метод copy в родителе</h3>
+                <pre class="code-block"><span class="keyword">abstract</span> <span class="keyword">class</span> <span class="type">Worker</span>(
+    <span class="keyword">val</span> id: <span class="type">Int</span>,
+    <span class="keyword">val</span> name: <span class="type">String</span>,
+    <span class="keyword">val</span> age: <span class="type">Int</span>,
+    <span class="keyword">val</span> salary: <span class="type">Int</span>,     <span class="comment">// теперь val!</span>
+    <span class="keyword">val</span> position: <span class="type">Position</span>
+) {
+    <span class="keyword">abstract</span> <span class="keyword">fun</span> <span class="function">copy</span>(salary: <span class="type">Int</span> = <span class="keyword">this</span>.salary): <span class="type">Worker</span>
+    <span class="comment">// параметр необязательный: не передал — берётся текущее значение</span>
+}</pre>
+
+                <h3>Переопределение в наследнике (Accountant)</h3>
+                <pre class="code-block"><span class="keyword">class</span> <span class="type">Accountant</span>(...) : <span class="type">Worker</span>(...) {
+    <span class="keyword">override</span> <span class="keyword">fun</span> <span class="function">copy</span>(salary: <span class="type">Int</span>): <span class="type">Accountant</span> {   <span class="comment">// возвращаем СВОЙ тип, не Worker!</span>
+        <span class="keyword">return</span> <span class="type">Accountant</span>(<span class="keyword">this</span>.id, <span class="keyword">this</span>.name, <span class="keyword">this</span>.age, salary)
+    }
+}</pre>
+                <div class="idea-box">
+                    🔑 <strong>Сужение возвращаемого типа при override</strong> — родитель объявил <span class="inline-code">Worker</span>, а наследник смеет вернуть более конкретный <span class="inline-code">Accountant</span>. Это разрешено: вызвав <span class="inline-code">copy()</span> у переменной типа <span class="inline-code">Worker</span>, получим <span class="inline-code">Worker</span>; вызвав у <span class="inline-code">Accountant</span> — получим именно <span class="inline-code">Accountant</span>. То же самое сделали в Assistant, Consultant, Director.
+                </div>
+            </div>
+
+            <!-- Как использовать -->
+            <div class="section">
+                <h2>🛠️ Как работает copy() на практике</h2>
+                <div class="compare-grid">
+                    <div class="bad-box">
+                        <div class="label">worker.copy()</div>
+                        <div style="color:#333; font-size:0.9em;">без аргументов → параметр по умолчанию <span class="inline-code">this.salary</span> → создаётся <strong>полная копия</strong>, все поля те же, но это НОВЫЙ объект</div>
+                    </div>
+                    <div class="good-box">
+                        <div class="label">worker.copy(salary = X)</div>
+                        <div style="color:#333; font-size:0.9em;">→ копия объекта, где ВСЁ как у старого, кроме зарплаты — она новая</div>
+                    </div>
+                </div>
+                <div class="idea-box">
+                    Именованный параметр <span class="inline-code">salary = X</span> делает вызов понятным — сразу видно, что именно меняется.
+                </div>
+            </div>
+
+            <!-- changeSalary -->
+            <div class="section">
+                <h2>🔁 changeSalary через copy</h2>
+                <pre class="code-block"><span class="keyword">fun</span> <span class="function">changeSalary</span>(id: <span class="type">Int</span>, salary: <span class="type">Int</span>) {
+    <span class="keyword">for</span> ((index, worker) <span class="keyword">in</span> _workers.<span class="function">withIndex</span>()) {    <span class="comment">// нужны И индекс, И объект</span>
+        <span class="keyword">if</span> (worker.id == id) {
+            <span class="keyword">val</span> newWorker = worker.<span class="function">copy</span>(salary = salary)   <span class="comment">// новая копия с изменённой зарплатой</span>
+            _workers[index] = newWorker                     <span class="comment">// по СТАРОМУ индексу кладём НОВЫЙ объект</span>
+        }
+    }
+}</pre>
+                <div class="idea-box">
+                    <span class="inline-code">withIndex()</span> — если нужно и текущий элемент, и его позиция одновременно. Старый объект остаётся неиспользуемым в куче — его со временем уберёт сборщик мусора (как с промежуточными строками в теме StringBuilder).
+                </div>
+            </div>
+
+            <!-- ДЗ -->
+            <div class="section">
+                <h2>📦 ДЗ: добавляем age в метод copy</h2>
+                <div class="idea-box">
+                    Задача — сотрудники «взрослеют»: добавить возможность менять <span class="inline-code">age</span> тем же способом, через <span class="inline-code">copy</span>. Age по-прежнему <span class="inline-code">val</span> — мутабельным делать не нужно.
+                </div>
+                <pre class="code-block"><span class="comment">// в Worker:</span>
+<span class="keyword">abstract</span> <span class="keyword">fun</span> <span class="function">copy</span>(salary: <span class="type">Int</span> = <span class="keyword">this</span>.salary, age: <span class="type">Int</span> = <span class="keyword">this</span>.age): <span class="type">Worker</span>
+
+<span class="comment">// в Assistant (и аналогично в остальных наследниках):</span>
+<span class="keyword">override</span> <span class="keyword">fun</span> <span class="function">copy</span>(salary: <span class="type">Int</span>, age: <span class="type">Int</span>): <span class="type">Assistant</span> {
+    <span class="keyword">return</span> <span class="type">Assistant</span>(<span class="keyword">this</span>.id, <span class="keyword">this</span>.name, age, salary)
+}
+
+<span class="comment">// в репозитории — по той же схеме, что changeSalary:</span>
+<span class="keyword">fun</span> <span class="function">changeAge</span>(id: <span class="type">Int</span>, age: <span class="type">Int</span>) {
+    <span class="keyword">for</span> ((index, worker) <span class="keyword">in</span> _workers.<span class="function">withIndex</span>()) {
+        <span class="keyword">if</span> (worker.id == id) {
+            <span class="keyword">val</span> newWorker = worker.<span class="function">copy</span>(age = age)   <span class="comment">// меняем ТОЛЬКО age, salary остаётся прежней</span>
+            _workers[index] = newWorker
+        }
+    }
+}</pre>
+                <div class="idea-box">
+                    Механизм узнаваем: то же самое <span class="inline-code">withIndex()</span> + <span class="inline-code">copy()</span> + замена по индексу, только именованный параметр другой — <span class="inline-code">age</span> вместо <span class="inline-code">salary</span>. В <span class="inline-code">copy()</span> можно добавить сколько угодно полей — на практике так и делают.
+                </div>
+            </div>
+
+            <!-- Сводка -->
+            <div class="section">
+                <h2>📊 val vs var — итоговое правило</h2>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th>var (мутация)</th>
+                                <th>val + copy() (неизменяемость)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Кто может изменить объект</td><td>любой, у кого есть ссылка</td><td>никто напрямую — только через copy()</td></tr>
+                            <tr><td>Риск случайного бага</td><td>высокий — изменение видно везде</td><td>низкий — новый объект не влияет на старые ссылки</td></tr>
+                            <tr><td>Что происходит при "изменении"</td><td>меняется поле существующего объекта</td><td>создаётся новый объект, старый — в утиль</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="idea-box">
+                    💡 <strong>Правило для проектирования классов:</strong> старайтесь делать <strong>все поля val</strong>. Var — источник трудноуловимых багов, потому что объект может быть где угодно, и его тихо поменяют. Метод copy — компенсация за отказ от var.
+                </div>
+            </div>
+
+            <!-- Итог -->
+            <div class="section">
+                <h2>📊 Что важно из урока</h2>
+                <div class="key-points">
+                    <ul>
+                        <li>Копия коллекции защищает от add/remove, но НЕ от изменения объектов внутри</li>
+                        <li>Объекты хранятся в куче; коллекции держат ссылки на них, а не сами объекты</li>
+                        <li>Если поле <span class="inline-code">var</span> — любой держатель ссылки может его изменить</li>
+                        <li>Решение: все поля <span class="inline-code">val</span>, а изменения — через <span class="inline-code">copy()</span></li>
+                        <li><span class="inline-code">abstract fun copy(param: Type = this.param): Worker</span> в родителе</li>
+                        <li>В наследниках можно сужать возвращаемый тип (<span class="inline-code">Worker</span> → <span class="inline-code">Accountant</span>)</li>
+                        <li>Параметры по умолчанию = <span class="inline-code">this.поле</span> → copy() без аргументов = полная копия</li>
+                        <li><span class="inline-code">withIndex()</span> — получить индекс и элемент одновременно, для замены в коллекции</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="footer">
+            <h2 style="color: #3b4252;">🏁 Итог</h2>
+            <div class="footer-note">
+                <h3>Иммутабельность — не абстракция, а защита</h3>
+                Этот урок наглядно показал, зачем нужны неизменяемые объекты: не «потому что так красивее», а потому что <strong>var в объекте, гуляющем по программе, — это открытая дверь</strong>. Копия коллекции создаёт иллюзию защиты, но пока поля объектов изменяемы, дыра остаётся.
+                <br><br>
+                Метод <span class="inline-code">copy()</span> — стандартный ответ: не меняем существующее, создаём новое с нужным отличием. Этот паттерн настолько важен, что в 4.10 (Data Classes) Kotlin даст готовый <span class="inline-code">copy()</span> «из коробки» — сегодня ты понял, что происходит под капотом.
+            </div>
+            <p style="margin-top: 20px; color: #88909e;">Kotlin 4.7 | Метод copy | далее — equals в 4.8 | 2026</p>
+        </div>
+    </div>
+</body>
+</html>

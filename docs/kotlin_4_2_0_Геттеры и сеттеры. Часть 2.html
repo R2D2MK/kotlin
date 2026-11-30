@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kotlin 4.2 — Геттеры и сеттеры. Часть 2</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #7c3aed 0%, #0891b2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 920px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #7c3aed 0%, #0891b2 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+        .header h1 { font-size: 2.1em; margin-bottom: 10px; text-shadow: 2px 2px 4px rgba(0,0,0,0.2); }
+        .header p { font-size: 1.15em; opacity: 0.95; }
+        .header .badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.22);
+            border: 1px solid rgba(255,255,255,0.5);
+            padding: 6px 16px;
+            border-radius: 20px;
+            margin-top: 14px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .content { padding: 40px 30px; }
+        .section { margin-bottom: 35px; }
+
+        .section h2 {
+            color: #7c3aed;
+            font-size: 1.6em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #0891b2;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section h3 { color: #0891b2; font-size: 1.2em; margin: 18px 0 10px; }
+
+        .num-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px; height: 34px;
+            background: #7c3aed;
+            color: white;
+            border-radius: 50%;
+            font-weight: bold;
+            margin-right: 8px;
+            flex-shrink: 0;
+        }
+
+        .idea-box {
+            background: #f5f3ff;
+            border-left: 4px solid #7c3aed;
+            padding: 18px;
+            margin: 15px 0;
+            border-radius: 4px;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .code-block {
+            background: #2b2b2b;
+            color: #a9b7c6;
+            padding: 22px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.6;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3);
+            white-space: pre;
+            tab-size: 4;
+        }
+        .code-block .keyword { color: #cc7832; font-weight: bold; }
+        .code-block .string { color: #6a8759; }
+        .code-block .comment { color: #808080; font-style: italic; }
+        .code-block .function { color: #ffc66d; }
+        .code-block .type { color: #a9b7c6; }
+        .code-block .num { color: #6897bb; }
+        .code-block .field { color: #9876aa; font-weight: bold; }
+
+        .inline-code {
+            background: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #d63384;
+            font-size: 0.9em;
+        }
+
+        .output-block {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 16px;
+            border-radius: 8px;
+            font-family: 'JetBrains Mono', 'Consolas', monospace;
+            font-size: 0.85em;
+            line-height: 1.7;
+            margin: 12px 0;
+            white-space: pre;
+            overflow-x: auto;
+        }
+
+        .shortcut {
+            display: inline-block;
+            background: #2b2b2b;
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-family: 'Consolas', monospace;
+            font-weight: bold;
+            border: 1px solid #555;
+            box-shadow: 0 2px 0 #555;
+            font-size: 0.92em;
+        }
+
+        .bug-card {
+            background: #fff5f5;
+            border: 2px solid #ff6b6b;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .bug-card h3 { color: #ff6b6b; margin: 0 0 8px; }
+
+        .fix-card {
+            background: #f0fff4;
+            border: 2px solid #38b000;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .fix-card h3 { color: #2d8500; margin: 0 0 8px; }
+
+        .compare-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin: 15px 0;
+        }
+        @media (max-width: 600px) { .compare-grid { grid-template-columns: 1fr; } }
+        .bad-box { background: #fff5f5; border: 2px solid #ff6b6b; border-radius: 8px; padding: 15px; }
+        .bad-box .label { color: #ff6b6b; font-weight: bold; margin-bottom: 8px; }
+        .good-box { background: #f0fff4; border: 2px solid #38b000; border-radius: 8px; padding: 15px; }
+        .good-box .label { color: #2d8500; font-weight: bold; margin-bottom: 8px; }
+
+        .table-wrapper { overflow-x: auto; margin: 20px 0; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        table th {
+            background: #7c3aed;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        table td { padding: 12px; border-bottom: 1px solid #eee; vertical-align: top; }
+        table tr:hover { background: #f8f9fa; }
+
+        .key-points {
+            background: #f5f3ff;
+            border-left: 4px solid #7c3aed;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .key-points h3 { color: #7c3aed; margin-bottom: 12px; margin-top: 0; }
+        .key-points ul { list-style: none; padding-left: 0; }
+        .key-points li {
+            padding: 8px 0;
+            padding-left: 28px;
+            position: relative;
+            color: #333;
+            line-height: 1.5;
+        }
+        .key-points li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #7c3aed;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .deep-card {
+            background: linear-gradient(135deg, #2e1065 0%, #083344 100%);
+            color: #e2e8f0;
+            border-radius: 8px;
+            padding: 22px;
+            margin: 15px 0;
+        }
+        .deep-card h3 { color: #c4b5fd; margin: 0 0 12px; font-size: 1.15em; }
+        .deep-card p { line-height: 1.7; margin-bottom: 10px; }
+        .deep-card ol { margin: 10px 0 10px 20px; line-height: 1.8; }
+        .deep-card .dc-inline {
+            background: rgba(255,255,255,0.12);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #fcd34d;
+        }
+
+        .editable {
+            background: #fffef0;
+            border: 2px dashed #f59e0b;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+            color: #92400e;
+        }
+        .editable h3 { color: #b45309; margin: 0 0 8px; }
+        .editable .hint { font-style: italic; opacity: 0.8; font-size: 0.92em; }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 30px;
+            text-align: center;
+            color: #666;
+            border-top: 1px solid #eee;
+        }
+        .footer-task {
+            background: #f5f3ff;
+            border: 2px solid #7c3aed;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            color: #7c3aed;
+            line-height: 1.6;
+            text-align: left;
+        }
+        .footer-task h3 { margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚙️ Геттеры и сеттеры. Часть 2</h1>
+            <p>Kotlin 4.2 — три применения get/set</p>
+            <div class="badge">📝 Редактируемый — дополняй своим кодом</div>
+        </div>
+
+        <div class="content">
+
+            <div class="section">
+                <h2>🗺️ О чём урок</h2>
+                <div class="idea-box">
+                    Завершаем тему геттеров/сеттеров. Разобрали <strong>три ситуации</strong>, когда они нужны:
+                    <br><br>
+                    1️⃣ Свойство <strong>в конструкторе</strong> + нужна кастомная логика<br>
+                    2️⃣ <strong>Вычисляемое свойство</strong> (зависит от других) — главное за урок<br>
+                    3️⃣ <strong>private set</strong> — менять только изнутри класса
+                </div>
+            </div>
+
+            <!-- Случай 1 -->
+            <div class="section">
+                <h2><span class="num-badge">1</span>Свойство в конструкторе + кастомная логика</h2>
+                <div class="idea-box">
+                    Раньше <span class="inline-code">salary</span> жила вне конструктора — приходилось не забывать ставить значение после создания. Перенесли в первичный конструктор — и сразу <strong>ошибка</strong>: переопределять get/set <strong>внутри конструктора нельзя</strong>.
+                </div>
+
+                <div class="fix-card">
+                    <h3>Решение: private поле + методы вручную</h3>
+                    Делаем свойство <span class="inline-code">private</span> (чтобы Kotlin не генерировал свои get/set и не было конфликта имён) и пишем геттер/сеттер как обычные методы.
+                </div>
+
+                <pre class="code-block"><span class="keyword">abstract</span> <span class="keyword">class</span> <span class="type">Worker</span>(
+    <span class="keyword">val</span> id: <span class="type">Int</span>,
+    <span class="keyword">val</span> name: <span class="type">String</span>,
+    <span class="keyword">val</span> age: <span class="type">Int</span> = <span class="num">0</span>,
+    <span class="keyword">private</span> <span class="keyword">var</span> salary: <span class="type">Int</span> = <span class="num">15000</span>,   <span class="comment">// private → get/set не генерируются автоматически</span>
+    <span class="keyword">val</span> position: <span class="type">Position</span>
+) {
+    <span class="keyword">fun</span> <span class="function">getSalary</span>(): <span class="type">Int</span> = <span class="keyword">this</span>.salary   <span class="comment">// expression body (короткая запись)</span>
+
+    <span class="keyword">fun</span> <span class="function">setSalary</span>(salary: <span class="type">Int</span>) {
+        <span class="keyword">if</span> (salary < <span class="keyword">this</span>.salary) {
+            <span class="function">println</span>(<span class="string">"New salary is too small.."</span>)
+        } <span class="keyword">else</span> {
+            <span class="keyword">this</span>.salary = salary
+        }
+    }
+}</pre>
+
+                <h3>💡 Бонус: expression body (тело-выражение)</h3>
+                <div class="idea-box">
+                    Если функция возвращает <strong>одно значение</strong>, вместо <span class="inline-code">return</span> и фигурных скобок можно поставить <span class="inline-code">=</span>. Тип возврата тогда можно не указывать — компилятор выведет сам.
+                    <br><br>
+                    <span class="shortcut">Alt + Enter</span> → Convert to Expression Body
+                </div>
+                <div class="compare-grid">
+                    <div class="bad-box">
+                        <div class="label">Длинно</div>
+                        <div class="inline-code">fun getSalary(): Int {<br>&nbsp;&nbsp;return salary<br>}</div>
+                    </div>
+                    <div class="good-box">
+                        <div class="label">Коротко (то же самое)</div>
+                        <div class="inline-code">fun getSalary() = salary</div>
+                    </div>
+                </div>
+                <p style="color:#555;">Работает не только с get/set, а с <strong>любой</strong> функцией из одного действия.</p>
+
+                <h3>Передача salary в наследников (именованные аргументы)</h3>
+                <p style="color:#555; margin-bottom:10px;">Раз свойство в конструкторе — его надо передавать при создании. Удобные хоткеи: <span class="shortcut">Alt+Enter</span> → Add Names to Call Arguments (подписать), и → Put arguments on separate lines (по строкам).</p>
+                <pre class="code-block"><span class="keyword">class</span> <span class="type">Accountant</span>(
+    id: <span class="type">Int</span>,
+    name: <span class="type">String</span>,
+    age: <span class="type">Int</span>,
+    salary: <span class="type">Int</span>,
+) : <span class="type">Worker</span>(
+    id = id,
+    name = name,
+    age = age,
+    salary = salary,
+    position = <span class="type">Position</span>.ACCOUNTANT
+)</pre>
+
+                <h3>Создание объекта — теперь с зарплатой</h3>
+                <pre class="code-block"><span class="keyword">val</span> worker = <span class="keyword">when</span> (position) {
+    <span class="type">Position</span>.DIRECTOR   -> <span class="type">Director</span>(id, name, age, salary)
+    <span class="type">Position</span>.ACCOUNTANT -> <span class="type">Accountant</span>(id, name, age, salary)
+    <span class="type">Position</span>.ASSISTANT  -> <span class="type">Assistant</span>(id, name, age, salary)
+    <span class="type">Position</span>.CONSULTANT -> <span class="type">Consultant</span>(id, name, age, salary)
+}</pre>
+                <div class="idea-box">
+                    Раз salary теперь идёт в конструктор, отдельный вызов <span class="inline-code">worker.setSalary(salary)</span> после создания стал не нужен — удалили. Но <strong>сам setSalary в Worker оставили</strong>: он используется в операции «изменить зарплату».
+                    <br><br>
+                    🔑 Хоткей для выделения одинаковых строк: <span class="shortcut">Alt + J</span> (Windows).
+                </div>
+            </div>
+
+            <!-- Случай 2 -->
+            <div class="section">
+                <h2><span class="num-badge">2</span>Вычисляемое свойство (главное за урок)</h2>
+                <div class="idea-box">
+                    Класс <span class="inline-code">Rectangle</span> (пакет GUI) с <span class="inline-code">width</span> и <span class="inline-code">height</span> (сделали их <span class="inline-code">var</span>). Нужна площадь.
+                </div>
+
+                <h3>Сначала сделали методом</h3>
+                <pre class="code-block"><span class="keyword">fun</span> <span class="function">area</span>() = width * height   <span class="comment">// expression body</span></pre>
+                <p style="color:#555;">Работает: площадь 2×10 = 20, поменяли height на 10 → 10×10 = 100. ✅</p>
+
+                <h3>Но площадь — это характеристика, а не действие</h3>
+                <div class="idea-box">
+                    Свойства описывают объект (характеристики), методы — поведение. Ширина и высота — характеристики. <strong>Площадь — тоже характеристика</strong> (нельзя сказать, что прямоугольник «умеет площадь»). Значит логичнее сделать её <strong>свойством</strong>, а не методом.
+                </div>
+
+                <div class="bug-card">
+                    <h3>🐛 Ловушка: наивное свойство ломается</h3>
+                    <div class="compare-grid">
+                        <div class="bad-box">
+                            <div class="label">❌ Так НЕЛЬЗЯ</div>
+                            <div class="inline-code">val area = width * height</div>
+                        </div>
+                        <div class="good-box">
+                            <div class="label">✅ Так правильно</div>
+                            <div class="inline-code">val area<br>&nbsp;&nbsp;get() = width * height</div>
+                        </div>
+                    </div>
+                    При <span class="inline-code">val area = width * height</span> значение посчитается <strong>один раз при создании</strong> объекта и зафиксируется. Поменяешь height — площадь останется старой. Программа врёт.
+                </div>
+
+                <div class="deep-card">
+                    <h3>🔬 Почему так — порядок инициализации</h3>
+                    <p>Когда создаётся <span class="dc-inline">Rectangle</span>, всё происходит по шагам:</p>
+                    <ol>
+                        <li>Инициализируются свойства <strong>конструктора</strong> (width, height получают переданные значения)</li>
+                        <li>Инициализируются свойства <strong>вне конструктора</strong> — тут <span class="dc-inline">area</span> получает <span class="dc-inline">width * height</span> = посчиталось ОДИН раз</li>
+                        <li>Дальше меняем <span class="dc-inline">height</span> = 10 → height в объекте обновился, <strong>но area никто не пересчитывал</strong> → осталось старое</li>
+                    </ol>
+                    <p>Вывод: если свойство <strong>зависит от других</strong>, его нельзя «положить один раз». Нужно <strong>вычислять при каждом обращении</strong> — для этого и переопределяют геттер.</p>
+                </div>
+
+                <pre class="code-block"><span class="keyword">val</span> area: <span class="type">Int</span>
+    <span class="keyword">get</span>() = width * height   <span class="comment">// пересчёт ПРИ КАЖДОМ обращении к area</span></pre>
+
+                <div class="idea-box">
+                    ❓ <strong>«Почему val, но значение меняется?»</strong> Потому что в <span class="inline-code">val area</span> мы <strong>ничего не храним</strong> — нет backing field. Мы лишь переопределили геттер. По сути это метод <span class="inline-code">getArea()</span>, который каждый раз перемножает текущие width и height. Под капотом переменной нет вообще — только функция, возвращающая <span class="inline-code">Int</span>. Поэтому <span class="inline-code">val</span> не противоречит «меняющемуся» результату.
+                </div>
+
+                <h3>Проверка</h3>
+                <pre class="code-block"><span class="keyword">fun</span> <span class="function">main</span>() {
+    <span class="keyword">val</span> rectangle = <span class="type">Rectangle</span>(<span class="num">2</span>, <span class="num">10</span>)
+    <span class="function">println</span>(rectangle.area)   <span class="comment">// 20 — без скобок, это свойство</span>
+    rectangle.height = <span class="num">10</span>
+    <span class="function">println</span>(rectangle.area)   <span class="comment">// 100 — пересчиталось</span>
+}</pre>
+            </div>
+
+            <!-- Случай 3 -->
+            <div class="section">
+                <h2><span class="num-badge">3</span>private set — менять только изнутри</h2>
+                <div class="idea-box">
+                    Бывает, свойство нужно <strong>читать снаружи</strong>, но <strong>менять только внутри</strong> класса. Для этого у сеттера меняют видимость:
+                </div>
+                <pre class="code-block"><span class="keyword">var</span> test = <span class="num">0</span>
+    <span class="keyword">private</span> <span class="keyword">set</span>   <span class="comment">// читать можно везде, присваивать — только внутри класса</span></pre>
+                <div class="idea-box">
+                    Свойство остаётся изменяемым (<span class="inline-code">var</span>), сеттер по-прежнему вызывается при записи — но вызвать его можно только из кода класса. Снаружи <span class="inline-code">obj.test = 5</span> не скомпилируется. На практике встречается нечасто, но знать полезно: <strong>видимость геттера и сеттера можно настраивать отдельно</strong> от самого свойства.
+                </div>
+            </div>
+
+            <!-- Место для своих заметок -->
+            <div class="section">
+                <h2>✍️ Мои примеры и заметки</h2>
+                <div class="editable">
+                    <h3>Сюда добавь свой код / эксперименты</h3>
+                    <span class="hint">Например: свои вычисляемые свойства, опыты с private set, expression body для разных функций.</span>
+                </div>
+            </div>
+
+            <!-- Сводка -->
+            <div class="section">
+                <h2>📊 Три применения — сводка</h2>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Случай</th>
+                                <th>Когда</th>
+                                <th>Как</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Логика при доступе</strong></td>
+                                <td>Нужна проверка при чтении/записи</td>
+                                <td>Кастомный get/set (или private поле + методы, если в конструкторе)</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Вычисляемое свойство</strong></td>
+                                <td>Свойство зависит от других</td>
+                                <td><span class="inline-code">val x get() = ...</span> — пересчёт при каждом обращении</td>
+                            </tr>
+                            <tr>
+                                <td><strong>private set</strong></td>
+                                <td>Читать снаружи, менять внутри</td>
+                                <td><span class="inline-code">var x = ...</span> + <span class="inline-code">private set</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>⚡ Итог урока</h2>
+                <div class="key-points">
+                    <ul>
+                        <li>Переопределять get/set <strong>в конструкторе нельзя</strong> → свойство делаем private + методы вручную</li>
+                        <li><strong>Вычисляемое свойство</strong>: <span class="inline-code">val x get() = ...</span> пересчитывается каждый раз; <span class="inline-code">val x = ...</span> застывает при создании</li>
+                        <li>Свойство без backing field — это по сути геттер-метод (поэтому <span class="inline-code">val</span> и «меняющийся» результат не конфликтуют)</li>
+                        <li>Площадь — характеристика (свойство), а не поведение (метод)</li>
+                        <li><span class="inline-code">private set</span> — настройка видимости сеттера отдельно от свойства</li>
+                        <li>Expression body (<span class="inline-code">fun f() = ...</span>) — короткая запись для функции из одного действия</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="footer">
+            <h2 style="color: #7c3aed;">📌 Домашнее задание</h2>
+            <div class="footer-task">
+                <h3>Класс Person — фамилия и полное имя:</h3>
+                • Добавь свойство <span class="inline-code">lastName</span> (фамилия), проинициализируй в <strong>первичном конструкторе</strong>, сделай изменяемым (<span class="inline-code">var</span> — фамилия может меняться).<br><br>
+                • Добавь свойство <span class="inline-code">fullName</span> (полное имя = имя + фамилия). Объяви его <strong>вне</strong> конструктора и переопредели геттер (<span class="inline-code">get()</span>), потому что оно зависит от других свойств — нужны всегда актуальные значения.<br><br>
+                <em>Проверка: создать двух людей, вывести их fullName; «поженить» (второму присвоить фамилию первого) и снова вывести — убедиться, что геттер даёт обновлённое значение.</em>
+            </div>
+            <p style="margin-top: 20px; color: #999;">Kotlin 4.2 | Геттеры и сеттеры. Часть 2 | 2026</p>
+        </div>
+    </div>
+</body>
+</html>

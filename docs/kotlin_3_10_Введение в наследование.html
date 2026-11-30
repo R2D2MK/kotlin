@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kotlin 3.10 · Введение в наследование</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EEF3F1; --surface:#FFFFFF; --ink:#16252B; --muted:#4A5B61; --line:#C9D6D2;
+  --violet:#6B3FE0; --violet-soft:#ECE6FF; --violet-ink:#3A1E8C;
+  --teal:#0B6E6D; --teal-soft:#DDF1EF; --teal-ink:#08403F;
+  --amber-soft:#FFF1D6; --amber-ink:#6B3A00; --amber-line:#E7B660;
+  --red-soft:#FDE4E4; --red-ink:#7A1414; --red-line:#E39A9A;
+  --green-soft:#E1F4E3; --green-ink:#14501E; --green-line:#8CCB95;
+  --code-bg:#1D1F2B; --code-ink:#E8E9F0;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#11191C; --surface:#18242A; --ink:#E6EEEC; --muted:#A7B7B5; --line:#2E3F45;
+    --violet:#A98BFF; --violet-soft:#2A2148; --violet-ink:#DCD1FF;
+    --teal:#5CC8C3; --teal-soft:#123634; --teal-ink:#C9F0EC;
+    --amber-soft:#3A2A0E; --amber-ink:#FFE1A8; --amber-line:#8A6420;
+    --red-soft:#3A1717; --red-ink:#FFD2D2; --red-line:#7E3434;
+    --green-soft:#15321A; --green-ink:#CFF1D4; --green-line:#3D7A47;
+    --code-bg:#0C1013; --code-ink:#E8E9F0;
+  }
+}
+:root[data-theme="dark"]{
+    --bg:#11191C; --surface:#18242A; --ink:#E6EEEC; --muted:#A7B7B5; --line:#2E3F45;
+    --violet:#A98BFF; --violet-soft:#2A2148; --violet-ink:#DCD1FF;
+    --teal:#5CC8C3; --teal-soft:#123634; --teal-ink:#C9F0EC;
+    --amber-soft:#3A2A0E; --amber-ink:#FFE1A8; --amber-line:#8A6420;
+    --red-soft:#3A1717; --red-ink:#FFD2D2; --red-line:#7E3434;
+    --green-soft:#15321A; --green-ink:#CFF1D4; --green-line:#3D7A47;
+    --code-bg:#0C1013; --code-ink:#E8E9F0;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+@media (prefers-reduced-motion: reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:"Onest","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;
+  font-size:17px;line-height:1.62}
+.wrap{max-width:860px;margin:0 auto;padding:0 20px 80px}
+code,pre{font-family:"JetBrains Mono",ui-monospace,Consolas,"Courier New",monospace}
+p code,li code,td code,summary code,.note code{background:var(--violet-soft);color:var(--violet-ink);
+  padding:1px 6px;border-radius:5px;font-size:.88em}
+a{color:var(--violet)}
+a:focus-visible,summary:focus-visible,button:focus-visible{outline:3px solid var(--violet);outline-offset:3px;border-radius:4px}
+
+/* hero */
+.hero{padding:56px 0 28px}
+.lesson-no{display:inline-block;font-family:"JetBrains Mono",monospace;font-weight:600;
+  background:var(--ink);color:var(--bg);padding:4px 12px;border-radius:6px;font-size:15px}
+.hero h1{font-size:clamp(38px,7vw,68px);line-height:1.02;font-weight:800;letter-spacing:-.02em;margin:18px 0 14px}
+.hero .lead{font-size:19px;color:var(--muted);max-width:62ch;margin:0}
+.tree{margin:34px 0 8px;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px 16px 14px}
+.tree svg{display:block;width:100%;height:auto;max-width:760px;margin:0 auto}
+.tree figcaption{text-align:center;color:var(--muted);font-size:14px;margin-top:6px}
+
+/* toc */
+nav.toc{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 22px;margin:26px 0 10px}
+nav.toc strong{display:block;margin-bottom:8px}
+nav.toc ol{margin:0;padding-left:22px;columns:2;column-gap:32px}
+nav.toc li{break-inside:avoid;margin:3px 0}
+nav.toc a{color:var(--ink);text-decoration-color:var(--line);text-underline-offset:3px}
+nav.toc a:hover{color:var(--violet)}
+@media (max-width:620px){nav.toc ol{columns:1}}
+
+/* sections */
+section{margin-top:64px}
+h2{font-size:clamp(26px,4vw,34px);line-height:1.15;font-weight:800;letter-spacing:-.01em;margin:0 0 16px;
+  display:flex;gap:14px;align-items:baseline}
+h2 .n{font-family:"JetBrains Mono",monospace;font-size:.6em;color:var(--violet);font-weight:600;min-width:2.2ch}
+h3{font-size:21px;margin:30px 0 10px;font-weight:700}
+p,li{max-width:72ch}
+ul.clean{padding-left:20px}
+ul.clean li{margin:6px 0}
+
+/* code */
+.code{background:var(--code-bg);color:var(--code-ink);border-radius:12px;margin:14px 0 18px;overflow:hidden}
+.code .file{font-family:"JetBrains Mono",monospace;font-size:13px;color:#B9BCCB;padding:9px 16px;border-bottom:1px solid #2F3344;display:flex;justify-content:space-between;gap:10px}
+.code .file .pkg{color:#8FD6D3}
+.code pre{margin:0;padding:16px 18px;overflow-x:auto;font-size:14.5px;line-height:1.6;color:var(--code-ink)}
+.k{color:#C9A2FF;font-weight:600}.t{color:#7FD8F0}.s{color:#A8E08F}.c{color:#9AA0B4;font-style:italic}.num{color:#FFB77A}.a{color:#FFD479}
+.code.bad{box-shadow:inset 4px 0 0 #F07A7A}.code.good{box-shadow:inset 4px 0 0 #6BD18A}
+.out{background:#10131B;color:#D6F5DD;font-family:"JetBrains Mono",monospace;font-size:13.5px;padding:10px 18px;border-top:1px dashed #33384A;white-space:pre}
+.out::before{content:"Вывод в консоль\A";color:#8C93A8;font-size:12px}
+
+/* callouts */
+.note{border-radius:12px;padding:14px 18px;margin:16px 0;border:1px solid}
+.note p{margin:.3em 0}.note strong:first-child{display:block;margin-bottom:2px}
+.note.tip{background:var(--teal-soft);color:var(--teal-ink);border-color:var(--teal)}
+.note.warn{background:var(--amber-soft);color:var(--amber-ink);border-color:var(--amber-line)}
+.note.extra{background:var(--violet-soft);color:var(--violet-ink);border-color:var(--violet)}
+.note.tip code,.note.warn code,.note.extra code{background:rgba(255,255,255,.55);color:inherit}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .note code{background:rgba(0,0,0,.3)}}
+
+/* analogy grid */
+.analogy{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}
+@media (max-width:640px){.analogy{grid-template-columns:1fr}}
+.family{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.family h4{margin:0 0 8px;font-size:17px}
+.family .common{background:var(--teal-soft);color:var(--teal-ink);border-radius:8px;padding:8px 12px;font-size:15px;margin-bottom:10px}
+.family ul{margin:0;padding-left:0;list-style:none}
+.family li{display:flex;gap:10px;padding:6px 0;border-top:1px dashed var(--line);font-size:15px}
+.family li b{min-width:110px}
+
+/* terms table */
+.terms{width:100%;border-collapse:collapse;margin:16px 0;background:var(--surface);border-radius:12px;overflow:hidden}
+.terms th,.terms td{padding:10px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top;font-size:15.5px}
+.terms th{background:var(--ink);color:var(--bg);font-weight:600}
+.table-scroll{overflow-x:auto}
+
+/* steps */
+.steps{list-style:none;padding:0;margin:18px 0;counter-reset:st}
+.steps li{counter-increment:st;position:relative;padding:12px 16px 12px 58px;background:var(--surface);border:1px solid var(--line);border-radius:12px;margin:10px 0;max-width:none}
+.steps li::before{content:counter(st);position:absolute;left:14px;top:12px;width:30px;height:30px;border-radius:50%;
+  background:var(--violet);color:#fff;font-weight:700;display:grid;place-items:center;font-size:15px}
+
+/* flow diagram (the key nuance) */
+.flow{background:var(--surface);border:2px solid var(--violet);border-radius:18px;padding:20px;margin:20px 0}
+.flow-row{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:stretch}
+.flow-box{border-radius:12px;padding:12px 14px;font-size:14.5px}
+.flow-box h5{margin:0 0 6px;font-size:13px;font-weight:700}
+.flow-box code{font-size:13px;display:block;white-space:pre-wrap;word-break:break-word}
+.fb1{background:var(--teal-soft);color:var(--teal-ink)}
+.fb2{background:var(--amber-soft);color:var(--amber-ink)}
+.fb3{background:var(--violet-soft);color:var(--violet-ink)}
+.flow-arrow{display:grid;place-items:center;font-size:26px;color:var(--violet);font-weight:800}
+@media (max-width:720px){.flow-row{grid-template-columns:1fr}.flow-arrow{transform:rotate(90deg);height:28px}}
+
+/* compare */
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:720px){.compare{grid-template-columns:1fr}}
+.compare .label{font-weight:700;font-size:15px;margin-bottom:-6px}
+.label.bad{color:var(--red-ink)}.label.good{color:var(--green-ink)}
+.lbad{background:var(--red-soft);border:1px solid var(--red-line);border-radius:10px;padding:8px 12px}
+.lgood{background:var(--green-soft);border:1px solid var(--green-line);border-radius:10px;padding:8px 12px}
+
+/* packages tree */
+.pkgtree{font-family:"JetBrains Mono",monospace;font-size:14px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 20px;line-height:1.75;overflow-x:auto;white-space:pre;color:var(--ink)}
+.pkgtree .d{color:var(--teal);font-weight:600}.pkgtree .f{color:var(--ink)}.pkgtree .m{color:var(--muted)}
+
+/* homework */
+.hw-badge{display:inline-flex;gap:8px;align-items:center;background:var(--green-soft);color:var(--green-ink);border:1px solid var(--green-line);padding:6px 14px;border-radius:999px;font-weight:600;font-size:15px}
+
+/* quiz */
+details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:10px 0}
+summary{cursor:pointer;font-weight:600}
+details[open] summary{margin-bottom:8px}
+details p{margin:.4em 0}
+
+/* cheat sheet */
+.cheat{background:var(--ink);color:var(--bg);border-radius:18px;padding:24px 26px}
+.cheat h2{color:var(--bg)}
+.cheat h2 .n{color:#C9A2FF}
+.cheat ul{margin:0;padding-left:20px}
+.cheat li{margin:8px 0}
+.cheat code{background:rgba(255,255,255,.14);color:inherit;padding:1px 6px;border-radius:5px;font-size:.88em}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .cheat{background:#E6EEEC;color:#16252B}:root:not([data-theme="light"]) .cheat h2{color:#16252B}:root:not([data-theme="light"]) .cheat h2 .n{color:#6B3FE0}:root:not([data-theme="light"]) .cheat code{background:rgba(0,0,0,.08)}}
+footer{margin-top:60px;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <span class="lesson-no">Kotlin · урок 3.10</span>
+  <h1>Введение в наследование</h1>
+  <p class="lead">Общее выносим в родительский класс, уникальное оставляем наследникам. Плюс пакеты — как навести порядок в проекте, и главный подводный камень: почему в конструкторе наследника пишем параметры <b>без</b> <code style="background:var(--violet-soft);color:var(--violet-ink);padding:1px 6px;border-radius:5px">val</code>.</p>
+
+  <figure class="tree" aria-label="Схема наследования: CatsFamily и его наследники Cat и Lion">
+    <svg viewBox="0 0 760 300" role="img" aria-labelledby="treeTitle">
+      <title id="treeTitle">CatsFamily — родитель, Cat и Lion — наследники</title>
+      <defs>
+        <marker id="tri" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto-start-reverse">
+          <path d="M0,0 L12,6 L0,12 Z" fill="var(--surface)" stroke="var(--violet)" stroke-width="1.5"/>
+        </marker>
+      </defs>
+      <!-- parent -->
+      <rect x="230" y="12" width="300" height="100" rx="14" fill="var(--violet-soft)" stroke="var(--violet)" stroke-width="2"/>
+      <text x="380" y="40" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="15" fill="var(--violet-ink)" font-weight="600">open class CatsFamily</text>
+      <line x1="246" y1="54" x2="514" y2="54" stroke="var(--violet)" stroke-opacity=".4"/>
+      <text x="380" y="80" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="14" fill="var(--violet-ink)">val legsCount: Int = 4</text>
+      <text x="380" y="102" text-anchor="middle" font-family="Onest, sans-serif" font-size="12.5" fill="var(--violet-ink)">общее для всех кошачьих</text>
+      <!-- lines -->
+      <path d="M190 190 V150 H570 V190" fill="none" stroke="var(--violet)" stroke-width="2"/>
+      <line x1="380" y1="150" x2="380" y2="114" stroke="var(--violet)" stroke-width="2" marker-end="url(#tri)"/>
+      <text x="395" y="140" font-family="Onest, sans-serif" font-size="12.5" fill="var(--muted)">наследуются от</text>
+      <!-- Cat -->
+      <rect x="40" y="190" width="300" height="100" rx="14" fill="var(--teal-soft)" stroke="var(--teal)" stroke-width="2"/>
+      <text x="190" y="216" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="15" fill="var(--teal-ink)" font-weight="600">class Cat : CatsFamily()</text>
+      <line x1="56" y1="228" x2="324" y2="228" stroke="var(--teal)" stroke-opacity=".4"/>
+      <text x="190" y="252" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13.5" fill="var(--teal-ink)">val name: String</text>
+      <text x="190" y="274" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13.5" fill="var(--teal-ink)">fun playWithMouse()</text>
+      <!-- Lion -->
+      <rect x="420" y="190" width="300" height="100" rx="14" fill="var(--teal-soft)" stroke="var(--teal)" stroke-width="2"/>
+      <text x="570" y="216" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="15" fill="var(--teal-ink)" font-weight="600">class Lion : CatsFamily()</text>
+      <line x1="436" y1="228" x2="704" y2="228" stroke="var(--teal)" stroke-opacity=".4"/>
+      <text x="570" y="252" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13.5" fill="var(--teal-ink)">val countInPride: Int</text>
+      <text x="570" y="274" text-anchor="middle" font-family="Onest, sans-serif" font-size="12.5" fill="var(--teal-ink)">+ legsCount достаётся от родителя</text>
+    </svg>
+    <figcaption>Стрелка в UML-стиле указывает от наследника к родителю: «Cat является CatsFamily»</figcaption>
+  </figure>
+
+  <nav class="toc" aria-label="Содержание">
+    <strong>Содержание</strong>
+    <ol>
+      <li><a href="#idea">Идея наследования</a></li>
+      <li><a href="#open">Ключевое слово open</a></li>
+      <li><a href="#packages">Пакеты</a></li>
+      <li><a href="#child">Создаём наследника</a></li>
+      <li><a href="#ctor">Конструктор родителя</a></li>
+      <li><a href="#own">Свои свойства и методы</a></li>
+      <li><a href="#worker">Иерархия Worker</a></li>
+      <li><a href="#noval">Главный нюанс: без val</a></li>
+      <li><a href="#summary">Итоги и термины</a></li>
+      <li><a href="#homework">Домашнее задание</a></li>
+      <li><a href="#quiz">Проверь себя</a></li>
+      <li><a href="#cheat">Шпаргалка</a></li>
+    </ol>
+  </nav>
+</header>
+
+<!-- 1 -->
+<section id="idea">
+  <h2><span class="n">1</span>Идея: общее + уникальное</h2>
+  <p>Коты, львы, тигры, леопарды — все они кошачьи. У всех есть <b>общие признаки</b>, но у каждого вида есть и <b>свои особенности</b>. Урок начинается с двух таких «семей»:</p>
+
+  <div class="analogy">
+    <div class="family">
+      <h4>🐾 Семейство кошачьих</h4>
+      <div class="common"><b>Общее у всех:</b> 4 лапы, хвост, шерсть, хищники</div>
+      <ul>
+        <li><b>Лев</b><span>грива, живёт прайдом</span></li>
+        <li><b>Кот</b><span>маленький размер</span></li>
+        <li><b>Тигр</b><span>полоски</span></li>
+      </ul>
+    </div>
+    <div class="family">
+      <h4>🏢 Работники предприятия</h4>
+      <div class="common"><b>Общее у всех:</b> имя, обязанности, зарплата</div>
+      <ul>
+        <li><b>Директор</b><span>пьёт кофе, просит отчёты у консультантов</span></li>
+        <li><b>Секретарь</b><span>приносит кофе</span></li>
+        <li><b>Консультант</b><span>консультирует людей</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <p>На языке программиста: <b>родительский (базовый) класс</b> содержит свойства, общие для всех. У него есть <b>наследники (подклассы)</b>, которые получают <i>все</i> свойства родителя и добавляют свои.</p>
+
+  <div class="note tip">
+    <strong>Наследование — один из принципов ООП</strong>
+    <p>Напоминание: в основе ООП лежат классы и объекты, а само ООП — набор принципов. Наследование — один из них. Если несколько классов служат похожей цели и имеют общие свойства и методы — их можно вынести в родительский класс.</p>
+  </div>
+</section>
+
+<!-- 2 -->
+<section id="open">
+  <h2><span class="n">2</span>Ключевое слово <code style="font-size:.8em">open</code></h2>
+  <p>Родительский класс создаётся почти как обычный. Единственное отличие — слово <code>open</code> перед <code>class</code>: «класс открыт для наследования». Внутри можно делать всё то же, что и раньше: свойства, методы, конструкторы.</p>
+  <div class="code"><div class="file"><span>CatsFamily.kt</span><span class="pkg">package cats</span></div><pre data-kt>package cats
+
+open class CatsFamily {
+    val legsCount = 4
+}</pre></div>
+  <div class="note extra">
+    <strong>Почему нужно open (дополнение к уроку)</strong>
+    <p>В Kotlin все классы по умолчанию <b>закрыты</b> (final). Без <code>open</code> компилятор не разрешит от класса унаследоваться — появится ошибка «This type is final, so it cannot be inherited from». Это сделано специально: наследование разрешается осознанно.</p>
+  </div>
+</section>
+
+<!-- 3 -->
+<section id="packages">
+  <h2><span class="n">3</span>Пакеты — папки для кода</h2>
+  <p>Когда все файлы лежат в одной папке <code>src</code>, при большом их количестве работать становится тяжело. Поэтому код раскладывают по <b>пакетам</b>. Пока представляем пакет как папку на компьютере.</p>
+
+  <h3>Как создать пакет в IntelliJ IDEA</h3>
+  <ol class="steps">
+    <li>Правой кнопкой по папке <code>src</code> → <b>New</b> → <b>Package</b>.</li>
+    <li>Вводим имя, например <code>cats</code>.</li>
+    <li>Новые классы создаём правой кнопкой уже <b>по самому пакету</b> <code>cats</code> → New → Kotlin Class/File.</li>
+  </ol>
+
+  <h3>Правила именования пакетов</h3>
+  <ul class="clean">
+    <li>С <b>маленькой</b> буквы, на английском.</li>
+    <li>Желательно <b>одно слово</b>: <code>cats</code>, <code>corporation</code>, <code>profile</code>.</li>
+    <li>Если слов несколько — каждое следующее с заглавной: <code>catsFamily</code>.</li>
+  </ul>
+
+  <h3>Строка <code>package</code> в начале файла</h3>
+  <p>В каждом файле пакета первой строкой появляется <code>package имяПакета</code>. IDE добавляет её автоматически, если файл создан внутри пакета. При переносе файла в другой пакет она тоже обновляется сама.</p>
+
+  <h3>Перенос файлов и итоговая структура</h3>
+  <p>Можно выделить несколько файлов, удерживая <b>Ctrl</b> (на Mac — <b>Cmd</b>), перетащить их в пакет и нажать <b>OK</b>. Файлы или классы не принято держать прямо в <code>src</code> — всё раскладывают по пакетам. После урока проект выглядит так:</p>
+<div class="pkgtree"><span class="d">src/</span>
+├── <span class="d">cats/</span>
+│   ├── <span class="f">CatsFamily.kt</span>      <span class="m">// родитель</span>
+│   ├── <span class="f">Cat.kt</span>
+│   ├── <span class="f">Lion.kt</span>
+│   └── <span class="f">WorkWithCats.kt</span>   <span class="m">// main для проверки</span>
+├── <span class="d">corporation/</span>
+│   ├── <span class="f">Worker.kt</span>         <span class="m">// родитель</span>
+│   ├── <span class="f">Director.kt</span>
+│   ├── <span class="f">Consultant.kt</span>
+│   ├── <span class="f">Assistant.kt</span>      <span class="m">// секретарь</span>
+│   ├── <span class="f">ProductCard.kt</span>
+│   └── <span class="f">Corporation.kt</span>    <span class="m">// main</span>
+├── <span class="d">gui/</span>                  <span class="m">// графический интерфейс</span>
+│   ├── <span class="f">GUI.kt</span>
+│   └── <span class="f">Rectangle.kt</span>
+└── <span class="d">profile/</span>
+    └── <span class="m">… два файла профиля</span></div>
+</section>
+
+<!-- 4 -->
+<section id="child">
+  <h2><span class="n">4</span>Создаём наследника</h2>
+  <p>Чтобы показать, что класс не самостоятельный, а наследуется от родителя: после имени класса ставим <b>двоеточие</b>, пишем имя родителя и <b>круглые скобки</b>.</p>
+  <div class="code"><div class="file"><span>Cat.kt</span><span class="pkg">package cats</span></div><pre data-kt>package cats
+
+class Cat : CatsFamily()   // () — вызов конструктора родителя</pre></div>
+
+  <p>В классе <code>Cat</code> мы не объявили ни одного свойства, но у объекта кота уже есть <code>legsCount</code> — он достался от родителя.</p>
+  <div class="code"><div class="file"><span>WorkWithCats.kt</span><span class="pkg">package cats</span></div><pre data-kt>package cats
+
+fun main() {
+    val cat = Cat()
+    println(cat.legsCount)   // свойство родителя доступно наследнику
+}</pre><div class="out">4</div></div>
+</section>
+
+<!-- 5 -->
+<section id="ctor">
+  <h2><span class="n">5</span>Конструктор родителя вызывается первым</h2>
+  <p>Если написать <code>class Cat : CatsFamily</code> без скобок — будет ошибка: мы не вызвали конструктор. Правило:</p>
+  <div class="note warn">
+    <strong>Порядок создания объекта</strong>
+    <p>При создании экземпляра наследника <b>сначала вызывается конструктор родителя</b>, потом — конструктор дочернего класса. Поэтому наследник обязан вызвать конструктор родителя.</p>
+  </div>
+  <p>В <code>CatsFamily</code> мы не писали конструктор, значит Kotlin невидимо создал <b>пустой конструктор без параметров</b>. Его и вызывают пустые скобки <code>CatsFamily()</code>.</p>
+
+  <h3>Эволюция: переносим legsCount в первичный конструктор</h3>
+  <p>Затем свойство перенесли в первичный конструктор. Если тело класса пустое — фигурные скобки можно убрать.</p>
+  <div class="code"><div class="file"><span>CatsFamily.kt — шаг 1</span><span class="pkg">package cats</span></div><pre data-kt>open class CatsFamily(val legsCount: Int)</pre></div>
+  <p>Теперь пустого конструктора больше нет, и <code>CatsFamily()</code> в классе <code>Cat</code> подсвечивается ошибкой: не передано значение для <code>legsCount</code>. Исправляем — передаём значение (можно именованным параметром):</p>
+  <div class="code"><div class="file"><span>Cat.kt — шаг 1</span><span class="pkg">package cats</span></div><pre data-kt>class Cat(val name: String) : CatsFamily(legsCount = 4)</pre></div>
+  <p>Но у всех кошачьих в норме 4 лапы, поэтому удобнее дать <b>значение по умолчанию</b> в родителе — тогда наследникам передавать его необязательно:</p>
+  <div class="code good"><div class="file"><span>CatsFamily.kt — итог</span><span class="pkg">package cats</span></div><pre data-kt>open class CatsFamily(val legsCount: Int = 4)</pre></div>
+</section>
+
+<!-- 6 -->
+<section id="own">
+  <h2><span class="n">6</span>Свои свойства и методы наследника</h2>
+  <p>Наследник получает всё от родителя, но может добавлять уникальное: свойства (в том числе в свой первичный конструктор) и методы.</p>
+  <div class="code"><div class="file"><span>Cat.kt · Lion.kt</span><span class="pkg">package cats</span></div><pre data-kt>class Cat(val name: String) : CatsFamily() {
+    fun playWithMouse() {
+        println("Я играю с мышкой")
+    }
+}
+
+// Практика из урока: лев со своей особенностью — количество животных в прайде
+class Lion(val countInPride: Int) : CatsFamily()</pre></div>
+  <div class="code"><div class="file"><span>WorkWithCats.kt</span><span class="pkg">package cats</span></div><pre data-kt>fun main() {
+    val cat = Cat("Sam")
+    println(cat.legsCount)   // от родителя
+    println(cat.name)        // своё
+    cat.playWithMouse()      // свой метод
+
+    val lion = Lion(25)
+    println(lion.countInPride)
+    println(lion.legsCount)
+}</pre><div class="out">4
+Sam
+Я играю с мышкой
+25
+4</div></div>
+  <p>О методах родительского класса подробнее — в следующих уроках.</p>
+</section>
+
+<!-- 7 -->
+<section id="worker">
+  <h2><span class="n">7</span>Иерархия Worker</h2>
+  <p>Задание из урока: класс <b>Работник</b> с обязательным <code>name</code> и необязательным <code>age</code> (по умолчанию 0), открытый для наследования. Тела у класса нет — скобки убираем.</p>
+  <div class="code"><div class="file"><span>Worker.kt</span><span class="pkg">package corporation</span></div><pre data-kt>package corporation
+
+open class Worker(
+    val name: String,
+    val age: Int = 0      // необязательный: если не передать, будет 0
+)</pre></div>
+  <p>Теперь делаем директора, консультанта и секретаря работниками. Первая попытка — и сразу ошибка:</p>
+</section>
+
+<!-- 8 -->
+<section id="noval">
+  <h2><span class="n">8</span>Главный нюанс: параметры без <code style="font-size:.8em">val</code></h2>
+  <p>В уроке отдельно сказано «смотрите внимательно» — на этом месте у многих возникают проблемы.</p>
+
+  <div class="compare">
+    <div>
+      <p class="label bad">✗ Ошибка: свойства дублируются</p>
+      <div class="code bad"><pre data-kt>class Director(
+    val name: String,
+    val age: Int
+) : Worker(name = name, age = age)</pre></div>
+      <p class="lbad" style="color:var(--red-ink)">У <code>Worker</code> уже есть свойства <code>name</code> и <code>age</code>. Наследник получает их автоматически, объявлять их ещё раз через <code>val</code> нельзя — программа так не работает.</p>
+    </div>
+    <div>
+      <p class="label good">✓ Правильно: просто параметры</p>
+      <div class="code good"><pre data-kt>class Director(
+    name: String,
+    age: Int
+) : Worker(name = name, age = age)</pre></div>
+      <p class="lgood" style="color:var(--green-ink)">Без <code>val</code>/<code>var</code> это <b>не свойства</b>, а обычные параметры конструктора. Мы их только принимаем и передаём родителю, а он уже создаёт свойства.</p>
+    </div>
+  </div>
+
+  <div class="flow" role="group" aria-label="Путь значения от вызова до свойства">
+    <div class="flow-row">
+      <div class="flow-box fb1"><h5>Создаём объект</h5><code>Director("Tom", 45)</code></div>
+      <div class="flow-arrow" aria-hidden="true">→</div>
+      <div class="flow-box fb2"><h5>Конструктор Director</h5><code>name: String
+age: Int</code>просто параметры, свойств не создаёт</div>
+      <div class="flow-arrow" aria-hidden="true">→</div>
+      <div class="flow-box fb3"><h5>Конструктор Worker</h5><code>val name
+val age</code>здесь свойства инициализируются</div>
+    </div>
+  </div>
+
+  <h3>Мы это уже видели раньше</h3>
+  <ul class="clean">
+    <li><b>Параметры функций</b> — <code>takeCoffee(...)</code>, <code>getConsultantToWork(...)</code>: пишем имя и тип, никакого <code>val</code>.</li>
+    <li><b>Вторичный конструктор Rectangle</b>: передали <code>size</code> без <code>val</code>, потому что такое свойство классу не нужно — на его основе проинициализировали <code>width</code> и <code>height</code>.</li>
+  </ul>
+  <div class="note tip">
+    <strong>Правило одной строкой</strong>
+    <p><code>val</code>/<code>var</code> в конструкторе = «создай свойство». Нет <code>val</code> = «просто прими значение». Хотим только передать дальше — <code>val</code> не пишем.</p>
+  </div>
+
+  <h3>Секретарь и консультант</h3>
+  <p>Параметр наследника тоже может быть необязательным — его значение по умолчанию уйдёт родителю:</p>
+  <div class="code"><div class="file"><span>Assistant.kt · Consultant.kt</span><span class="pkg">package corporation</span></div><pre data-kt>class Assistant(name: String, age: Int = 0) : Worker(name = name, age = age) {
+    // ... методы секретаря из прошлых уроков
+}
+
+class Consultant(name: String, age: Int = 0) : Worker(name, age) {
+    // ... методы консультанта
+}</pre></div>
+  <ul class="clean">
+    <li>Передали имя и возраст → оба уйдут в конструктор <code>Worker</code> и там проинициализируются.</li>
+    <li>Передали только имя → <code>age</code> станет <code>0</code>, и это значение тоже уйдёт родителю.</li>
+    <li>Именованные аргументы (<code>name = name</code>) — по желанию; можно просто <code>Worker(name, age)</code>, как читается удобнее.</li>
+  </ul>
+  <div class="code"><div class="file"><span>Corporation.kt</span><span class="pkg">package corporation</span></div><pre data-kt>fun main() {
+    // ... директор и консультант уже созданы
+    val assistant = Assistant("Helen", 20)
+    director.takeCoffee(assistant)   // просим кофе — всё работает
+}</pre></div>
+
+  <h3>Наследник всё равно может иметь свои поля</h3>
+  <div class="code"><pre data-kt>class Director(
+    name: String,
+    age: Int,
+    val salary: Int          // своё свойство — с val
+) : Worker(name, age)</pre></div>
+  <p>Смешивать можно: общие параметры без <code>val</code> отдаём родителю, собственные поля объявляем с <code>val</code>.</p>
+</section>
+
+<!-- 9 -->
+<section id="summary">
+  <h2><span class="n">9</span>Итоги урока и термины</h2>
+  <div class="table-scroll">
+  <table class="terms">
+    <thead><tr><th>Понятие</th><th>Синонимы</th><th>Что это</th></tr></thead>
+    <tbody>
+      <tr><td><b>Родитель</b></td><td>базовый класс, суперкласс</td><td>Объявлен с <code>open</code>, содержит общие свойства и методы</td></tr>
+      <tr><td><b>Наследник</b></td><td>дочерний класс, подкласс</td><td>Объявлен через <code>: Родитель(...)</code>, получает всё от родителя + своё</td></tr>
+      <tr><td><b>Пакет</b></td><td>«папка»</td><td>Группа файлов; первая строка файла — <code>package имя</code></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>В уроке получилось две иерархии:</p>
+  <ul class="clean">
+    <li><code>CatsFamily</code> → <code>Cat</code>, <code>Lion</code></li>
+    <li><code>Worker</code> → <code>Director</code>, <code>Consultant</code>, <code>Assistant</code></li>
+  </ul>
+  <div class="note warn">
+    <strong>Честно из урока: «пока преимуществ никаких»</strong>
+    <p>На этом этапе мы только построили иерархии, выгод ещё не получили. Зачем это всё нужно — покажут следующие уроки.</p>
+  </div>
+</section>
+
+<!-- 10 -->
+<section id="homework">
+  <h2><span class="n">10</span>Домашнее задание</h2>
+  <p><span class="hw-badge">✓ 2 из 2 шагов · 1 из 1 балла</span></p>
+  <p>Задача: класс <code>Price</code>, открытый родитель <code>PowerTool</code> (электроинструмент) и три наследника — дрель, УШМ и цепная пила.</p>
+
+  <figure class="tree" aria-label="Схема домашнего задания">
+    <svg viewBox="0 0 760 360" role="img" aria-labelledby="hwTitle">
+      <title id="hwTitle">PowerTool — родитель Drill, AngleGrinder, ChainSaw; PowerTool содержит Price</title>
+      <defs>
+        <marker id="tri2" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto">
+          <path d="M0,0 L12,6 L0,12 Z" fill="var(--surface)" stroke="var(--violet)" stroke-width="1.5"/>
+        </marker>
+        <marker id="dia" viewBox="0 0 14 10" refX="1" refY="5" markerWidth="14" markerHeight="10" orient="auto">
+          <path d="M1,5 L7,1 L13,5 L7,9 Z" fill="var(--amber-soft)" stroke="var(--amber-line)" stroke-width="1.5"/>
+        </marker>
+      </defs>
+      <!-- Price -->
+      <rect x="20" y="20" width="200" height="118" rx="12" fill="var(--amber-soft)" stroke="var(--amber-line)" stroke-width="2"/>
+      <text x="120" y="46" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="15" font-weight="600" fill="var(--amber-ink)">class Price</text>
+      <text x="120" y="74" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12.5" fill="var(--amber-ink)">purchasePrice</text>
+      <text x="120" y="96" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12.5" fill="var(--amber-ink)">retailPrice</text>
+      <text x="120" y="118" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12.5" fill="var(--amber-ink)">wholesalePrice</text>
+      <!-- has-a -->
+      <line x1="222" y1="79" x2="276" y2="79" stroke="var(--amber-line)" stroke-width="2" stroke-dasharray="6 4" marker-start="url(#dia)"/>
+      <text x="249" y="70" text-anchor="middle" font-family="Onest, sans-serif" font-size="12" fill="var(--muted)">содержит</text>
+      <!-- PowerTool -->
+      <rect x="280" y="12" width="300" height="140" rx="14" fill="var(--violet-soft)" stroke="var(--violet)" stroke-width="2"/>
+      <text x="430" y="38" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="15" font-weight="600" fill="var(--violet-ink)">open class PowerTool</text>
+      <text x="430" y="64" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12.5" fill="var(--violet-ink)">brand · model · power</text>
+      <text x="430" y="86" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12.5" fill="var(--violet-ink)">weight · cableLength</text>
+      <text x="430" y="108" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12.5" fill="var(--violet-ink)">price: Price · voltage</text>
+      <text x="430" y="136" text-anchor="middle" font-family="Onest, sans-serif" font-size="12" fill="var(--violet-ink)">общее для любого электроинструмента</text>
+      <!-- lines -->
+      <path d="M130 230 V195 H630 V230" fill="none" stroke="var(--violet)" stroke-width="2"/>
+      <line x1="380" y1="195" x2="380" y2="230" stroke="var(--violet)" stroke-width="2"/>
+      <line x1="430" y1="195" x2="430" y2="155" stroke="var(--violet)" stroke-width="2" marker-end="url(#tri2)"/>
+      <!-- children -->
+      <rect x="20" y="230" width="220" height="112" rx="12" fill="var(--teal-soft)" stroke="var(--teal)" stroke-width="2"/>
+      <text x="130" y="256" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="14.5" font-weight="600" fill="var(--teal-ink)">Drill</text>
+      <text x="130" y="276" text-anchor="middle" font-family="Onest, sans-serif" font-size="12" fill="var(--teal-ink)">дрель</text>
+      <text x="130" y="300" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="var(--teal-ink)">drillChuckDiameter</text>
+      <text x="130" y="320" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="var(--teal-ink)">min/maxRotationSpeed</text>
+
+      <rect x="270" y="230" width="220" height="112" rx="12" fill="var(--teal-soft)" stroke="var(--teal)" stroke-width="2"/>
+      <text x="380" y="256" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="14.5" font-weight="600" fill="var(--teal-ink)">AngleGrinder</text>
+      <text x="380" y="276" text-anchor="middle" font-family="Onest, sans-serif" font-size="12" fill="var(--teal-ink)">УШМ</text>
+      <text x="380" y="300" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="var(--teal-ink)">discDiameter</text>
+      <text x="380" y="320" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="var(--teal-ink)">isSmoothStart · isDustProtection</text>
+
+      <rect x="520" y="230" width="220" height="112" rx="12" fill="var(--teal-soft)" stroke="var(--teal)" stroke-width="2"/>
+      <text x="630" y="256" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="14.5" font-weight="600" fill="var(--teal-ink)">ChainSaw</text>
+      <text x="630" y="276" text-anchor="middle" font-family="Onest, sans-serif" font-size="12" fill="var(--teal-ink)">цепная пила</text>
+      <text x="630" y="300" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="var(--teal-ink)">chainSawTireLength</text>
+      <text x="630" y="320" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11.5" fill="var(--teal-ink)">chainLinksCount · chainStep</text>
+    </svg>
+    <figcaption>Сплошные линии — наследование («является»), пунктир — Price хранится внутри PowerTool («содержит»)</figcaption>
+  </figure>
+
+  <h3>Моё решение</h3>
+  <div class="code good"><div class="file"><span>Price.kt · PowerTool.kt</span><span>решение</span></div><pre data-kt>class Price(
+    val purchasePrice: Int,   // закупочная цена
+    val retailPrice: Int,     // розничная цена
+    val wholesalePrice: Int   // оптовая цена
+)
+
+open class PowerTool(
+    val brand: String,        // марка
+    val model: String,        // модель
+    val power: Int,           // мощность
+    val weight: Double,       // вес
+    val cableLength: Int,     // длина кабеля
+    val price: Price,         // цена
+    val voltage: Int,         // напряжение
+)</pre></div>
+
+  <div class="code good"><div class="file"><span>Drill.kt · AngleGrinder.kt · ChainSaw.kt</span><span>решение</span></div><pre data-kt>class Drill(
+    val drillChuckDiameter: Int,  // диаметр сверлильного патрона
+    val minRotationSpeed: Int,    // минимальная скорость вращения
+    val maxRotationSpeed: Int,    // максимальная скорость вращения
+    brand: String,                // марка
+    model: String,                // модель
+    power: Int,                   // мощность
+    weight: Double,               // вес
+    cableLength: Int,             // длина кабеля
+    price: Price,                 // цена
+    voltage: Int,                 // напряжение
+) : PowerTool(brand, model, power, weight, cableLength, price, voltage)
+
+class AngleGrinder(
+    val discDiameter: Int,        // диаметр диска
+    val isSmoothStart: Boolean,   // наличие системы плавного пуска
+    val isDustProtection: Boolean,// наличие защиты от пыли
+    brand: String,
+    model: String,
+    power: Int,
+    weight: Double,
+    cableLength: Int,
+    price: Price,
+    voltage: Int,
+) : PowerTool(brand, model, power, weight, cableLength, price, voltage)
+
+class ChainSaw(
+    val chainSawTireLength: Int,  // длина шины
+    val chainLinksCount: Int,     // кол-во звеньев цепи
+    val chainStep: Double,        // шаг цепи
+    brand: String,
+    model: String,
+    power: Int,
+    weight: Double,
+    cableLength: Int,
+    price: Price,
+    voltage: Int,
+) : PowerTool(brand, model, power, weight, cableLength, price, voltage)</pre></div>
+
+  <h3>Разбор: что здесь сделано правильно</h3>
+  <ul class="clean">
+    <li><b><code>open</code> только у PowerTool</b> — именно от него наследуются. <code>Price</code> и инструменты-наследники остались закрытыми, и это правильно.</li>
+    <li><b>Главный нюанс урока применён:</b> собственные поля наследника — с <code>val</code>, а общие (<code>brand</code>, <code>model</code>, …) — без <code>val</code>, они просто передаются в <code>PowerTool(...)</code>.</li>
+    <li><b>Порядок аргументов совпадает</b> с порядком параметров конструктора <code>PowerTool</code> — поэтому можно передавать их без имён.</li>
+    <li><b>Запятая после последнего параметра</b> (<code>voltage: Int,</code>) — в Kotlin это разрешено (trailing comma) и удобно при добавлении новых параметров.</li>
+  </ul>
+
+  <div class="note extra">
+    <strong>Два вида связи между классами (дополнение)</strong>
+    <p><b>Наследование — «является»:</b> дрель <i>является</i> электроинструментом → <code>Drill : PowerTool</code>.</p>
+    <p><b>Композиция — «содержит»:</b> у инструмента <i>есть</i> цена, но инструмент не является ценой → <code>val price: Price</code> внутри класса. В задании ты использовал оба подхода, и каждый — к месту.</p>
+  </div>
+
+  <h3>Как это можно использовать (пример)</h3>
+  <div class="code"><div class="file"><span>пример создания объекта</span><span>значения условные</span></div><pre data-kt>fun main() {
+    val drill = Drill(
+        drillChuckDiameter = 13,
+        minRotationSpeed = 0,
+        maxRotationSpeed = 3000,
+        brand = "Makita",
+        model = "HP1630",
+        power = 710,
+        weight = 1.9,
+        cableLength = 2,
+        price = Price(purchasePrice = 4000, retailPrice = 6500, wholesalePrice = 5500),
+        voltage = 220,
+    )
+    println(drill.brand)              // унаследовано от PowerTool
+    println(drill.maxRotationSpeed)   // своё поле Drill
+    println(drill.price.retailPrice)  // доступ к полю вложенного объекта
+}</pre><div class="out">Makita
+3000
+6500</div></div>
+  <p>При 10 параметрах именованные аргументы особенно помогают: сразу видно, что есть что, и не перепутать похожие <code>Int</code>.</p>
+</section>
+
+<!-- 11 -->
+<section id="quiz">
+  <h2><span class="n">11</span>Проверь себя</h2>
+  <details><summary>Что будет, если убрать <code>open</code> у <code>CatsFamily</code>?</summary>
+    <p>Ошибка компиляции у наследников: классы в Kotlin по умолчанию закрыты, унаследоваться от них нельзя.</p></details>
+  <details><summary>Зачем скобки в <code>class Cat : CatsFamily()</code>?</summary>
+    <p>Это вызов конструктора родителя. При создании наследника сначала выполняется конструктор родителя, поэтому вызвать его обязательно.</p></details>
+  <details><summary>Почему после переноса <code>legsCount</code> в конструктор появилась ошибка в <code>Cat</code>?</summary>
+    <p>Пропал невидимый пустой конструктор, а новый требует значение <code>legsCount</code>. Решения: передать <code>CatsFamily(legsCount = 4)</code> или задать значение по умолчанию <code>= 4</code> в родителе.</p></details>
+  <details><summary>Почему в <code>class Director(val name: String) : Worker(name)</code> ошибка?</summary>
+    <p><code>val</code> создаёт в наследнике второе свойство <code>name</code>, а оно уже есть у <code>Worker</code>. Нужно убрать <code>val</code> — тогда это просто параметр, который передаётся родителю.</p></details>
+  <details><summary>Можно ли у наследника сделать параметр необязательным?</summary>
+    <p>Да: <code>class Assistant(name: String, age: Int = 0) : Worker(name, age)</code>. Если возраст не передан, родителю уйдёт 0.</p></details>
+  <details><summary>Как правильно назвать пакет из двух слов?</summary>
+    <p>С маленькой буквы, второе слово с заглавной: <code>catsFamily</code>. Но лучше подобрать одно слово.</p></details>
+</section>
+
+<!-- 12 -->
+<section id="cheat" class="cheat">
+  <h2><span class="n">12</span>Шпаргалка</h2>
+  <ul>
+    <li><code>open class Parent(val x: Int = 4)</code> — родитель, открыт для наследования.</li>
+    <li><code>class Child(val y: Int) : Parent()</code> — наследник: двоеточие + вызов конструктора родителя.</li>
+    <li>Конструктор родителя всегда выполняется <b>первым</b>.</li>
+    <li>Наследник получает все свойства и методы родителя и может добавить свои.</li>
+    <li>Общие параметры наследника — <b>без val</b>, их передаём родителю: <code>class D(name: String) : Worker(name)</code>.</li>
+    <li>Свои свойства наследника — <b>с val</b>.</li>
+    <li>Значения по умолчанию в родителе избавляют наследников от лишних аргументов.</li>
+    <li>Пакеты: маленькие буквы, одно слово, <code>package имя</code> в начале каждого файла; ничего не держим прямо в <code>src</code>.</li>
+  </ul>
+</section>
+
+<footer>Конспект урока 3.10 курса Kotlin · пройден 30 сентября 2026</footer>
+</div>
+
+<script>
+(function(){
+  var KW = {"package":1,"import":1,"class":1,"open":1,"val":1,"var":1,"fun":1,"return":1,"if":1,"else":1,"constructor":1,"this":1,"override":1,"true":1,"false":1,"null":1,"private":1,"init":1};
+  function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+  var re = /(\/\/[^\n]*)|("(?:[^"\\\n]|\\.)*")|(\b\d+(?:\.\d+)?\b)|([A-Za-z_]\w*)(?=\s*=(?!=))|([A-Za-z_]\w*)|([\s\S])/g;
+  document.querySelectorAll("pre[data-kt]").forEach(function(pre){
+    var src = pre.textContent, out = "", m;
+    re.lastIndex = 0;
+    while((m = re.exec(src))){
+      if(m[1]) out += '<span class="c">'+esc(m[1])+'</span>';
+      else if(m[2]) out += '<span class="s">'+esc(m[2])+'</span>';
+      else if(m[3]) out += '<span class="num">'+m[3]+'</span>';
+      else if(m[4]) out += KW[m[4]] ? '<span class="k">'+m[4]+'</span>' : '<span class="a">'+m[4]+'</span>';
+      else if(m[5]) out += KW[m[5]] ? '<span class="k">'+m[5]+'</span>' : (/^[A-Z]/.test(m[5]) ? '<span class="t">'+m[5]+'</span>' : esc(m[5]));
+      else out += esc(m[6]);
+    }
+    pre.innerHTML = out;
+  });
+})();
+</script>
+</body>
+</html>

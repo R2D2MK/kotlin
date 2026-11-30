@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kotlin 3.22 — Интерфейсы</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #b45309 0%, #dc2626 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #b45309 0%, #dc2626 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+        .header h1 { font-size: 2.3em; margin-bottom: 10px; text-shadow: 2px 2px 4px rgba(0,0,0,0.2); }
+        .header p { font-size: 1.2em; opacity: 0.95; }
+
+        .content { padding: 40px 30px; }
+        .section { margin-bottom: 35px; }
+
+        .section h2 {
+            color: #b45309;
+            font-size: 1.7em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #dc2626;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .idea-box {
+            background: #fff7ed;
+            border-left: 4px solid #b45309;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+            font-size: 1.05em;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .code-block {
+            background: #2b2b2b;
+            color: #a9b7c6;
+            padding: 22px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.6;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3);
+            white-space: pre;
+            tab-size: 4;
+        }
+        .code-block .keyword { color: #cc7832; font-weight: bold; }
+        .code-block .string { color: #6a8759; }
+        .code-block .comment { color: #808080; font-style: italic; }
+        .code-block .function { color: #ffc66d; }
+        .code-block .type { color: #a9b7c6; }
+        .code-block .num { color: #6897bb; }
+        .code-block .iface { color: #b5b6e3; }
+
+        .modifier {
+            display: inline-block;
+            background: #b45309;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            margin: 0 3px;
+            font-size: 0.9em;
+        }
+
+        .inline-code {
+            background: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #d63384;
+            font-size: 0.9em;
+        }
+
+        .step {
+            display: flex;
+            gap: 15px;
+            align-items: flex-start;
+            margin: 15px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            border-left: 4px solid #b45309;
+        }
+        .step-num {
+            flex-shrink: 0;
+            width: 36px;
+            height: 36px;
+            background: #b45309;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+        .step-text { color: #333; line-height: 1.5; }
+        .step-text strong { color: #b45309; }
+
+        .problem-card {
+            background: #fff5f5;
+            border: 2px solid #ff6b6b;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .problem-card h3 { color: #ff6b6b; margin-bottom: 10px; font-size: 1.1em; }
+
+        .solution-card {
+            background: #f0fff4;
+            border: 2px solid #38b000;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .solution-card h3 { color: #2d8500; margin-bottom: 10px; font-size: 1.1em; }
+
+        .question-card {
+            background: #eff6ff;
+            border: 2px solid #2563eb;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 15px 0;
+            text-align: center;
+        }
+        .question-card .q {
+            font-size: 1.2em;
+            color: #1e40af;
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+        .question-card .answers {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            text-align: left;
+        }
+        @media (max-width: 600px) { .question-card .answers { grid-template-columns: 1fr; } }
+        .ans-box { padding: 12px; border-radius: 6px; line-height: 1.4; }
+        .ans-yes { background: #dbeafe; border: 1px solid #2563eb; }
+        .ans-no { background: #fef3c7; border: 1px solid #d97706; }
+
+        .table-wrapper { overflow-x: auto; margin: 20px 0; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        table th {
+            background: #b45309;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        table td { padding: 12px; border-bottom: 1px solid #eee; vertical-align: top; }
+        table tr:hover { background: #f8f9fa; }
+
+        .shortcut {
+            display: inline-block;
+            background: #2b2b2b;
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-family: 'Consolas', monospace;
+            font-weight: bold;
+            border: 1px solid #555;
+            box-shadow: 0 2px 0 #555;
+            font-size: 0.95em;
+        }
+
+        .key-points {
+            background: #fff7ed;
+            border-left: 4px solid #b45309;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .key-points h3 { color: #b45309; margin-bottom: 12px; }
+        .key-points ul { list-style: none; padding-left: 0; }
+        .key-points li {
+            padding: 8px 0;
+            padding-left: 28px;
+            position: relative;
+            color: #333;
+            line-height: 1.5;
+        }
+        .key-points li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #b45309;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 30px;
+            text-align: center;
+            color: #666;
+            border-top: 1px solid #eee;
+        }
+        .footer-task {
+            background: #fff7ed;
+            border: 2px solid #b45309;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            color: #b45309;
+            line-height: 1.6;
+        }
+        .footer-task h3 { margin-bottom: 10px; }
+
+        .interview-card {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            color: #e2e8f0;
+            border-radius: 8px;
+            padding: 22px;
+            margin: 15px 0;
+        }
+        .interview-card h3 { color: #fbbf24; margin-bottom: 12px; font-size: 1.15em; }
+        .interview-card .ic-inline {
+            background: rgba(255,255,255,0.12);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #fcd34d;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📜 Интерфейсы</h1>
+            <p>Kotlin 3.22 — поведение как контракт</p>
+        </div>
+
+        <div class="content">
+
+            <!-- Откуда пришли -->
+            <div class="section">
+                <h2>🧩 С чего начали: проблема уборки</h2>
+                <div class="idea-box">
+                    На предприятии есть сотрудники. Все работают (<span class="inline-code">work()</span>), но <strong>не все убираются</strong>: <span class="inline-code">Director</span> уборкой не занимается, остальные — да.
+                    <br><br>
+                    Первое решение: сделать <span class="modifier">abstract class</span> <span class="inline-code">Cleaner</span>, и кому положена уборка — наследуют его. Директор остаётся обычным <span class="inline-code">Worker</span>.
+                </div>
+                <p style="color:#555; margin-bottom:10px;">Вызывали <span class="inline-code">clean()</span> через <strong>смарт-каст</strong> (проверка типа + автоматическое приведение):</p>
+                <pre class="code-block"><span class="keyword">for</span> (employee <span class="keyword">in</span> employees) {
+    <span class="keyword">if</span> (employee <span class="keyword">is</span> <span class="type">Cleaner</span>) {   <span class="comment">// проверили тип → Kotlin сам привёл к Cleaner</span>
+        employee.<span class="function">clean</span>()        <span class="comment">// здесь employee уже виден как Cleaner</span>
+    }
+    employee.<span class="function">work</span>()
+}</pre>
+                <div class="idea-box">
+                    💡 <strong>Смарт-каст (smart cast):</strong> после <span class="inline-code">if (employee is Cleaner)</span> внутри блока Kotlin сам считает <span class="inline-code">employee</span> объектом типа <span class="inline-code">Cleaner</span> — приводить вручную не нужно. В Java пришлось бы писать явный каст <span class="inline-code">((Cleaner) employee).clean()</span>.
+                </div>
+            </div>
+
+            <!-- Вторая проблема -->
+            <div class="section">
+                <h2>⚠️ Вторая проблема ломает схему</h2>
+                <p style="color:#555; margin-bottom:10px;">Добавили новую обязанность — <strong>закупка вещей</strong> (<span class="inline-code">buyThings()</span>). Её делают все, <strong>кроме</strong> <span class="inline-code">Consultant</span>. Сделали ещё один абстрактный класс:</p>
+                <pre class="code-block"><span class="keyword">abstract</span> <span class="keyword">class</span> <span class="type">Supplier</span>(
+    id: <span class="type">Int</span>, name: <span class="type">String</span>, age: <span class="type">Int</span>, position: <span class="type">Position</span>
+) : <span class="type">Worker</span>(id, name, position, age) {
+    <span class="keyword">fun</span> <span class="function">buyThings</span>() {
+        <span class="function">println</span>(<span class="string">"I'm buying things!"</span>)
+    }
+}</pre>
+
+                <div class="problem-card">
+                    <h3>🚧 Тупик</h3>
+                    Чтобы класс мог <strong>и убираться, и закупаться</strong>, он должен наследовать сразу <span class="inline-code">Cleaner</span> И <span class="inline-code">Supplier</span>. Но в Kotlin (как и в Java) <strong>класс может иметь только одного родителя</strong>. Множественного наследования классов нет.
+                    <br><br>
+                    Поменяли <span class="inline-code">Cleaner</span> на <span class="inline-code">Supplier</span> — потеряли уборку. Оставили <span class="inline-code">Cleaner</span> — не может закупаться. Замкнутый круг.
+                </div>
+            </div>
+
+            <!-- Ключевой вопрос -->
+            <div class="section">
+                <h2>🔑 Правильный вопрос, который всё решает</h2>
+                <div class="idea-box">
+                    Прежде чем наследоваться, спроси: <strong>«Является ли объект представителем этого класса?»</strong>
+                    <br><br>
+                    Director <strong>является</strong> Worker? — Да. → наследование уместно.<br>
+                    Director <strong>является</strong> Cleaner (уборщиком)? — <strong>Нет.</strong> Он может <em>выполнить</em> уборку, но уборщиком от этого не становится.
+                </div>
+
+                <div class="question-card">
+                    <div class="q">Здесь и проходит граница:</div>
+                    <div class="answers">
+                        <div class="ans-box ans-yes">
+                            <strong>«Является ли X тем-то?»</strong><br>
+                            (is-a) → да → <span class="inline-code">наследование</span><br>
+                            <em>Director — это Worker</em>
+                        </div>
+                        <div class="ans-box ans-no">
+                            <strong>«Умеет ли X что-то делать?»</strong><br>
+                            (can-do) → да → <span class="inline-code">интерфейс</span><br>
+                            <em>Accountant умеет убираться</em>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="idea-box">
+                    <strong>Вывод:</strong> наследование описывает, <strong>КЕМ/ЧЕМ является</strong> объект. Интерфейс описывает, <strong>ЧТО объект УМЕЕТ делать</strong>. Бухгалтер может убраться в помещении — но это не делает его уборщиком. Значит — не наследование, а интерфейс.
+                </div>
+            </div>
+
+            <!-- Решение интерфейсами -->
+            <div class="section">
+                <h2>✅ Решение: интерфейсы</h2>
+                <p style="color:#555; margin-bottom:10px;">Удаляем абстрактные классы <span class="inline-code">Cleaner</span> и <span class="inline-code">Supplier</span>, делаем их <strong>интерфейсами</strong> — наборами поведения:</p>
+                <pre class="code-block"><span class="keyword">interface</span> <span class="iface">Cleaner</span> {
+    <span class="keyword">fun</span> <span class="function">clean</span>()         <span class="comment">// только объявление, без тела. open/abstract НЕ пишем</span>
+}
+
+<span class="keyword">interface</span> <span class="iface">Supplier</span> {
+    <span class="keyword">fun</span> <span class="function">buyThings</span>()
+}</pre>
+
+                <p style="color:#555; margin:15px 0 10px;">Теперь класс может взять <strong>сколько угодно</strong> интерфейсов — через запятую после родителя:</p>
+                <pre class="code-block"><span class="keyword">class</span> <span class="type">Accountant</span>(
+    id: <span class="type">Int</span>, name: <span class="type">String</span>, age: <span class="type">Int</span>
+) : <span class="type">Worker</span>(id, name, age, <span class="type">Position</span>.ACCOUNTANT), <span class="iface">Cleaner</span>, <span class="iface">Supplier</span> {
+
+    <span class="keyword">override</span> <span class="keyword">fun</span> <span class="function">clean</span>() {
+        <span class="function">println</span>(<span class="string">"My position is </span>${position.title}<span class="string">. I'm cleaning workplace..."</span>)
+    }
+
+    <span class="keyword">override</span> <span class="keyword">fun</span> <span class="function">buyThings</span>() {
+        <span class="function">println</span>(<span class="string">"My position is </span>${position.title}<span class="string">. I'm buying things!"</span>)
+    }
+}</pre>
+
+                <div class="idea-box">
+                    💡 Порядок записи: <strong>сначала класс-родитель</strong> (с круглыми скобками — вызов его конструктора), <strong>потом интерфейсы</strong> через запятую (без скобок — у интерфейса нет конструктора).
+                </div>
+            </div>
+
+            <!-- Вызов -->
+            <div class="section">
+                <h2>🎬 Как теперь выглядит вызов</h2>
+                <pre class="code-block"><span class="keyword">fun</span> <span class="function">main</span>() {
+    <span class="keyword">val</span> accountant = <span class="type">Accountant</span>(id = <span class="num">101</span>, <span class="string">"Boss"</span>, <span class="num">50</span>)
+    <span class="keyword">val</span> employees: <span class="type">MutableList</span>&lt;<span class="type">Worker</span>&gt; = accountant.<span class="function">loadAllEmployees</span>()
+
+    <span class="keyword">for</span> (employee <span class="keyword">in</span> employees) {
+        <span class="keyword">if</span> (employee <span class="keyword">is</span> <span class="iface">Cleaner</span>) {
+            employee.<span class="function">clean</span>()        <span class="comment">// смарт-каст к Cleaner</span>
+        }
+        <span class="keyword">if</span> (employee <span class="keyword">is</span> <span class="iface">Supplier</span>) {
+            employee.<span class="function">buyThings</span>()   <span class="comment">// смарт-каст к Supplier</span>
+        }
+    }
+}</pre>
+                <div class="solution-card">
+                    <h3>✅ Что получили</h3>
+                    Каждый класс берёт <strong>ровно тот набор поведения</strong>, который ему нужен. Уборщик убирается, снабженец закупается, бухгалтер умеет и то, и другое — и при этом остаётся бухгалтером, а не «уборщиком-снабженцем». Никаких тупиков с одним родителем.
+                </div>
+            </div>
+
+            <!-- реализовать vs переопределить -->
+            <div class="section">
+                <h2>🆚 Реализовать ≠ Переопределить</h2>
+                <div class="idea-box">
+                    Это разные понятия, и в Kotlin различие важное:
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Понятие</th>
+                                <th>Что значит</th>
+                                <th>Откуда</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td><strong>Реализовать</strong> (implement)</td>
+                                <td>Дать тело методу, у которого тела НЕ было</td>
+                                <td>Метод интерфейса или abstract-метод</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Переопределить</strong> (override)</td>
+                                <td>Заменить уже существующее тело на своё</td>
+                                <td><span class="inline-code">open</span>-метод с готовым телом</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="key-points">
+                    <h3>Горячие клавиши IntelliJ:</h3>
+                    <ul>
+                        <li><span class="shortcut">Ctrl + I</span> — <strong>I</strong>mplement: реализовать методы интерфейса / абстрактные методы (тела не было)</li>
+                        <li><span class="shortcut">Ctrl + O</span> — <strong>O</strong>verride: переопределить обычный open-метод (тело было)</li>
+                    </ul>
+                </div>
+                <div class="idea-box">
+                    Любопытный нюанс: в Kotlin <strong>оба случая</strong> в коде помечаются ключевым словом <span class="inline-code">override</span> — и реализация интерфейса, и переопределение. Само слово одно, но смысл («дал тело впервые» vs «заменил тело») — разный. На собеседовании это любят уточнять.
+                </div>
+            </div>
+
+            <!-- Правила интерфейсов -->
+            <div class="section">
+                <h2>📋 Правила интерфейсов</h2>
+                <div class="key-points">
+                    <ul>
+                        <li><span class="inline-code">open</span> и <span class="inline-code">abstract</span> в интерфейсах <strong>писать не нужно</strong> — методы и так открыты для реализации по умолчанию</li>
+                        <li><strong>Нельзя создать экземпляр</strong> интерфейса (<span class="inline-code">Cleaner()</span> → ошибка) — только объект класса, который его реализует</li>
+                        <li>Класс может реализовать <strong>много интерфейсов</strong>, но наследовать <strong>только один класс</strong></li>
+                        <li>Интерфейс — это <strong>контракт</strong>: реализуешь его → обязан дать тело всем его методам</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Что добавлю от себя -->
+            <div class="section">
+                <h2>➕ Чего ещё умеют интерфейсы (на будущее)</h2>
+                <div class="idea-box">
+                    На уроке методы интерфейса были пустыми, но интерфейсы умеют больше — это пригодится дальше:
+                </div>
+                <pre class="code-block"><span class="keyword">interface</span> <span class="iface">Cleaner</span> {
+    <span class="keyword">val</span> toolName: <span class="type">String</span>          <span class="comment">// 1) свойство без значения (абстрактное)</span>
+
+    <span class="keyword">fun</span> <span class="function">clean</span>()                    <span class="comment">// 2) метод без тела — обязателен к реализации</span>
+
+    <span class="keyword">fun</span> <span class="function">describe</span>() {               <span class="comment">// 3) метод С телом по умолчанию (default)</span>
+        <span class="function">println</span>(<span class="string">"Убираю с помощью </span>$toolName<span class="string">"</span>)   <span class="comment">// можно НЕ реализовывать в классе</span>
+    }
+}</pre>
+                <div class="key-points">
+                    <ul>
+                        <li><strong>Свойства в интерфейсе</strong> можно объявлять, но без хранимого значения (нет backing field) — класс обязан их предоставить</li>
+                        <li><strong>Метод с телом по умолчанию</strong> — если у метода уже есть реализация, класс может её не писать (а может переопределить через <span class="inline-code">override</span>)</li>
+                        <li>Это и есть главное отличие от Java старых версий, где интерфейсы вообще не имели тел методов</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Вопрос с собеседования -->
+            <div class="section">
+                <h2>🎤 Вопрос с собеседования</h2>
+                <div class="interview-card">
+                    <h3>«Чем абстрактный класс отличается от интерфейса?»</h3>
+                    <p style="line-height:1.7;">
+                        У них <strong>разные предназначения</strong>:
+                        <br><br>
+                        • <span class="ic-inline">abstract class</span> говорит, <strong>КЕМ или ЧЕМ является</strong> объект (Director — это Worker). Класс — про сущность.<br>
+                        • <span class="ic-inline">interface</span> описывает <strong>ПОВЕДЕНИЕ</strong> — что объект умеет делать. Это <strong>контракт</strong>, который класс обязан выполнить.
+                        <br><br>
+                        Технические следствия:<br>
+                        • от абстрактного класса наследуются <strong>только одного</strong>; интерфейсов реализуют <strong>сколько угодно</strong>;<br>
+                        • абстрактный класс может хранить <strong>состояние</strong> (поля с значениями), интерфейс — нет (только абстрактные свойства);<br>
+                        • есть конструктор у класса — нет у интерфейса.
+                        <br><br>
+                        <strong>Аналогия:</strong> класс = «кто ты по паспорту», интерфейс = «что ты умеешь по трудовому договору».
+                    </p>
+                </div>
+            </div>
+
+            <!-- Сравнение с Java -->
+            <div class="section">
+                <h2>☕ Чем отличается от Java</h2>
+                <div class="idea-box">
+                    • Реализация интерфейса в Kotlin — то же двоеточие <span class="inline-code">:</span> и запятая, что и наследование; в Java для этого отдельное слово <span class="inline-code">implements</span> (а <span class="inline-code">extends</span> — для классов).<br>
+                    • Смарт-каст: проверил <span class="inline-code">is</span> — и пользуйся; в Java нужен явный каст после <span class="inline-code">instanceof</span>.<br>
+                    • Методы с телом по умолчанию в Kotlin были с самого начала; в Java они появились только с версии 8 (<span class="inline-code">default</span>-методы).
+                </div>
+            </div>
+
+        </div>
+
+        <div class="footer">
+            <h2 style="color: #b45309;">🎯 Главное за урок</h2>
+            <div class="key-points" style="text-align:left;">
+                <ul>
+                    <li>«Является кем-то?» → наследование. «Умеет что-то?» → интерфейс</li>
+                    <li>Класс наследует <strong>один</strong> класс, но реализует <strong>много</strong> интерфейсов</li>
+                    <li><span class="inline-code">interface</span> — это контракт поведения, тела методов можно не давать</li>
+                    <li><span class="inline-code">open</span>/<span class="inline-code">abstract</span> в интерфейсе не пишем; экземпляр создать нельзя</li>
+                    <li><span class="shortcut">Ctrl + I</span> — реализовать, <span class="shortcut">Ctrl + O</span> — переопределить</li>
+                    <li>Смарт-каст: после <span class="inline-code">if (x is Type)</span> приведение происходит само</li>
+                </ul>
+            </div>
+            <div class="footer-task">
+                <h3>🎯 Практическая задача (закрепить):</h3>
+                Сделай интерфейсы <span class="inline-code">Swimmer { fun swim() }</span> и <span class="inline-code">Flyer { fun fly() }</span>. Создай <span class="inline-code">abstract class Animal(val name: String)</span> с <span class="inline-code">abstract fun move()</span>. Реализуй: <span class="inline-code">Duck</span> (и Swimmer, и Flyer), <span class="inline-code">Fish</span> (только Swimmer), <span class="inline-code">Sparrow</span> (только Flyer). В <span class="inline-code">main()</span> пройди по списку животных и через смарт-каст вызови <span class="inline-code">swim()</span>/<span class="inline-code">fly()</span> у тех, кто умеет. Проверь себя: почему «уметь плавать» — это интерфейс, а не родительский класс?
+            </div>
+            <p style="margin-top: 20px; color: #999;">Kotlin 3.22 | Интерфейсы | 2026</p>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kotlin 4.3 — Single Responsibility Principle</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #0369a1 0%, #15803d 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 920px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0369a1 0%, #15803d 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+        .header h1 { font-size: 2.0em; margin-bottom: 10px; text-shadow: 2px 2px 4px rgba(0,0,0,0.2); }
+        .header p { font-size: 1.15em; opacity: 0.95; }
+        .header .badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.22);
+            border: 1px solid rgba(255,255,255,0.5);
+            padding: 6px 16px;
+            border-radius: 20px;
+            margin-top: 14px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .content { padding: 40px 30px; }
+        .section { margin-bottom: 35px; }
+
+        .section h2 {
+            color: #0369a1;
+            font-size: 1.55em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #15803d;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section h3 { color: #15803d; font-size: 1.15em; margin: 18px 0 10px; }
+
+        .idea-box {
+            background: #eff6ff;
+            border-left: 4px solid #0369a1;
+            padding: 18px;
+            margin: 15px 0;
+            border-radius: 4px;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .code-block {
+            background: #2b2b2b;
+            color: #a9b7c6;
+            padding: 22px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
+            font-size: 0.86em;
+            line-height: 1.6;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3);
+            white-space: pre;
+            tab-size: 4;
+        }
+        .code-block .keyword { color: #cc7832; font-weight: bold; }
+        .code-block .string { color: #6a8759; }
+        .code-block .comment { color: #808080; font-style: italic; }
+        .code-block .function { color: #ffc66d; }
+        .code-block .type { color: #a9b7c6; }
+        .code-block .num { color: #6897bb; }
+
+        .inline-code {
+            background: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #d63384;
+            font-size: 0.9em;
+        }
+
+        .solid-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+            margin: 15px 0;
+        }
+        @media (max-width: 600px) { .solid-grid { grid-template-columns: 1fr; } }
+        .solid-letter {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 14px 8px;
+            text-align: center;
+            border-top: 3px solid #cbd5e1;
+        }
+        .solid-letter.active { border-top-color: #0369a1; background: #eff6ff; }
+        .solid-letter .big { font-size: 1.8em; font-weight: bold; color: #94a3b8; }
+        .solid-letter.active .big { color: #0369a1; }
+        .solid-letter .small { font-size: 0.72em; color: #555; margin-top: 4px; line-height: 1.3; }
+
+        .problem-card {
+            background: #fff5f5;
+            border: 2px solid #ff6b6b;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .problem-card h3 { color: #ff6b6b; margin: 0 0 8px; }
+
+        .solution-card {
+            background: #f0fff4;
+            border: 2px solid #38b000;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .solution-card h3 { color: #2d8500; margin: 0 0 8px; }
+
+        .before-after {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin: 15px 0;
+        }
+        @media (max-width: 600px) { .before-after { grid-template-columns: 1fr; } }
+        .ba-before { background: #fff5f5; border: 2px solid #f87171; border-radius: 8px; padding: 16px; }
+        .ba-before h4 { color: #dc2626; margin-bottom: 10px; }
+        .ba-after { background: #f0fff4; border: 2px solid #4ade80; border-radius: 8px; padding: 16px; }
+        .ba-after h4 { color: #16a34a; margin-bottom: 10px; }
+        .ba-before ul, .ba-after ul { list-style: none; padding-left: 0; font-size: 0.9em; }
+        .ba-before li, .ba-after li { padding: 4px 0; color: #333; }
+
+        .table-wrapper { overflow-x: auto; margin: 20px 0; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        table th {
+            background: #0369a1;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        table td { padding: 12px; border-bottom: 1px solid #eee; vertical-align: top; }
+        table tr:hover { background: #f8f9fa; }
+
+        .shortcut {
+            display: inline-block;
+            background: #2b2b2b;
+            color: #fff;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-family: 'Consolas', monospace;
+            font-weight: bold;
+            border: 1px solid #555;
+            box-shadow: 0 2px 0 #555;
+            font-size: 0.92em;
+        }
+
+        .key-points {
+            background: #eff6ff;
+            border-left: 4px solid #0369a1;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .key-points h3 { color: #0369a1; margin-bottom: 12px; margin-top: 0; }
+        .key-points ul { list-style: none; padding-left: 0; }
+        .key-points li {
+            padding: 8px 0;
+            padding-left: 28px;
+            position: relative;
+            color: #333;
+            line-height: 1.5;
+        }
+        .key-points li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #0369a1;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .bug-card {
+            background: #fffbeb;
+            border: 2px solid #f59e0b;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .bug-card h3 { color: #b45309; margin: 0 0 8px; }
+
+        .interview-card {
+            background: linear-gradient(135deg, #0c4a6e 0%, #14532d 100%);
+            color: #e2e8f0;
+            border-radius: 8px;
+            padding: 22px;
+            margin: 15px 0;
+        }
+        .interview-card h3 { color: #7dd3fc; margin: 0 0 12px; font-size: 1.15em; }
+        .interview-card p { line-height: 1.7; margin-bottom: 10px; }
+        .interview-card .ic-inline {
+            background: rgba(255,255,255,0.12);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #fcd34d;
+        }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 30px;
+            text-align: center;
+            color: #666;
+            border-top: 1px solid #eee;
+        }
+        .footer-note {
+            background: #eff6ff;
+            border: 2px solid #0369a1;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            color: #0369a1;
+            line-height: 1.7;
+            text-align: left;
+        }
+        .footer-note h3 { margin-bottom: 10px; text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧹 Single Responsibility Principle</h1>
+            <p>Kotlin 4.3 — наводим порядок в коде (первый принцип SOLID)</p>
+            <div class="badge">🎤 Спрашивают на собеседованиях</div>
+        </div>
+
+        <div class="content">
+
+            <!-- SOLID обзор -->
+            <div class="section">
+                <h2>🔤 Что такое SOLID</h2>
+                <div class="idea-box">
+                    <strong>SOLID</strong> — аббревиатура из пяти принципов проектирования. Каждая буква — отдельный принцип. Сегодня первый — <strong>S</strong> (Single Responsibility). Остальные разберём дальше по курсу.
+                </div>
+                <div class="solid-grid">
+                    <div class="solid-letter active">
+                        <div class="big">S</div>
+                        <div class="small">Single Responsibility<br>(сегодня)</div>
+                    </div>
+                    <div class="solid-letter">
+                        <div class="big">O</div>
+                        <div class="small">Open/Closed</div>
+                    </div>
+                    <div class="solid-letter">
+                        <div class="big">L</div>
+                        <div class="small">Liskov Substitution</div>
+                    </div>
+                    <div class="solid-letter">
+                        <div class="big">I</div>
+                        <div class="small">Interface Segregation</div>
+                    </div>
+                    <div class="solid-letter">
+                        <div class="big">D</div>
+                        <div class="small">Dependency Inversion</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Суть принципа -->
+            <div class="section">
+                <h2>🎯 Суть принципа</h2>
+                <div class="idea-box">
+                    <strong>Single Responsibility (принцип единственной ответственности):</strong> у класса не должно быть слишком много ответственности — он должен отвечать за что-то одно.
+                    <br><br>
+                    Другая формулировка: <strong>«не должно быть более одной причины для изменения модуля».</strong> Если класс приходится менять по разным несвязанным поводам — у него слишком много ответственности.
+                </div>
+            </div>
+
+            <!-- Проблема -->
+            <div class="section">
+                <h2>🐛 Проблема: бухгалтер делает слишком много</h2>
+                <div class="problem-card">
+                    <h3>Класс Accountant отвечал за всё сразу</h3>
+                    Бухгалтер умел: нанимать и увольнять сотрудников, приходовать товары, <strong>а ещё</strong> — преобразовывать объекты в строки и обратно, сохранять и читать из файлов. Последнее — явно не его работа.
+                </div>
+                <div class="idea-box">
+                    🤔 <strong>Вопрос на понимание:</strong> работа с файлами — это обязанность бухгалтера? Или лучше дать ему готовую <em>систему учёта</em>, в которой он просто работает? Конечно второе. Бухгалтер ведёт учёт, а <em>как</em> и <em>куда</em> данные сохраняются — не его забота.
+                </div>
+                <div class="idea-box">
+                    <strong>Проверка через «причину для изменения»:</strong><br>
+                    • Поменялся процесс найма → меняем Accountant. ✅ Логично, это его зона.<br>
+                    • Поменялась система хранения (файл → база данных → интернет) → <strong>тоже</strong> придётся лезть в Accountant. ❌ А это уже не его дело. Вот и лишняя причина для изменения.
+                </div>
+            </div>
+
+            <!-- Решение -->
+            <div class="section">
+                <h2>✅ Решение: паттерн Репозиторий</h2>
+                <div class="solution-card">
+                    <h3>Выносим работу с данными в отдельную сущность</h3>
+                    Логику, которая не относится к классу, выносят в отдельную сущность. Сущность, которая работает с данными, называется <strong>репозиторий</strong> (repository). Создаём два: для сотрудников и для товаров.
+                </div>
+
+                <div class="before-after">
+                    <div class="ba-before">
+                        <h4>❌ Было</h4>
+                        <ul>
+                            <li>Accountant:</li>
+                            <li>• найм / увольнение</li>
+                            <li>• приход товаров</li>
+                            <li>• работа с файлами</li>
+                            <li>• объект ↔ строка</li>
+                            <li>→ много причин менять</li>
+                        </ul>
+                    </div>
+                    <div class="ba-after">
+                        <h4>✅ Стало</h4>
+                        <ul>
+                            <li>Accountant: найм, увольнение, приход</li>
+                            <li>WorkersRepository: данные сотрудников</li>
+                            <li>ProductCardRepository: данные товаров</li>
+                            <li>→ у каждого одна зона ответственности</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- WorkersRepository -->
+            <div class="section">
+                <h2>📦 WorkersRepository</h2>
+                <p style="color:#555; margin-bottom:10px;">Вся работа с файлом сотрудников переехала сюда:</p>
+                <pre class="code-block"><span class="keyword">package</span> corporation
+
+<span class="keyword">import</span> java.io.File
+
+<span class="keyword">class</span> <span class="type">WorkersRepository</span> {
+
+    <span class="keyword">private</span> <span class="keyword">val</span> fileEmployees = <span class="type">File</span>(<span class="string">"employee_cards.txt"</span>)
+
+    <span class="comment">// private — снаружи не виден, это внутренняя кухня репозитория</span>
+    <span class="keyword">private</span> <span class="keyword">fun</span> <span class="function">saveWorkerToFile</span>(worker: <span class="type">Worker</span>) {
+        fileEmployees.<span class="function">appendText</span>(
+            <span class="string">"</span>${worker.id}<span class="string">%</span>${worker.name}<span class="string">%</span>${worker.age}<span class="string">%</span>${worker.<span class="function">getSalary</span>()}<span class="string">%</span>${worker.position}<span class="string">\n"</span>
+        )
+    }
+
+    <span class="comment">// публичный «понятный» метод для бухгалтера — он не знает, КУДА сохраняем</span>
+    <span class="keyword">fun</span> <span class="function">registerNewEmployee</span>(worker: <span class="type">Worker</span>) {
+        <span class="function">saveWorkerToFile</span>(worker)
+    }
+
+    <span class="keyword">fun</span> <span class="function">loadAllEmployees</span>(): <span class="type">MutableList</span>&lt;<span class="type">Worker</span>&gt; {
+        <span class="keyword">val</span> employees = <span class="function">mutableListOf</span>&lt;<span class="type">Worker</span>&gt;()
+        <span class="keyword">if</span> (!fileEmployees.<span class="function">exists</span>()) fileEmployees.<span class="function">createNewFile</span>()
+        <span class="keyword">val</span> content = fileEmployees.<span class="function">readText</span>().<span class="function">trim</span>()
+        <span class="keyword">if</span> (content.<span class="function">isEmpty</span>()) <span class="keyword">return</span> employees
+
+        <span class="keyword">val</span> employeesAsString = content.<span class="function">split</span>(<span class="string">"\n"</span>)
+        <span class="keyword">for</span> (employeeString <span class="keyword">in</span> employeesAsString) {
+            <span class="keyword">val</span> properties = employeeString.<span class="function">split</span>(<span class="string">"%"</span>)
+            <span class="keyword">val</span> id = properties[<span class="num">0</span>].<span class="function">toInt</span>()
+            <span class="keyword">val</span> name = properties[<span class="num">1</span>]
+            <span class="keyword">val</span> age = properties[<span class="num">2</span>].<span class="function">toInt</span>()
+            <span class="keyword">val</span> salary = properties[<span class="num">3</span>].<span class="function">toInt</span>()
+            <span class="keyword">val</span> position = <span class="type">Position</span>.<span class="function">valueOf</span>(properties.<span class="function">last</span>())
+            <span class="keyword">val</span> worker = <span class="keyword">when</span> (position) {
+                <span class="type">Position</span>.DIRECTOR   -> <span class="type">Director</span>(id, name, age, salary)
+                <span class="type">Position</span>.ACCOUNTANT -> <span class="type">Accountant</span>(id, name, age, salary)
+                <span class="type">Position</span>.ASSISTANT  -> <span class="type">Assistant</span>(id, name, age, salary)
+                <span class="type">Position</span>.CONSULTANT -> <span class="type">Consultant</span>(id, name, age, salary)
+            }
+            employees.<span class="function">add</span>(worker <span class="keyword">as</span> <span class="type">Worker</span>)
+        }
+        <span class="keyword">return</span> employees
+    }
+
+    <span class="keyword">fun</span> <span class="function">fireEmployee</span>(id: <span class="type">Int</span>) {   <span class="comment">// принимает готовый id ПАРАМЕТРОМ — никакой консоли</span>
+        <span class="keyword">val</span> employees = <span class="function">loadAllEmployees</span>()
+        fileEmployees.<span class="function">writeText</span>(<span class="string">""</span>)
+        <span class="keyword">for</span> (employee <span class="keyword">in</span> employees) {
+            <span class="keyword">if</span> (employee.id != id) <span class="function">saveWorkerToFile</span>(employee)
+        }
+    }
+}</pre>
+                <div class="idea-box">
+                    🔑 <strong>Где остаётся консоль:</strong> чтение <span class="inline-code">print(...)</span> + <span class="inline-code">readln()</span> живёт <strong>в бухгалтере</strong> — это его работа общаться с пользователем. В репозиторий передаётся уже готовый <span class="inline-code">id</span> параметром. Так консоль (бухгалтер) и работа с файлом (репозиторий) чётко разделены.
+                </div>
+            </div>
+
+            <!-- Accountant после -->
+            <div class="section">
+                <h2>👤 Бухгалтер после рефакторинга</h2>
+                <p style="color:#555; margin-bottom:10px;">Бухгалтер хранит ссылку на репозиторий и просто вызывает его методы:</p>
+                <pre class="code-block"><span class="comment">// внутри класса Accountant:</span>
+<span class="keyword">private</span> <span class="keyword">val</span> workersRepository = <span class="type">WorkersRepository</span>()
+
+<span class="keyword">private</span> <span class="keyword">fun</span> <span class="function">fireEmployee</span>() {
+    <span class="function">print</span>(<span class="string">"Enter employee's id to fire: "</span>)
+    <span class="keyword">val</span> id = <span class="function">readln</span>().<span class="function">toInt</span>()   <span class="comment">// бухгалтер общается с консолью</span>
+    workersRepository.<span class="function">fireEmployee</span>(id)   <span class="comment">// а работу с файлом делает репозиторий</span>
+}</pre>
+                <div class="idea-box">
+                    💡 Чёткое разделение: <strong>бухгалтер</strong> общается с пользователем (консоль) и создаёт объекты; <strong>репозиторий</strong> сохраняет/читает данные. Логика программы не изменилась — изменилось <em>распределение</em> ответственности.
+                </div>
+            </div>
+
+            <!-- Грамотный приём -->
+            <div class="section">
+                <h2>🎓 Грамотный приём: скрыть «куда сохраняем»</h2>
+                <div class="idea-box">
+                    Метод <span class="inline-code">saveWorkerToFile()</span> — нормальное имя <em>внутри</em> репозитория (он знает про файл). Но <strong>отдавать его наружу нельзя</strong>: бухгалтер не должен знать, что данные идут именно в файл.
+                </div>
+                <table style="width:100%; margin:15px 0; border-collapse:collapse;">
+                    <tr>
+                        <td style="padding:12px; background:#fff5f5; border:1px solid #f87171; border-radius:6px; width:50%;">
+                            <strong style="color:#dc2626;">❌ Наружу saveWorkerToFile()</strong><br>
+                            <span style="font-size:0.9em; color:#555;">бухгалтер знает про файл → при смене на БД придётся менять и бухгалтера</span>
+                        </td>
+                        <td style="padding:12px; background:#f0fff4; border:1px solid #4ade80; border-radius:6px;">
+                            <strong style="color:#16a34a;">✅ Наружу registerNewEmployee()</strong><br>
+                            <span style="font-size:0.9em; color:#555;">внутри зовёт private saveWorkerToFile(); сменим хранилище — бухгалтер не заметит</span>
+                        </td>
+                    </tr>
+                </table>
+                <div class="idea-box">
+                    По работе программы разницы нет. Но по <strong>проектированию</strong> — большая: публичное имя описывает <em>что</em> делаем (регистрируем сотрудника), а не <em>как/куда</em> (в файл). Захотим сохранять ещё и на сервер — добавим вызов внутри репозитория, бухгалтера трогать не придётся.
+                </div>
+            </div>
+
+            <!-- ProductCardRepository -->
+            <div class="section">
+                <h2>📦 ProductCardRepository (практика урока)</h2>
+                <p style="color:#555; margin-bottom:10px;">По той же схеме — вся работа с файлом товаров. Тот же приём: <span class="inline-code">registerNewItem()</span> публичный, <span class="inline-code">saveProductCardToFile()</span> приватный, <span class="inline-code">removeProductCard(name)</span> принимает имя параметром.</p>
+                <pre class="code-block"><span class="keyword">class</span> <span class="type">ProductCardRepository</span> {
+    <span class="keyword">private</span> <span class="keyword">val</span> fileProductCard = <span class="type">File</span>(<span class="string">"product_cards.txt"</span>)
+
+    <span class="keyword">fun</span> <span class="function">registerNewItem</span>(card: <span class="type">ProductCard</span>) {   <span class="comment">// публичный «понятный» метод</span>
+        <span class="function">saveProductCardToFile</span>(card)
+    }
+
+    <span class="keyword">private</span> <span class="keyword">fun</span> <span class="function">saveProductCardToFile</span>(productCard: <span class="type">ProductCard</span>) { <span class="comment">/* запись в файл по типу карточки */</span> }
+
+    <span class="keyword">fun</span> <span class="function">loadAllCards</span>(): <span class="type">MutableList</span>&lt;<span class="type">ProductCard</span>&gt; { <span class="comment">/* чтение и парсинг */</span> }
+
+    <span class="keyword">fun</span> <span class="function">removeProductCard</span>(name: <span class="type">String</span>) {   <span class="comment">// имя приходит параметром, не из консоли</span>
+        <span class="keyword">val</span> cards = <span class="function">loadAllCards</span>()
+        <span class="keyword">for</span> (card <span class="keyword">in</span> cards) {
+            <span class="keyword">if</span> (card.name == name) { cards.<span class="function">remove</span>(card); <span class="keyword">break</span> }
+        }
+        fileProductCard.<span class="function">writeText</span>(<span class="string">""</span>)
+        <span class="keyword">for</span> (card <span class="keyword">in</span> cards) <span class="function">saveProductCardToFile</span>(card)
+    }
+}</pre>
+                <div class="idea-box">
+                    🔑 Хоткей: <span class="shortcut">Ctrl + Alt + O</span> — убрать лишние импорты (после переноса кода File-импорт в бухгалтере становится не нужен).
+                </div>
+            </div>
+
+            <!-- Что закрепил -->
+            <div class="section">
+                <h2>📊 Что важно из урока</h2>
+                <div class="key-points">
+                    <ul>
+                        <li>SRP: у класса <strong>одна</strong> ответственность, <strong>одна</strong> причина для изменения</li>
+                        <li><strong>Репозиторий</strong> — сущность, отвечающая за работу с данными (встречается постоянно)</li>
+                        <li>Бухгалтер общается с пользователем; репозиторий сохраняет/читает</li>
+                        <li>Наружу — «понятные» методы (<span class="inline-code">registerNewEmployee</span>), внутрь — private детали (<span class="inline-code">saveWorkerToFile</span>)</li>
+                        <li>Класс не должен знать, <strong>куда</strong> именно сохраняются данные (файл/БД/интернет)</li>
+                        <li>При переносе методов в репозиторий убираем из них консоль — данные приходят параметрами</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Собеседование -->
+            <div class="section">
+                <h2>🎤 Вопрос с собеседования</h2>
+                <div class="interview-card">
+                    <h3>«Что такое Single Responsibility Principle?»</h3>
+                    <p>
+                        Это первый принцип <span class="ic-inline">SOLID</span>. Класс должен иметь <strong>одну ответственность</strong> и, как следствие, <strong>одну причину для изменения</strong>.
+                    </p>
+                    <p>
+                        Если класс делает несвязанные вещи (например, бизнес-логику <strong>и</strong> сохранение в файл), его придётся менять по разным поводам — это нарушает SRP. Решение: вынести лишнюю ответственность в отдельный класс (для работы с данными — в <span class="ic-inline">репозиторий</span>).
+                    </p>
+                    <p>
+                        <strong>Зачем:</strong> код проще поддерживать и тестировать; смена одной части (хранилища) не ломает другую (бизнес-логику).
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="footer">
+            <h2 style="color: #0369a1;">🏁 Итог</h2>
+            <div class="footer-note">
+                <h3>Рефакторинг без изменения поведения</h3>
+                Важная мысль урока: мы <strong>не меняли логику</strong> программы — она работает ровно как раньше. Мы только <strong>перераспределили ответственность</strong>: вынесли работу с данными из бухгалтера в репозитории.
+                <br><br>
+                Это и есть рефакторинг по SRP — внешне ничего не изменилось, но код стал чище и устойчивее к будущим изменениям. Захотим сменить файлы на базу данных — тронем только репозиторий, бухгалтер останется нетронутым. На этом репозитории дальше будут строиться новые темы.
+            </div>
+            <p style="margin-top: 20px; color: #999;">Kotlin 4.3 | Single Responsibility Principle | первый из SOLID | 2026</p>
+        </div>
+    </div>
+</body>
+</html>

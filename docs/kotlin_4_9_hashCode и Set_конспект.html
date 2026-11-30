@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kotlin 4.9 — hashCode и Set</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #e8eaed;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 920px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #3b4252 0%, #81a1c1 100%);
+            color: #eceff4;
+            padding: 38px 30px;
+            text-align: center;
+        }
+        .header h1 { font-size: 2.0em; margin-bottom: 10px; }
+        .header p { font-size: 1.1em; opacity: 0.85; }
+        .header .badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.18);
+            border: 1px solid rgba(255,255,255,0.4);
+            padding: 6px 16px;
+            border-radius: 20px;
+            margin-top: 14px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .content { padding: 40px 30px; }
+        .section { margin-bottom: 35px; }
+
+        .section h2 {
+            color: #3b4252;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #88c0d0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section h3 { color: #5e81ac; font-size: 1.12em; margin: 18px 0 10px; }
+
+        .idea-box {
+            background: #eceff4;
+            border-left: 4px solid #5e81ac;
+            padding: 18px;
+            margin: 15px 0;
+            border-radius: 4px;
+            color: #2e3440;
+            line-height: 1.6;
+        }
+
+        .code-block {
+            background: #2b2b2b;
+            color: #a9b7c6;
+            padding: 22px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
+            font-size: 0.87em;
+            line-height: 1.6;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3);
+            white-space: pre;
+            tab-size: 4;
+        }
+        .code-block .keyword { color: #cc7832; font-weight: bold; }
+        .code-block .string { color: #6a8759; }
+        .code-block .comment { color: #808080; font-style: italic; }
+        .code-block .function { color: #ffc66d; }
+        .code-block .type { color: #a9b7c6; }
+        .code-block .num { color: #6897bb; }
+        .code-block .field { color: #9876aa; font-weight: bold; }
+
+        .inline-code {
+            background: #e5e9f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #bf616a;
+            font-size: 0.9em;
+        }
+
+        .output-block {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 14px 16px;
+            border-radius: 8px;
+            font-family: 'JetBrains Mono', 'Consolas', monospace;
+            font-size: 0.85em;
+            line-height: 1.7;
+            margin: 12px 0;
+            white-space: pre;
+            overflow-x: auto;
+        }
+        .output-block .hl { color: #d08770; }
+        .output-block .ok { color: #a3be8c; }
+
+        .problem-card {
+            background: #f7eef0;
+            border: 1px solid #bf616a;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .problem-card h3 { color: #bf616a; margin: 0 0 8px; }
+
+        .solution-card {
+            background: #edf3ed;
+            border: 1px solid #a3be8c;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .solution-card h3 { color: #5a7a4f; margin: 0 0 8px; }
+
+        .rule-card {
+            background: #f7f3e8;
+            border: 1px solid #d0a850;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .rule-card h3 { color: #a07d2c; margin: 0 0 8px; }
+
+        .table-wrapper { overflow-x: auto; margin: 20px 0; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+        }
+        table th {
+            background: #4c566a;
+            color: #eceff4;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        table td { padding: 12px; border-bottom: 1px solid #e5e9f0; vertical-align: top; }
+        table tr:hover { background: #f5f7fa; }
+
+        .key-points {
+            background: #eceff4;
+            border-left: 4px solid #5e81ac;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .key-points h3 { color: #3b4252; margin-bottom: 12px; margin-top: 0; }
+        .key-points ul { list-style: none; padding-left: 0; }
+        .key-points li {
+            padding: 8px 0;
+            padding-left: 28px;
+            position: relative;
+            color: #2e3440;
+            line-height: 1.5;
+        }
+        .key-points li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #5e81ac;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .deep-card {
+            background: #313845;
+            color: #d8dee9;
+            border-radius: 8px;
+            padding: 22px;
+            margin: 15px 0;
+        }
+        .deep-card h3 { color: #88c0d0; margin: 0 0 12px; font-size: 1.12em; }
+        .deep-card p { line-height: 1.7; margin-bottom: 10px; }
+        .deep-card .dc-inline {
+            background: rgba(255,255,255,0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #ebcb8b;
+        }
+
+        .hierarchy-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 18px 0;
+        }
+        @media (max-width: 600px) { .hierarchy-grid { grid-template-columns: 1fr; } }
+        .hier-col { text-align: center; }
+        .hier-col h4 { color: #5e81ac; margin-bottom: 10px; }
+        .h-level {
+            background: #eceff4;
+            border: 1px solid #88c0d0;
+            border-radius: 8px;
+            padding: 10px 14px;
+            margin: 4px 0;
+            font-family: 'Consolas', monospace;
+            font-size: 0.88em;
+            color: #2e3440;
+        }
+        .h-arrow { color: #88c0d0; font-size: 1.2em; }
+
+        .interview-card {
+            background: #2e3440;
+            color: #d8dee9;
+            border-radius: 8px;
+            padding: 22px;
+            margin: 15px 0;
+        }
+        .interview-card h3 { color: #a3be8c; margin: 0 0 12px; font-size: 1.12em; }
+        .interview-card p { line-height: 1.7; margin-bottom: 10px; }
+        .interview-card .ic-inline {
+            background: rgba(255,255,255,0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #ebcb8b;
+        }
+
+        .footer {
+            background: #eceff4;
+            padding: 30px;
+            text-align: center;
+            color: #4c566a;
+            border-top: 1px solid #d8dee9;
+        }
+        .footer-note {
+            background: white;
+            border: 1px solid #5e81ac;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            color: #3b4252;
+            line-height: 1.7;
+            text-align: left;
+        }
+        .footer-note h3 { margin-bottom: 10px; text-align: center; color: #5e81ac; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔢 hashCode и Set</h1>
+            <p>Kotlin 4.9 — быстрый поиск дубликатов через числовое представление</p>
+            <div class="badge">🎤 Классика собеседований: equals + hashCode</div>
+        </div>
+
+        <div class="content">
+
+            <div class="section">
+                <h2>🐌 Проблема List: медленный поиск дубликатов</h2>
+                <div class="idea-box">
+                    В прошлом уроке, чтобы List не хранил дубликаты, мы в цикле проверяли <strong>каждый</strong> элемент. Для 10 000 сотрудников — 10 000 проверок при каждом добавлении. Это медленно и зависит от размера коллекции.
+                    <br><br>
+                    Ради решения этой проблемы придуман другой вид коллекции — <strong>Set</strong> (множество).
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🧬 Иерархия коллекций: List vs Set</h2>
+                <div class="hierarchy-grid">
+                    <div class="hier-col">
+                        <h4>List (список)</h4>
+                        <div class="h-level">List — неизменяемый</div>
+                        <div class="h-arrow">↑</div>
+                        <div class="h-level">MutableList</div>
+                        <div class="h-arrow">↑</div>
+                        <div class="h-level">ArrayList</div>
+                    </div>
+                    <div class="hier-col">
+                        <h4>Set (множество)</h4>
+                        <div class="h-level">Set — неизменяемый</div>
+                        <div class="h-arrow">↑</div>
+                        <div class="h-level">MutableSet</div>
+                        <div class="h-arrow">↑</div>
+                        <div class="h-level">LinkedHashSet</div>
+                    </div>
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr><th></th><th>List</th><th>Set</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Дубликаты</td><td>хранит</td><td><strong>не хранит</strong></td></tr>
+                            <tr><td>Создание</td><td><span class="inline-code">listOf()</span> / <span class="inline-code">mutableListOf()</span></td><td><span class="inline-code">setOf()</span> / <span class="inline-code">mutableSetOf()</span></td></tr>
+                            <tr><td>Реализация по умолчанию</td><td>ArrayList</td><td>LinkedHashSet</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="idea-box">
+                    Любую коллекцию можно преобразовать в другой тип: <span class="inline-code">toSet()</span>, <span class="inline-code">toList()</span>, <span class="inline-code">toMutableList()</span> и т.д. Например, <span class="inline-code">setOf(1,2,3,3)</span> оставит <span class="inline-code">[1,2,3]</span>, а после <span class="inline-code">.toMutableList()</span> в него снова можно добавлять дубликаты.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🕵️ Загадка урока: Set сохранил дубликаты!</h2>
+                <div class="problem-card">
+                    <h3>Два одинаковых Worker оба попали в Set</h3>
+                    Добавили в <span class="inline-code">mutableSetOf&lt;Worker&gt;()</span> двух директоров с одинаковыми полями. <span class="inline-code">a == b</span> даёт <span class="inline-code">true</span> (equals переопределён в прошлом уроке). Но в Set оказались <strong>оба</strong>! Хотя Set не должен хранить дубликаты.
+                </div>
+                <div class="output-block">a.hashCode() = <span class="hl">1963387170</span>
+b.hashCode() = <span class="hl">125130493</span>    ← РАЗНЫЕ хэши!
+a == b = <span class="ok">true</span>              ← equals говорит "равны"</div>
+                <div class="idea-box">
+                    Вот в чём разгадка: <span class="inline-code">equals</span> у объектов одинаковый (<span class="inline-code">true</span>), но <strong>hashCode разный</strong>. А Set при поиске дубликатов смотрит <strong>сначала на hashCode</strong>. Разные хэши → Set решает, что объекты разные → хранит оба.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🔢 Что такое hashCode</h2>
+                <div class="deep-card">
+                    <h3>Числовое представление объекта</h3>
+                    <p>
+                        Если <span class="dc-inline">toString()</span> — это представление объекта в виде <strong>строки</strong>, то <span class="dc-inline">hashCode()</span> — представление объекта в виде <strong>числа</strong>. Оба метода (плюс equals) объявлены в классе <span class="dc-inline">Any</span>.
+                    </p>
+                    <p>
+                        Set использует хитрый алгоритм (детали — в разделе «Профессиональный уровень»), который по хэшу определяет наличие дубликата <strong>мгновенно, за один шаг</strong>, независимо от размера коллекции. Не цикл по всем элементам, как в List, а сразу.
+                    </p>
+                    <p>
+                        По умолчанию <span class="dc-inline">hashCode()</span> из <span class="dc-inline">Any</span> <strong>не учитывает поля</strong> объекта — для двух разных объектов вернёт разные числа, даже если поля одинаковые. Именно поэтому Set и не распознал дубликаты.
+                    </p>
+                </div>
+                <div class="idea-box">
+                    💡 У чисел <span class="inline-code">Int</span> hashCode совпадает с самим значением: у числа <span class="inline-code">5</span> хэш равен <span class="inline-code">5</span>. Поэтому Set с числами работал корректно с самого начала — одинаковые числа имеют одинаковый хэш автоматически.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>⚖️ Как Set ищет дубликаты (equals + hashCode вместе)</h2>
+                <div class="idea-box">
+                    Set проверяет новый элемент в два этапа:
+                    <br><br>
+                    <strong>1. Сравнивает hashCode</strong> — мгновенно. Если хэши разные → объекты точно разные, добавляем.<br>
+                    <strong>2. Если хэши совпали</strong> → тогда вызывает equals для точной проверки. Если equals тоже <span class="inline-code">true</span> → это дубликат, не добавляем.
+                    <br><br>
+                    Поэтому нужны <strong>оба</strong> метода, согласованные между собой. Если hashCode не переопределён — этап 1 всегда даёт «разные», до equals дело не доходит, и дубликаты просачиваются.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>📏 Главное правило урока</h2>
+                <div class="rule-card">
+                    <h3>Переопределил equals → переопредели и hashCode</h3>
+                    По <strong>одному и тому же</strong> набору полей. Иначе Set (и другие hash-коллекции) будут работать некорректно. IntelliJ IDEA даже показывает предупреждение «class overrides equals but not hashCode» и предлагает сгенерировать оба вместе (<span class="inline-code">Alt+Insert</span> / <span class="inline-code">Cmd+N</span> → equals() and hashCode()).
+                </div>
+                <pre class="code-block"><span class="keyword">override</span> <span class="keyword">fun</span> <span class="function">hashCode</span>(): <span class="type">Int</span> {
+    <span class="keyword">var</span> result = id                              <span class="comment">// у Int хэш = само число</span>
+    result = <span class="num">31</span> * result + age
+    result = <span class="num">31</span> * result + salary
+    result = <span class="num">31</span> * result + name.<span class="function">hashCode</span>()      <span class="comment">// у строк — свой hashCode</span>
+    result = <span class="num">31</span> * result + position.<span class="function">hashCode</span>()
+    <span class="keyword">return</span> result
+}</pre>
+                <div class="deep-card">
+                    <h3>Почему умножение на 31</h3>
+                    <p>
+                        Берём хэш первого поля, умножаем на <span class="dc-inline">31</span>, прибавляем хэш второго. Результат снова × 31 + хэш третьего. И так по всем полям.
+                    </p>
+                    <p>
+                        Число <span class="dc-inline">31</span> выбрано, потому что даёт <strong>хорошее распределение</strong> хэшей — уменьшает вероятность, что у двух разных объектов случайно совпадёт хэш (это называется коллизией). Запоминать формулу необязательно — IDE генерирует её сама. Важно понять <em>принцип</em>: одинаковые поля → одинаковый хэш.
+                    </p>
+                </div>
+                <div class="output-block">После переопределения hashCode:
+a.hashCode() = <span class="ok">29791</span>
+b.hashCode() = <span class="ok">29791</span>    ← теперь ОДИНАКОВЫЕ
+→ в Set только <span class="ok">один</span> элемент. Работает!</div>
+            </div>
+
+            <div class="section">
+                <h2>📦 ДЗ: класс Person</h2>
+                <div class="idea-box">
+                    Задача: все свойства <span class="inline-code">val</span> и публичные; переопределить toString, equals, hashCode <strong>по полям первичного конструктора</strong>; добавить copy; создать несколько Person (с дубликатами) и положить в Set.
+                </div>
+                <pre class="code-block"><span class="keyword">class</span> <span class="type">Person</span>(
+    <span class="keyword">val</span> name: <span class="type">String</span>,
+    <span class="keyword">val</span> lastName: <span class="type">String</span>,
+    <span class="keyword">val</span> height: <span class="type">Int</span>,
+    <span class="keyword">val</span> weight: <span class="type">Int</span>,
+) {
+    <span class="keyword">override</span> <span class="keyword">fun</span> <span class="function">equals</span>(other: <span class="type">Any</span>?): <span class="type">Boolean</span> {
+        <span class="keyword">if</span> (other !<span class="keyword">is</span> <span class="type">Person</span>) <span class="keyword">return</span> <span class="keyword">false</span>
+        <span class="keyword">return</span> name == other.name && lastName == other.lastName &&
+               height == other.height && weight == other.weight
+    }
+
+    <span class="keyword">override</span> <span class="keyword">fun</span> <span class="function">hashCode</span>(): <span class="type">Int</span> {
+        <span class="keyword">var</span> result = height
+        result = <span class="num">31</span> * result + weight
+        result = <span class="num">31</span> * result + name.<span class="function">hashCode</span>()
+        result = <span class="num">31</span> * result + lastName.<span class="function">hashCode</span>()
+        <span class="keyword">return</span> result
+    }
+
+    <span class="keyword">override</span> <span class="keyword">fun</span> <span class="function">toString</span>(): <span class="type">String</span> {
+        <span class="keyword">return</span> <span class="string">"Person(name=</span>$name<span class="string">, lastName=</span>$lastName<span class="string">, height=</span>$height<span class="string">, weight=</span>$weight<span class="string">)"</span>
+    }
+
+    <span class="keyword">fun</span> <span class="function">copy</span>(
+        name: <span class="type">String</span> = <span class="keyword">this</span>.name,
+        lastName: <span class="type">String</span> = <span class="keyword">this</span>.lastName,
+        height: <span class="type">Int</span> = <span class="keyword">this</span>.height,
+        weight: <span class="type">Int</span> = <span class="keyword">this</span>.weight
+    ): <span class="type">Person</span> = <span class="type">Person</span>(name, lastName, height, weight)
+}
+
+<span class="keyword">fun</span> <span class="function">main</span>() {
+    <span class="keyword">val</span> people = <span class="function">mutableSetOf</span>&lt;<span class="type">Person</span>&gt;()
+    <span class="keyword">val</span> p1 = <span class="type">Person</span>(<span class="string">"John"</span>, <span class="string">"Smith"</span>, <span class="num">180</span>, <span class="num">90</span>)
+    <span class="keyword">val</span> p2 = <span class="type">Person</span>(<span class="string">"John"</span>, <span class="string">"Smith"</span>, <span class="num">180</span>, <span class="num">90</span>)   <span class="comment">// дубликат p1</span>
+    <span class="keyword">val</span> p3 = <span class="type">Person</span>(<span class="string">"Max"</span>, <span class="string">"Kondrashov"</span>, <span class="num">112</span>, <span class="num">196</span>)
+    <span class="keyword">val</span> p4 = p1.<span class="function">copy</span>(name = <span class="string">"mk"</span>)                    <span class="comment">// копия с новым именем</span>
+    people.<span class="function">add</span>(p1); people.<span class="function">add</span>(p2); people.<span class="function">add</span>(p3); people.<span class="function">add</span>(p4)
+    <span class="keyword">for</span> (person <span class="keyword">in</span> people) <span class="function">println</span>(person)   <span class="comment">// p2 не попадёт — дубликат p1</span>
+}</pre>
+            </div>
+
+            <div class="section">
+                <h2>🐞 Живой баг из ДЗ: лишние строки в выводе</h2>
+                <div class="problem-card">
+                    <h3>«спрашивать о возрасте неприлично» печаталось на каждом объекте</h3>
+                    Первая версия <span class="inline-code">toString</span> включала <span class="inline-code">age=$age</span>. А у свойства <span class="inline-code">age</span> геттер с побочным эффектом — <span class="inline-code">println(...)</span> внутри. Каждый вызов toString читал age → срабатывал геттер → лишняя строка.
+                </div>
+                <div class="idea-box">
+                    🔍 <strong>Урок:</strong> toString (как equals и hashCode) должен работать <strong>только по полям первичного конструктора</strong>. <span class="inline-code">age</span> и <span class="inline-code">fullName</span> — не в конструкторе, им там не место. А ещё это наглядно показало, почему <strong>геттеры с побочными эффектами</strong> (печать, логика) коварны: срабатывают в неожиданных местах, стоит где-то прочитать свойство.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>📊 Что важно из урока</h2>
+                <div class="key-points">
+                    <ul>
+                        <li>Set не хранит дубликаты; List — хранит</li>
+                        <li>Иерархия Set: <span class="inline-code">Set</span> ← <span class="inline-code">MutableSet</span> ← <span class="inline-code">LinkedHashSet</span></li>
+                        <li><span class="inline-code">hashCode()</span> — числовое представление объекта, из класса <span class="inline-code">Any</span></li>
+                        <li>Set ищет дубликаты по hashCode (мгновенно), потом уточняет через equals</li>
+                        <li>По умолчанию hashCode не учитывает поля → разные хэши у «одинаковых» объектов</li>
+                        <li><strong>Правило: переопределил equals — переопредели hashCode</strong> (по тем же полям)</li>
+                        <li>Формула <span class="inline-code">result = 31 * result + поле</span>; ×31 даёт хорошее распределение</li>
+                        <li>equals, hashCode, toString — по одному набору полей (конструктора)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🎤 Вопрос с собеседования</h2>
+                <div class="interview-card">
+                    <h3>«Зачем переопределять hashCode вместе с equals?»</h3>
+                    <p>
+                        Потому что hash-коллекции (<span class="ic-inline">HashSet</span>, <span class="ic-inline">HashMap</span>) сначала ищут элемент по <span class="ic-inline">hashCode</span>, и только при совпадении хэшей вызывают <span class="ic-inline">equals</span>. Если переопределить лишь equals, два «равных» объекта получат разные хэши и попадут в разные «корзины» — коллекция их не свяжет, дубликаты просочатся, поиск сломается.
+                    </p>
+                    <p>
+                        <strong>Контракт:</strong> если <span class="ic-inline">a.equals(b)</span> истинно, то <span class="ic-inline">a.hashCode() == b.hashCode()</span> обязано быть истинным. Обратное не требуется (разные объекты могут случайно иметь одинаковый хэш — это коллизия, она допустима).
+                    </p>
+                    <p>
+                        <strong>В Kotlin</strong> <span class="ic-inline">data class</span> (тема 4.10) генерирует оба метода автоматически и согласованно — ручная работа этого урока уходит «под капот».
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="footer">
+            <h2 style="color: #3b4252;">🏁 Итог</h2>
+            <div class="footer-note">
+                <h3>Самый плотный урок раздела — пройден</h3>
+                Здесь сошлось многое сразу: коллекции, ссылки, куча, equals, hashCode. Это объективно сложно, особенно после перерыва — так что если было тяжело, это нормально, а не признак пробела.
+                <br><br>
+                Главное, что стоит унести: <strong>equals и hashCode — команда</strong>. equals отвечает на вопрос «равны ли», hashCode даёт быстрый числовой «отпечаток» для мгновенного поиска. Set полагается на оба. А в следующей теме (<span class="inline-code">data class</span>, 4.10) всё это — equals, hashCode, toString, copy, которые ты писал руками весь раздел — язык начнёт генерировать за тебя одной строкой. Ты подошёл к этому, понимая, что там внутри.
+            </div>
+            <p style="margin-top: 20px; color: #88909e;">Kotlin 4.9 | hashCode и Set | далее — Data Classes в 4.10 | 2026</p>
+        </div>
+    </div>
+</body>
+</html>

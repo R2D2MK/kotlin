@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kotlin 3.15 — Corporation Project: полный разбор</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #e8eaed;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 920px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 12px 40px rgba(0,0,0,0.18);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #3b4252 0%, #4c566a 50%, #5e81ac 100%);
+            color: #eceff4;
+            padding: 38px 30px;
+            text-align: center;
+        }
+        .header h1 { font-size: 2.0em; margin-bottom: 10px; }
+        .header p { font-size: 1.1em; opacity: 0.9; }
+        .header .badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.4);
+            padding: 6px 16px;
+            border-radius: 20px;
+            margin-top: 14px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+        .content { padding: 40px 30px; }
+        .section { margin-bottom: 35px; }
+        .section h2 {
+            color: #3b4252;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #88c0d0;
+        }
+        .section h3 { color: #5e81ac; font-size: 1.12em; margin: 18px 0 10px; }
+        .idea-box {
+            background: #eceff4;
+            border-left: 4px solid #5e81ac;
+            padding: 18px;
+            margin: 15px 0;
+            border-radius: 4px;
+            color: #2e3440;
+            line-height: 1.6;
+        }
+        .code-block {
+            background: #2b2b2b;
+            color: #a9b7c6;
+            padding: 22px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'JetBrains Mono', 'Consolas', monospace;
+            font-size: 0.87em;
+            line-height: 1.6;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.3);
+            white-space: pre;
+            tab-size: 4;
+        }
+        .code-block .keyword  { color: #cc7832; font-weight: bold; }
+        .code-block .string   { color: #6a8759; }
+        .code-block .comment  { color: #808080; font-style: italic; }
+        .code-block .function { color: #ffc66d; }
+        .code-block .type     { color: #a9b7c6; }
+        .inline-code {
+            background: #e5e9f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #bf616a;
+            font-size: 0.9em;
+        }
+        .warn-card {
+            background: #f7eef0;
+            border: 1px solid #bf616a;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .warn-card h3 { color: #bf616a; margin: 0 0 8px; }
+        .safe-card {
+            background: #edf3ed;
+            border: 1px solid #a3be8c;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .safe-card h3 { color: #5a7a4f; margin: 0 0 8px; }
+        .info-card {
+            background: #f7f3e8;
+            border: 1px solid #d0a850;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .info-card h3 { color: #a07d2c; margin: 0 0 8px; }
+        .before-after {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin: 15px 0;
+        }
+        @media (max-width: 640px) { .before-after { grid-template-columns: 1fr; } }
+        .ba-box { border-radius: 8px; padding: 15px; }
+        .ba-before { background: #f7eef0; border: 1px solid #bf616a; }
+        .ba-before .lbl { color: #bf616a; font-weight: bold; margin-bottom: 8px; }
+        .ba-after { background: #edf3ed; border: 1px solid #a3be8c; }
+        .ba-after .lbl { color: #5a7a4f; font-weight: bold; margin-bottom: 8px; }
+        .ba-box .mini {
+            font-family: 'Consolas', monospace;
+            font-size: 0.8em;
+            color: #333;
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+        .deep-card {
+            background: #313845;
+            color: #d8dee9;
+            border-radius: 8px;
+            padding: 22px;
+            margin: 15px 0;
+        }
+        .deep-card h3 { color: #88c0d0; margin: 0 0 12px; }
+        .deep-card p { line-height: 1.7; margin-bottom: 10px; }
+        .deep-card .dc-inline {
+            background: rgba(255,255,255,0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #ebcb8b;
+        }
+        .table-wrapper { overflow-x: auto; margin: 20px 0; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+        }
+        table th {
+            background: #4c566a;
+            color: #eceff4;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        table td { padding: 12px; border-bottom: 1px solid #e5e9f0; vertical-align: top; line-height: 1.5; }
+        table tr:hover { background: #f5f7fa; }
+        table .mono { font-family: 'Consolas', monospace; color: #bf616a; }
+        table .ok { color: #5a7a4f; font-weight: bold; }
+        table .no { color: #bf616a; font-weight: bold; }
+        .key-points {
+            background: #eceff4;
+            border-left: 4px solid #5e81ac;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .key-points h3 { color: #3b4252; margin-bottom: 12px; margin-top: 0; }
+        .key-points ul { list-style: none; padding-left: 0; }
+        .key-points li {
+            padding: 8px 0;
+            padding-left: 28px;
+            position: relative;
+            color: #2e3440;
+            line-height: 1.5;
+        }
+        .key-points li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #5e81ac;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        .footer {
+            background: #eceff4;
+            padding: 30px;
+            text-align: center;
+            color: #4c566a;
+            border-top: 1px solid #d8dee9;
+        }
+        .footer-note {
+            background: white;
+            border: 1px solid #5e81ac;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            color: #3b4252;
+            line-height: 1.7;
+            text-align: left;
+        }
+        .footer-note h3 { margin-bottom: 10px; text-align: center; color: #5e81ac; }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <div class="header">
+        <h1>🏢 Corporation Project</h1>
+        <p>Kotlin 3.15 — полный разбор ключевых моментов проекта</p>
+        <div class="badge">📎 Финал раздела 3 — ООП</div>
+    </div>
+
+    <div class="content">
+
+        <!-- ТЕМА 1: Безопасная итерация с удалением -->
+        <div class="section">
+            <h2>⚠️ Безопасная итерация при удалении</h2>
+            <div class="idea-box">
+                Классическая ловушка: нельзя удалять элементы из коллекции прямо во время прохода по ней. Программа упадёт с <span class="inline-code">ConcurrentModificationException</span>.
+            </div>
+
+            <div class="before-after">
+                <div class="ba-box ba-before">
+                    <div class="lbl">❌ Опасно — удаление во время итерации</div>
+                    <pre class="mini">for (card in cards) {
+    if (card.name == name) {
+        cards.remove(card)  // CRASH!
+        break
+    }
+}</pre>
+                </div>
+                <div class="ba-after">
+                    <div class="lbl">✅ Безопасно — итерация по копии</div>
+                    <pre class="mini">for (card in cards.toList()) {
+    if (card.name == name) {
+        cards.remove(card)  // OK
+        break
+    }
+}</pre>
+                </div>
+            </div>
+
+            <div class="deep-card">
+                <h3>Почему это работает</h3>
+                <p>
+                    <span class="dc-inline">cards.toList()</span> создаёт <strong>копию</strong> коллекции в момент вызова. Цикл <span class="dc-inline">for</span> проходит по этой копии — она не меняется. А удаление идёт из <strong>оригинала</strong> <span class="dc-inline">cards</span>. Две разные коллекции: одна для чтения, другая для изменения.
+                </p>
+                <p>
+                    Это прямое следствие того, что изучали в теме Backing Field: <span class="dc-inline">toList()</span> — моментальный снимок, не живая ссылка.
+                </p>
+            </div>
+
+            <pre class="code-block"><span class="keyword">fun</span> <span class="function">removeProductCard</span>() {
+    <span class="keyword">val</span> cards = <span class="function">loadAllCards</span>()
+    <span class="keyword">print</span>(<span class="string">"Enter name of card for removing: "</span>)
+    <span class="keyword">val</span> name = <span class="function">readln</span>()
+
+    <span class="keyword">for</span> (card <span class="keyword">in</span> cards.<span class="function">toList</span>()) {   <span class="comment">// итерируем по КОПИИ</span>
+        <span class="keyword">if</span> (card.name == name) {
+            cards.<span class="function">remove</span>(card)         <span class="comment">// удаляем из ОРИГИНАЛА</span>
+            <span class="keyword">break</span>
+        }
+    }
+}</pre>
+        </div>
+
+        <!-- ТЕМА 2: as vs smartcast -->
+        <div class="section">
+            <h2>🎯 Явный каст (as) vs Смарт-каст</h2>
+            <div class="idea-box">
+                В блоке <span class="inline-code">when (productCard)</span> Kotlin видит ветку <span class="inline-code">is FoodCard</span> и автоматически знает тип внутри. Явный <span class="inline-code">as</span> здесь не нужен — смарт-каст уже сработал.
+            </div>
+
+            <pre class="code-block"><span class="keyword">is</span> <span class="type">FoodCard</span> -> {
+    (productCard <span class="keyword">as</span> <span class="type">FoodCard</span>).caloric  <span class="comment">// ← явный каст (обучающая строка)</span>
+    <span class="keyword">val</span> caloric = productCard.caloric   <span class="comment">// ← смарт-каст: AS уже не нужен</span>
+    file.<span class="function">appendText</span>(<span class="string">"$caloric%"</span>)
+}</pre>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr><th>Способ</th><th>Синтаксис</th><th>Когда</th><th>Безопасно?</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Явный каст</td>
+                            <td class="mono">(obj as FoodCard).caloric</td>
+                            <td>ты знаешь тип, но компилятор — нет</td>
+                            <td class="no">⚠️ ClassCastException если ошибся</td>
+                        </tr>
+                        <tr>
+                            <td>Смарт-каст</td>
+                            <td class="mono">obj.caloric (после is FoodCard)</td>
+                            <td>внутри блока when/if с проверкой is</td>
+                            <td class="ok">✅ компилятор гарантирует тип</td>
+                        </tr>
+                        <tr>
+                            <td>Безопасный каст</td>
+                            <td class="mono">(obj as? FoodCard)?.caloric</td>
+                            <td>тип неизвестен, хочешь null вместо краша</td>
+                            <td class="ok">✅ вернёт null если не тот тип</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="info-card">
+                <h3>💡 Почему обучающая строка с as оставлена в коде</h3>
+                Она показывает разницу между двумя способами прямо рядом. Без неё легко забыть, что явная каста вообще существует. В реальном коде её бы убрали — но как учебный контрпример она полезна.
+            </div>
+        </div>
+
+        <!-- ТЕМА 3: DRY -->
+        <div class="section">
+            <h2>🔁 Принцип DRY — не дублируй код</h2>
+            <div class="idea-box">
+                <strong>DRY — Don't Repeat Yourself.</strong> Если одна и та же логика нужна в нескольких местах — вынеси её в функцию и вызывай. Это один из основных принципов раздела 3.18 (Рефакторинг).
+            </div>
+            <div class="before-after">
+                <div class="ba-box ba-before">
+                    <div class="lbl">❌ Дублирование логики загрузки</div>
+                    <pre class="mini">fun removeProductCard() {
+    // парсим файл заново...
+    val file = File(...)
+    val content = file.readText()
+    // весь код загрузки...
+}</pre>
+                </div>
+                <div class="ba-after">
+                    <div class="lbl">✅ Переиспользуем loadAllCards()</div>
+                    <pre class="mini">fun removeProductCard() {
+    val cards = loadAllCards()
+    // всё — загрузка уже сделана
+}</pre>
+                </div>
+            </div>
+            <div class="idea-box">
+                Если завтра изменится формат файла — исправишь только <span class="inline-code">loadAllCards()</span>. При дублировании пришлось бы искать и исправлять во всех местах — и легко что-то пропустить.
+            </div>
+        </div>
+
+        <!-- ИТОГ -->
+        <div class="section">
+            <h2>📊 Итог — что важно из урока</h2>
+            <div class="key-points">
+                <ul>
+                    <li>Нельзя удалять элементы из коллекции прямо в цикле по ней</li>
+                    <li><span class="inline-code">for (x in list.toList())</span> — итерируй по копии, удаляй из оригинала</li>
+                    <li>В блоке <span class="inline-code">when (obj)</span> после <span class="inline-code">is Type</span> компилятор уже знает тип — смарт-каст</li>
+                    <li>Явный <span class="inline-code">as</span> опасен: если тип не тот — <span class="inline-code">ClassCastException</span></li>
+                    <li>Предпочитать <span class="inline-code">is</span>/<span class="inline-code">!is</span> со смарт-кастом вместо явного <span class="inline-code">as</span></li>
+                    <li>DRY: одна логика — одна функция. <span class="inline-code">loadAllCards()</span> переиспользуется везде</li>
+                    <li>Проверять входные данные: если индекс вне диапазона — сообщить об ошибке</li>
+                </ul>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="footer">
+        <div class="footer-note">
+            <h3>Связь с разделом 4</h3>
+            Темы из этого урока продолжились дальше: смарт-каст через <span class="inline-code">is</span> использовался в реализации <span class="inline-code">equals()</span> (4.8). Итерация с копией — основа паттерна из Backing Field (4.6). DRY — тот же принцип, что лежит за data class (4.10): не пиши вручную то, что можно сгенерировать.
+        </div>
+        <p style="margin-top: 20px; color: #88909e;">Kotlin 3.15 | Corporation Project | Раздел 3 — ООП | 2026</p>
+    </div>
+
+</div>
+</body>
+</html>

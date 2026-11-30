@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kotlin 4.11 — Дополнение по copy (перегрузка)</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #e8eaed;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 920px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4c566a 0%, #81a1c1 100%);
+            color: #eceff4;
+            padding: 38px 30px;
+            text-align: center;
+        }
+        .header h1 { font-size: 2.0em; margin-bottom: 10px; }
+        .header p { font-size: 1.1em; opacity: 0.9; }
+        .header .badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.45);
+            padding: 6px 16px;
+            border-radius: 20px;
+            margin-top: 14px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .content { padding: 40px 30px; }
+        .section { margin-bottom: 35px; }
+
+        .section h2 {
+            color: #3b4252;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #88c0d0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section h3 { color: #5e81ac; font-size: 1.12em; margin: 18px 0 10px; }
+
+        .idea-box {
+            background: #eceff4;
+            border-left: 4px solid #5e81ac;
+            padding: 18px;
+            margin: 15px 0;
+            border-radius: 4px;
+            color: #2e3440;
+            line-height: 1.6;
+        }
+
+        .code-block {
+            background: #2b2b2b;
+            color: #a9b7c6;
+            padding: 22px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
+            font-size: 0.87em;
+            line-height: 1.6;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3);
+            white-space: pre;
+            tab-size: 4;
+        }
+        .code-block .keyword { color: #cc7832; font-weight: bold; }
+        .code-block .string { color: #6a8759; }
+        .code-block .comment { color: #808080; font-style: italic; }
+        .code-block .function { color: #ffc66d; }
+        .code-block .type { color: #a9b7c6; }
+        .code-block .num { color: #6897bb; }
+
+        .inline-code {
+            background: #e5e9f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #bf616a;
+            font-size: 0.9em;
+        }
+
+        .solution-card {
+            background: #edf3ed;
+            border: 1px solid #a3be8c;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .solution-card h3 { color: #5a7a4f; margin: 0 0 8px; }
+
+        .warn-card {
+            background: #f7eef0;
+            border: 1px solid #bf616a;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .warn-card h3 { color: #bf616a; margin: 0 0 8px; }
+
+        .rule-card {
+            background: #f7f3e8;
+            border: 1px solid #d0a850;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .rule-card h3 { color: #a07d2c; margin: 0 0 8px; }
+
+        .table-wrapper { overflow-x: auto; margin: 20px 0; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+        }
+        table th {
+            background: #4c566a;
+            color: #eceff4;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        table td { padding: 12px; border-bottom: 1px solid #e5e9f0; vertical-align: top; }
+        table tr:hover { background: #f5f7fa; }
+        table .mono { font-family: 'Consolas', monospace; color: #bf616a; }
+        table .ok { color: #5a7a4f; font-weight: bold; }
+        table .no { color: #bf616a; font-weight: bold; }
+
+        .key-points {
+            background: #eceff4;
+            border-left: 4px solid #5e81ac;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .key-points h3 { color: #3b4252; margin-bottom: 12px; margin-top: 0; }
+        .key-points ul { list-style: none; padding-left: 0; }
+        .key-points li {
+            padding: 8px 0;
+            padding-left: 28px;
+            position: relative;
+            color: #2e3440;
+            line-height: 1.5;
+        }
+        .key-points li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #5e81ac;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .deep-card {
+            background: #313845;
+            color: #d8dee9;
+            border-radius: 8px;
+            padding: 22px;
+            margin: 15px 0;
+        }
+        .deep-card h3 { color: #88c0d0; margin: 0 0 12px; font-size: 1.12em; }
+        .deep-card p { line-height: 1.7; margin-bottom: 10px; }
+        .deep-card .dc-inline {
+            background: rgba(255,255,255,0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #ebcb8b;
+        }
+
+        .interview-card {
+            background: #2e3440;
+            color: #d8dee9;
+            border-radius: 8px;
+            padding: 22px;
+            margin: 15px 0;
+        }
+        .interview-card h3 { color: #a3be8c; margin: 0 0 12px; font-size: 1.12em; }
+        .interview-card p { line-height: 1.7; margin-bottom: 10px; }
+        .interview-card .ic-inline {
+            background: rgba(255,255,255,0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #ebcb8b;
+        }
+
+        .footer {
+            background: #eceff4;
+            padding: 30px;
+            text-align: center;
+            color: #4c566a;
+            border-top: 1px solid #d8dee9;
+        }
+        .footer-note {
+            background: white;
+            border: 1px solid #5e81ac;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            color: #3b4252;
+            line-height: 1.7;
+            text-align: left;
+        }
+        .footer-note h3 { margin-bottom: 10px; text-align: center; color: #5e81ac; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔀 Дополнение по copy</h1>
+            <p>Kotlin 4.11 — перегрузка методов и почему copy не конфликтует</p>
+            <div class="badge">📎 Небольшое дополнение к теме data class</div>
+        </div>
+
+        <div class="content">
+
+            <div class="section">
+                <h2>❓ Вопрос, который назрел</h2>
+                <div class="idea-box">
+                    В data class <span class="inline-code">copy</span> генерируется автоматически. Но <span class="inline-code">copy</span> у нас <strong>ещё и объявлен в родительском классе</strong> <span class="inline-code">Worker</span>, а в наследниках переопределяется. Почему тогда не возникает ошибки «метод уже существует»?
+                    <br><br>
+                    Ответ — в механизме <strong>перегрузки методов (overloading)</strong>.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🔀 Что такое перегрузка методов</h2>
+                <div class="deep-card">
+                    <h3>Несколько методов с одним именем — можно</h3>
+                    <p>
+                        В Kotlin можно иметь <strong>несколько методов с одинаковым названием</strong> в одном классе. Но с обязательным условием: <strong>набор параметров должен отличаться</strong> — по количеству или по типам.
+                    </p>
+                    <p>
+                        Компилятор различает их по сигнатуре (имя + параметры). Когда ты вызываешь метод, он смотрит на переданные аргументы и выбирает подходящую версию.
+                    </p>
+                    <p>
+                        Это <strong>перегрузка</strong> (overloading). Не путать с <strong>переопределением</strong> (overriding) — там наследник заменяет метод родителя с той же сигнатурой.
+                    </p>
+                </div>
+                <pre class="code-block"><span class="comment">// Два метода copy с РАЗНЫМ набором параметров — это ОК (перегрузка)</span>
+<span class="keyword">fun</span> <span class="function">copy</span>(salary: <span class="type">Int</span>, age: <span class="type">Int</span>): <span class="type">Accountant</span> { ... }           <span class="comment">// 2 параметра</span>
+<span class="keyword">fun</span> <span class="function">copy</span>(id: <span class="type">Int</span>, name: <span class="type">String</span>, age: <span class="type">Int</span>, salary: <span class="type">Int</span>): <span class="type">Accountant</span> { ... }  <span class="comment">// 4 параметра</span>
+<span class="comment">// имена одинаковые, но параметры разные → компилятор их различает</span></pre>
+            </div>
+
+            <div class="section">
+                <h2>💥 Где возникает конфликт</h2>
+                <div class="warn-card">
+                    <h3>Одинаковое имя + одинаковые параметры = ошибка</h3>
+                    Data class генерирует <span class="inline-code">copy</span> со <strong>всеми полями конструктора</strong> (id, name, age, salary). Если ты вручную напишешь <span class="inline-code">copy</span> с <strong>точно таким же</strong> набором параметров — получишь ошибку «метод уже существует». Два метода с одинаковой сигнатурой в одном классе недопустимы.
+                </div>
+                <div class="idea-box">
+                    И пометить свой ручной <span class="inline-code">copy</span> словом <span class="inline-code">override</span> тоже не выйдет — сгенерированный data class'ом copy не помечен <span class="inline-code">open</span>, его нельзя переопределить. Тупик: совпал с генерируемым по сигнатуре — конфликт неизбежен.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>✅ Правило для copy в родителе</h2>
+                <div class="rule-card">
+                    <h3>Набор параметров родительского copy должен отличаться от дочернего</h3>
+                    Если хочешь объявить <span class="inline-code">copy</span> в родителе <span class="inline-code">Worker</span> (чтобы вызывать его через родительский тип в репозитории), сделай его сигнатуру <strong>отличной</strong> от той, что генерирует data class. Тогда конфликта с автогенерацией не будет.
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr><th>Метод</th><th>Параметры</th><th>Статус</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Сгенерированный data class</td><td class="mono">id, name, age, salary</td><td class="ok">есть автоматически</td></tr>
+                            <tr><td>Ручной с тем же набором</td><td class="mono">id, name, age, salary</td><td class="no">❌ конфликт</td></tr>
+                            <tr><td>Ручной с другим набором</td><td class="mono">id, name, age, salary, position</td><td class="ok">✅ перегрузка, ОК</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <pre class="code-block"><span class="comment">// В родителе Worker — copy с ДОПОЛНИТЕЛЬНЫМ параметром position (5 штук)</span>
+<span class="keyword">abstract fun</span> <span class="function">copy</span>(
+    id: <span class="type">Int</span> = <span class="keyword">this</span>.id,
+    name: <span class="type">String</span> = <span class="keyword">this</span>.name,
+    age: <span class="type">Int</span> = <span class="keyword">this</span>.age,
+    salary: <span class="type">Int</span> = <span class="keyword">this</span>.salary,
+    position: <span class="type">Position</span> = <span class="keyword">this</span>.position     <span class="comment">// ← лишний параметр отличает сигнатуру</span>
+): <span class="type">Worker</span>
+
+<span class="comment">// В наследнике переопределяем — и внутри вызываем СГЕНЕРИРОВАННЫЙ copy</span>
+<span class="keyword">override fun</span> <span class="function">copy</span>(id: <span class="type">Int</span>, name: <span class="type">String</span>, age: <span class="type">Int</span>, salary: <span class="type">Int</span>, position: <span class="type">Position</span>): <span class="type">Accountant</span> {
+    <span class="keyword">return</span> <span class="function">copy</span>(id = id, name = name, age = age, salary = salary)   <span class="comment">// это уже copy от data class!</span>
+}</pre>
+                <div class="idea-box">
+                    Тонкий момент: внутри переопределённого (5-параметрового) copy мы вызываем <span class="inline-code">copy(id, name, age, salary)</span> — и это уже <strong>сгенерированный data class'ом</strong> 4-параметровый copy. Компилятор различает их по числу аргументов. Одно имя — две разные функции.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🆚 Перегрузка vs Переопределение</h2>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr><th></th><th>Перегрузка (overload)</th><th>Переопределение (override)</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>Имя метода</td><td>одинаковое</td><td>одинаковое</td></tr>
+                            <tr><td>Параметры</td><td><strong>разные</strong></td><td>одинаковые</td></tr>
+                            <tr><td>Где</td><td>в одном классе (или рядом)</td><td>наследник меняет метод родителя</td></tr>
+                            <tr><td>Ключевое слово</td><td>не нужно</td><td><span class="inline-code">override</span> (+ <span class="inline-code">open</span> у родителя)</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>📊 Что важно из урока</h2>
+                <div class="key-points">
+                    <ul>
+                        <li>Перегрузка — несколько методов с одним именем, но разными параметрами</li>
+                        <li>Компилятор различает их по сигнатуре (имя + набор параметров)</li>
+                        <li>Data class генерирует copy со всеми полями конструктора</li>
+                        <li>Ручной copy с тем же набором параметров → конфликт (нельзя override сгенерированного)</li>
+                        <li>Чтобы объявить copy в родителе — дай ему <strong>другой</strong> набор параметров</li>
+                        <li>Внутри переопределённого copy можно вызвать сгенерированный (разные сигнатуры)</li>
+                        <li>Перегрузка ≠ переопределение: у первой параметры разные, у второго — одинаковые</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🎤 Вопрос с собеседования</h2>
+                <div class="interview-card">
+                    <h3>«Чем перегрузка отличается от переопределения?»</h3>
+                    <p>
+                        <span class="ic-inline">Overloading</span> (перегрузка) — несколько методов с <strong>одинаковым именем</strong>, но <strong>разными параметрами</strong>, в пределах одного класса. Выбор нужного происходит на этапе компиляции по типам аргументов.
+                    </p>
+                    <p>
+                        <span class="ic-inline">Overriding</span> (переопределение) — наследник заменяет метод родителя с <strong>той же сигнатурой</strong>. Требует <span class="ic-inline">open</span> у родителя и <span class="ic-inline">override</span> у наследника. Выбор — на этапе выполнения (полиморфизм).
+                    </p>
+                    <p>
+                        <strong>Связь с data class:</strong> сгенерированный <span class="ic-inline">copy</span> нельзя переопределить (он не <span class="ic-inline">open</span>), поэтому «сосуществование» родительского и дочернего copy возможно только через перегрузку — с разными наборами параметров.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="footer">
+            <h2 style="color: #3b4252;">🏁 Итог</h2>
+            <div class="footer-note">
+                <h3>Одно имя — разные функции</h3>
+                Этот короткий урок закрывает вопрос, который мог возникнуть ещё в 4.7: почему <span class="inline-code">copy</span> в родителе и <span class="inline-code">copy</span> в data class уживаются. Ответ — перегрузка: компилятор смотрит не только на имя, но и на набор параметров, и считает методы с разными сигнатурами разными.
+                <br><br>
+                Практический вывод: если понадобится объявить <span class="inline-code">copy</span> (или любой метод, который генерирует data class) в родителе — следи, чтобы его набор параметров <strong>отличался</strong> от того, что даёт автогенерация. Иначе — конфликт, который не разрешить через <span class="inline-code">override</span>.
+            </div>
+            <p style="margin-top: 20px; color: #88909e;">Kotlin 4.11 | Дополнение по copy (перегрузка) | 2026</p>
+        </div>
+    </div>
+</body>
+</html>

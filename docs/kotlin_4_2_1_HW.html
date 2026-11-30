@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kotlin 4.2 HW — Класс Config (геттеры и сеттеры)</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #6d28d9 0%, #0e7490 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 920px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #6d28d9 0%, #0e7490 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+        .header h1 { font-size: 2.0em; margin-bottom: 10px; text-shadow: 2px 2px 4px rgba(0,0,0,0.2); }
+        .header p { font-size: 1.15em; opacity: 0.95; }
+
+        .content { padding: 40px 30px; }
+        .section { margin-bottom: 35px; }
+
+        .section h2 {
+            color: #6d28d9;
+            font-size: 1.55em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #0e7490;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section h3 { color: #0e7490; font-size: 1.15em; margin: 18px 0 10px; }
+
+        .idea-box {
+            background: #f5f3ff;
+            border-left: 4px solid #6d28d9;
+            padding: 18px;
+            margin: 15px 0;
+            border-radius: 4px;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .code-block {
+            background: #2b2b2b;
+            color: #a9b7c6;
+            padding: 22px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
+            font-size: 0.88em;
+            line-height: 1.6;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3);
+            white-space: pre;
+            tab-size: 4;
+        }
+        .code-block .keyword { color: #cc7832; font-weight: bold; }
+        .code-block .string { color: #6a8759; }
+        .code-block .comment { color: #808080; font-style: italic; }
+        .code-block .function { color: #ffc66d; }
+        .code-block .type { color: #a9b7c6; }
+        .code-block .num { color: #6897bb; }
+        .code-block .field { color: #9876aa; font-weight: bold; }
+        .code-block .enum { color: #9876aa; }
+
+        .inline-code {
+            background: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #d63384;
+            font-size: 0.9em;
+        }
+
+        .output-block {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 16px;
+            border-radius: 8px;
+            font-family: 'JetBrains Mono', 'Consolas', monospace;
+            font-size: 0.82em;
+            line-height: 1.7;
+            margin: 12px 0;
+            white-space: pre;
+            overflow-x: auto;
+        }
+        .output-block .err { color: #f48771; }
+        .output-block .mark { color: #569cd6; font-weight: bold; }
+        .output-block .ok { color: #6a9955; }
+
+        .table-wrapper { overflow-x: auto; margin: 20px 0; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        table th {
+            background: #6d28d9;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        table td { padding: 12px; border-bottom: 1px solid #eee; vertical-align: top; }
+        table tr:hover { background: #f8f9fa; }
+
+        .key-points {
+            background: #f5f3ff;
+            border-left: 4px solid #6d28d9;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .key-points h3 { color: #6d28d9; margin-bottom: 12px; margin-top: 0; }
+        .key-points ul { list-style: none; padding-left: 0; }
+        .key-points li {
+            padding: 8px 0;
+            padding-left: 28px;
+            position: relative;
+            color: #333;
+            line-height: 1.5;
+        }
+        .key-points li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #6d28d9;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .insight-card {
+            background: linear-gradient(135deg, #2e1065 0%, #083344 100%);
+            color: #e2e8f0;
+            border-radius: 8px;
+            padding: 22px;
+            margin: 15px 0;
+        }
+        .insight-card h3 { color: #c4b5fd; margin: 0 0 12px; font-size: 1.15em; }
+        .insight-card p { line-height: 1.7; margin-bottom: 10px; }
+        .insight-card .ic-inline {
+            background: rgba(255,255,255,0.12);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #fcd34d;
+        }
+
+        .behavior-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin: 15px 0;
+        }
+        @media (max-width: 600px) { .behavior-grid { grid-template-columns: 1fr; } }
+        .beh-reset { background: #fef2f2; border: 2px solid #f87171; border-radius: 8px; padding: 16px; }
+        .beh-reset h4 { color: #dc2626; margin-bottom: 8px; }
+        .beh-keep { background: #eff6ff; border: 2px solid #60a5fa; border-radius: 8px; padding: 16px; }
+        .beh-keep h4 { color: #2563eb; margin-bottom: 8px; }
+
+        .test-card {
+            background: #ecfeff;
+            border: 2px solid #0e7490;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .test-card h3 { color: #0e7490; margin: 0 0 10px; }
+
+        .footer {
+            background: #f8f9fa;
+            padding: 30px;
+            text-align: center;
+            color: #666;
+            border-top: 1px solid #eee;
+        }
+        .footer-note {
+            background: #f5f3ff;
+            border: 2px solid #6d28d9;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            color: #6d28d9;
+            line-height: 1.7;
+            text-align: left;
+        }
+        .footer-note h3 { margin-bottom: 10px; text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>⚙️ ДЗ: класс Config</h1>
+            <p>Kotlin 4.2 — три вида защиты через сеттеры + вычисляемые свойства</p>
+        </div>
+
+        <div class="content">
+
+            <div class="section">
+                <h2>📝 Условие (кратко)</h2>
+                <div class="idea-box">
+                    Класс <span class="inline-code">Config</span> — конфигурация приложения. Настройки меняются только при соблюдении условий (через сеттеры), плюс есть вычисляемые свойства (через геттеры):
+                    <br><br>
+                    • <span class="inline-code">timeout</span> (1–300, дефолт 30) — вне диапазона → сброс на 30<br>
+                    • <span class="inline-code">maxRetries</span> (≥0, дефолт 3) — отрицательное → сброс на 3<br>
+                    • <span class="inline-code">loggingLevel</span> (дефолт INFO) — TRACE/FATAL запрещены → оставить прежнее<br>
+                    • <span class="inline-code">isDebugMode</span> / <span class="inline-code">isProductionMode</span> — вычисляемые (зависят от loggingLevel)
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>✅ Решение</h2>
+                <pre class="code-block"><span class="keyword">package</span> less_4_2_HW
+
+<span class="keyword">class</span> <span class="type">Config</span> {
+
+    <span class="comment">// СЕТТЕР с проверкой диапазона: плохое значение → сброс на дефолт 30</span>
+    <span class="keyword">var</span> timeout: <span class="type">Int</span> = <span class="num">30</span>
+        <span class="keyword">set</span>(value) {
+            <span class="keyword">if</span> (value < <span class="num">1</span> || value > <span class="num">300</span>) {
+                <span class="function">println</span>(<span class="string">"Ошибка: Время ожидания должно быть в диапазоне от 1 до 300 секунд. Установлено значение по умолчанию."</span>)
+                <span class="field">field</span> = <span class="num">30</span>                    <span class="comment">// ← сброс на default (так требует условие)</span>
+            } <span class="keyword">else</span>
+                <span class="field">field</span> = value                 <span class="comment">// ← валидное → записываем</span>
+        }
+
+    <span class="comment">// СЕТТЕР: отрицательное → сброс на дефолт 3</span>
+    <span class="keyword">var</span> maxRetries: <span class="type">Int</span> = <span class="num">3</span>
+        <span class="keyword">set</span>(value) {
+            <span class="keyword">if</span> (value < <span class="num">0</span>) {
+                <span class="function">println</span>(<span class="string">"Ошибка: Максимальное количество повторных попыток не может быть отрицательным. Установлено значение по умолчанию."</span>)
+                <span class="field">field</span> = <span class="num">3</span>
+            } <span class="keyword">else</span>
+                <span class="field">field</span> = value
+        }
+
+    <span class="comment">// СЕТТЕР: TRACE/FATAL запрещены → НЕ трогаем field, остаётся прежнее значение</span>
+    <span class="keyword">var</span> loggingLevel = <span class="enum">LogLevel</span>.INFO
+        <span class="keyword">set</span>(value) {
+            <span class="keyword">if</span> (value == <span class="enum">LogLevel</span>.TRACE || value == <span class="enum">LogLevel</span>.FATAL) {
+                <span class="function">println</span>(<span class="string">"Ошибка: Уровень </span>$value<span class="string"> недоступен."</span>)
+                <span class="comment">// field НЕ меняем → старое значение сохраняется</span>
+            } <span class="keyword">else</span> <span class="field">field</span> = value
+        }
+
+    <span class="comment">// ВЫЧИСЛЯЕМОЕ: нет хранения, get() считает заново при каждом обращении</span>
+    <span class="keyword">val</span> isDebugMode: <span class="type">Boolean</span>
+        <span class="keyword">get</span>() = loggingLevel == <span class="enum">LogLevel</span>.DEBUG   <span class="comment">// сравнение само даёт Boolean, if не нужен</span>
+
+    <span class="keyword">val</span> isProductionMode: <span class="type">Boolean</span>
+        <span class="keyword">get</span>() = loggingLevel == <span class="enum">LogLevel</span>.ERROR
+
+    <span class="keyword">fun</span> <span class="function">printConfig</span>() {
+        <span class="function">println</span>(<span class="string">"Время ожидания: </span>$timeout<span class="string"> секунд"</span>)
+        <span class="function">println</span>(<span class="string">"Максимальное количество повторных попыток: </span>$maxRetries<span class="string">"</span>)
+        <span class="function">println</span>(<span class="string">"Уровень логирования: </span>$loggingLevel<span class="string">"</span>)
+        <span class="function">println</span>(<span class="string">"Режим отладки: </span>$isDebugMode<span class="string">"</span>)
+        <span class="function">println</span>(<span class="string">"Режим продакшн: </span>$isProductionMode<span class="string">"</span>)
+    }
+}
+
+<span class="comment">// enum — ОТДЕЛЬНЫЙ тип, поэтому вне класса Config</span>
+<span class="keyword">enum class</span> <span class="enum">LogLevel</span> {
+    TRACE, DEBUG, INFO, WARN, ERROR, FATAL
+}</pre>
+            </div>
+
+            <!-- ГЛАВНЫЙ ИНСАЙТ -->
+            <div class="section">
+                <h2>💎 Главный инсайт задачи</h2>
+                <div class="insight-card">
+                    <h3>Три сеттера — но при ошибке ведут себя ПО-РАЗНОМУ</h3>
+                    <p>
+                        Это самое тонкое в задаче. Все три свойства проверяют ввод, но реакция на «плохое» значение разная — и определяется <strong>точной формулировкой условия</strong>:
+                    </p>
+                </div>
+                <div class="behavior-grid">
+                    <div class="beh-reset">
+                        <h4>🔴 Сброс на дефолт</h4>
+                        <p style="color:#333; line-height:1.5;"><span class="inline-code">timeout</span>, <span class="inline-code">maxRetries</span><br><br>Условие: «установить значение по умолчанию». Пишем <span class="inline-code">field = 30</span> / <span class="inline-code">field = 3</span>.</p>
+                    </div>
+                    <div class="beh-keep">
+                        <h4>🔵 Оставить прежнее</h4>
+                        <p style="color:#333; line-height:1.5;"><span class="inline-code">loggingLevel</span><br><br>Условие: «оставить предыдущее значение». <strong>Не трогаем field вообще</strong> — старое сохранится само.</p>
+                    </div>
+                </div>
+                <div class="idea-box">
+                    ⚠️ <strong>Тут была ошибка по пути:</strong> сначала в loggingLevel стояло <span class="inline-code">field = LogLevel.INFO</span> при отказе. Но это сбрасывало бы на INFO, а не сохраняло прежнее (если было WARN — стало бы INFO). Решение: убрать присваивание совсем. Урок: <strong>читай ТЗ дословно</strong> — «сброс на дефолт» и «оставить прежнее» это разные требования.
+                </div>
+            </div>
+
+            <!-- Вычисляемые -->
+            <div class="section">
+                <h2>🧮 Вычисляемые свойства (из темы 4.2)</h2>
+                <div class="idea-box">
+                    <span class="inline-code">isDebugMode</span> и <span class="inline-code">isProductionMode</span> зависят от <span class="inline-code">loggingLevel</span> → их нельзя «положить один раз», нужно вычислять при каждом обращении. Поэтому <span class="inline-code">val</span> + переопределённый <span class="inline-code">get()</span>, без backing field.
+                </div>
+                <div class="idea-box">
+                    💡 <strong>Стиль:</strong> сравнение <span class="inline-code">loggingLevel == LogLevel.DEBUG</span> само возвращает <span class="inline-code">Boolean</span>. Поэтому <span class="inline-code">if (...) true else false</span> — лишний. Достаточно вернуть само сравнение: <span class="inline-code">get() = loggingLevel == LogLevel.DEBUG</span>.
+                </div>
+            </div>
+
+            <!-- Как тестировал -->
+            <div class="section">
+                <h2>🧪 Как проверял (важный навык)</h2>
+                <div class="test-card">
+                    <h3>Тест = создать объект, дёргать методы, читать вывод</h3>
+                    Автотесты скрыты, но проверять код можно самому через <span class="inline-code">main()</span>: пройти по каждому требованию ТЗ и спровоцировать и нормальное, и ошибочное поведение.
+                </div>
+                <pre class="code-block"><span class="keyword">fun</span> <span class="function">main</span>() {
+    <span class="keyword">val</span> config = <span class="type">Config</span>()
+
+    <span class="comment">// Блок 1: валидные значения (тишина)</span>
+    config.timeout = <span class="num">60</span>
+    config.maxRetries = <span class="num">5</span>
+    config.<span class="function">printConfig</span>()
+
+    <span class="comment">// Блок 2: плохие значения (сообщения + сброс)</span>
+    config.timeout = <span class="num">500</span>
+    config.timeout = <span class="num">0</span>
+    config.maxRetries = -<span class="num">1</span>
+    config.<span class="function">printConfig</span>()
+
+    <span class="comment">// Блок 3: запрет FATAL → остаётся WARN, не INFO!</span>
+    config.loggingLevel = <span class="enum">LogLevel</span>.WARN
+    config.loggingLevel = <span class="enum">LogLevel</span>.FATAL
+    config.<span class="function">printConfig</span>()
+
+    <span class="comment">// Блок 4: вычисляемые свойства (метки размечают консоль)</span>
+    config.loggingLevel = <span class="enum">LogLevel</span>.DEBUG
+    <span class="function">println</span>(<span class="string">"=== после DEBUG ==="</span>)
+    config.<span class="function">printConfig</span>()              <span class="comment">// isDebugMode = true</span>
+
+    config.loggingLevel = <span class="enum">LogLevel</span>.ERROR
+    <span class="function">println</span>(<span class="string">"=== после ERROR ==="</span>)
+    config.<span class="function">printConfig</span>()              <span class="comment">// isProductionMode = true</span>
+}</pre>
+                <div class="idea-box">
+                    🔑 <strong>Консоль печатает сверху вниз.</strong> Когда несколько <span class="inline-code">printConfig()</span> идут подряд, легко смотреть только на «хвост» и думать, что код врёт. Метки <span class="inline-code">println("=== ... ===")</span> размечают, какой блок где. <span class="inline-code">printConfig()</span> — это снимок состояния <strong>в момент вызова</strong>; хочешь увидеть промежуточное состояние — печатай сразу после изменения.
+                </div>
+            </div>
+
+            <!-- Что закрепил -->
+            <div class="section">
+                <h2>📊 Что закрепил</h2>
+                <div class="key-points">
+                    <ul>
+                        <li>Сеттер с валидацией: проверяем <span class="inline-code">value</span>, решаем — записать в <span class="inline-code">field</span> или нет</li>
+                        <li>Реакция на ошибку зависит от ТЗ: <strong>сброс на дефолт</strong> vs <strong>сохранить прежнее</strong></li>
+                        <li>«Оставить прежнее» = просто не трогать <span class="inline-code">field</span></li>
+                        <li>Вычисляемое свойство: <span class="inline-code">val x get() = ...</span>, пересчёт при каждом чтении</li>
+                        <li>Сравнение возвращает Boolean — <span class="inline-code">if true else false</span> лишний</li>
+                        <li>Сам писать <span class="inline-code">main()</span> для проверки — провоцировать и норму, и ошибки</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="footer">
+            <h2 style="color: #6d28d9;">🏁 Итог</h2>
+            <div class="footer-note">
+                <h3>Два навыка за одну задачу</h3>
+                <strong>Первый — код:</strong> три сеттера с разной реакцией на ошибку. Самое ценное — поймать, что «сброс на дефолт» и «оставить прежнее» это разные требования, и не перепутать их.
+                <br><br>
+                <strong>Второй — тестирование:</strong> ты научился сам проверять код через <span class="inline-code">main()</span>, а не надеяться на скрытые автотесты. Это переход от «написал и жду вердикта» к «написал и сам убедился». Именно так работают инженеры — пишут проверку до отправки.
+            </div>
+            <p style="margin-top: 20px; color: #999;">Kotlin 4.2 HW | Класс Config | Файл: less_4_2_HW | 2026</p>
+        </div>
+    </div>
+</body>
+</html>

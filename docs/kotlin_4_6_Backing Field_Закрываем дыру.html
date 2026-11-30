@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kotlin 4.6 — Backing Field</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #e8eaed;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 920px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4c566a 0%, #5e81ac 100%);
+            color: #eceff4;
+            padding: 38px 30px;
+            text-align: center;
+        }
+        .header h1 { font-size: 2.0em; margin-bottom: 10px; }
+        .header p { font-size: 1.1em; opacity: 0.85; }
+        .header .badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.18);
+            border: 1px solid rgba(255,255,255,0.4);
+            padding: 6px 16px;
+            border-radius: 20px;
+            margin-top: 14px;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .content { padding: 40px 30px; }
+        .section { margin-bottom: 35px; }
+
+        .section h2 {
+            color: #3b4252;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #88c0d0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section h3 { color: #5e81ac; font-size: 1.12em; margin: 18px 0 10px; }
+
+        .idea-box {
+            background: #eceff4;
+            border-left: 4px solid #5e81ac;
+            padding: 18px;
+            margin: 15px 0;
+            border-radius: 4px;
+            color: #2e3440;
+            line-height: 1.6;
+        }
+
+        .code-block {
+            background: #2b2b2b;
+            color: #a9b7c6;
+            padding: 22px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
+            font-size: 0.88em;
+            line-height: 1.6;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3);
+            white-space: pre;
+            tab-size: 4;
+        }
+        .code-block .keyword { color: #cc7832; font-weight: bold; }
+        .code-block .string { color: #6a8759; }
+        .code-block .comment { color: #808080; font-style: italic; }
+        .code-block .function { color: #ffc66d; }
+        .code-block .type { color: #a9b7c6; }
+        .code-block .num { color: #6897bb; }
+        .code-block .field { color: #9876aa; font-weight: bold; }
+
+        .inline-code {
+            background: #e5e9f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #bf616a;
+            font-size: 0.9em;
+        }
+
+        .problem-card {
+            background: #f7eef0;
+            border: 1px solid #bf616a;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .problem-card h3 { color: #bf616a; margin: 0 0 8px; }
+
+        .solution-card {
+            background: #edf3ed;
+            border: 1px solid #a3be8c;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .solution-card h3 { color: #5a7a4f; margin: 0 0 8px; }
+
+        .compare-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin: 15px 0;
+        }
+        @media (max-width: 600px) { .compare-grid { grid-template-columns: 1fr; } }
+        .bad-box { background: #f7eef0; border: 1px solid #bf616a; border-radius: 8px; padding: 15px; }
+        .bad-box .label { color: #bf616a; font-weight: bold; margin-bottom: 8px; }
+        .good-box { background: #edf3ed; border: 1px solid #a3be8c; border-radius: 8px; padding: 15px; }
+        .good-box .label { color: #5a7a4f; font-weight: bold; margin-bottom: 8px; }
+
+        .table-wrapper { overflow-x: auto; margin: 20px 0; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+        }
+        table th {
+            background: #4c566a;
+            color: #eceff4;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        table td { padding: 12px; border-bottom: 1px solid #e5e9f0; vertical-align: top; }
+        table tr:hover { background: #f5f7fa; }
+
+        .key-points {
+            background: #eceff4;
+            border-left: 4px solid #5e81ac;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .key-points h3 { color: #3b4252; margin-bottom: 12px; margin-top: 0; }
+        .key-points ul { list-style: none; padding-left: 0; }
+        .key-points li {
+            padding: 8px 0;
+            padding-left: 28px;
+            position: relative;
+            color: #2e3440;
+            line-height: 1.5;
+        }
+        .key-points li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #5e81ac;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .deep-card {
+            background: #313845;
+            color: #d8dee9;
+            border-radius: 8px;
+            padding: 22px;
+            margin: 15px 0;
+        }
+        .deep-card h3 { color: #88c0d0; margin: 0 0 12px; font-size: 1.12em; }
+        .deep-card p { line-height: 1.7; margin-bottom: 10px; }
+        .deep-card .dc-inline {
+            background: rgba(255,255,255,0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #ebcb8b;
+        }
+
+        .hierarchy {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            align-items: center;
+            margin: 18px 0;
+        }
+        .h-level {
+            background: #eceff4;
+            border: 1px solid #88c0d0;
+            border-radius: 8px;
+            padding: 12px 20px;
+            text-align: center;
+            min-width: 260px;
+        }
+        .h-level .ht { font-family: 'Consolas', monospace; font-weight: bold; color: #5e81ac; }
+        .h-level .hd { font-size: 0.85em; color: #555; margin-top: 3px; }
+        .h-arrow { color: #88c0d0; font-size: 1.4em; line-height: 1.2; }
+
+        .footer {
+            background: #eceff4;
+            padding: 30px;
+            text-align: center;
+            color: #4c566a;
+            border-top: 1px solid #d8dee9;
+        }
+        .footer-note {
+            background: white;
+            border: 1px solid #5e81ac;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            color: #3b4252;
+            line-height: 1.7;
+            text-align: left;
+        }
+        .footer-note h3 { margin-bottom: 10px; text-align: center; color: #5e81ac; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🛡️ Backing Field</h1>
+            <p>Kotlin 4.6 — закрываем скрытую дыру в инкапсуляции</p>
+            <div class="badge">⚠️ Сложная тема, очень частая на практике</div>
+        </div>
+
+        <div class="content">
+
+            <!-- Проблема -->
+            <div class="section">
+                <h2>🕳️ Скрытая дыра: val коллекцию всё равно можно менять</h2>
+                <div class="idea-box">
+                    Казалось бы, всё защищено: файлы <span class="inline-code">private</span>, коллекция объявлена как <span class="inline-code">val</span> (неизменяемая ссылка). Но это обманчиво.
+                </div>
+                <div class="problem-card">
+                    <h3>val защищает ссылку, но не содержимое</h3>
+                    <span class="inline-code">val</span> у коллекции означает: нельзя <strong>переприсвоить</strong> переменную (положить другую коллекцию). Но <strong>менять содержимое</strong> уже существующей коллекции (<span class="inline-code">add</span>, <span class="inline-code">remove</span>) — можно!
+                    <br><br>
+                    А раз наружу отдаётся <strong>тот же самый экземпляр</strong> <span class="inline-code">MutableList</span>, любой снаружи может его испортить.
+                </div>
+                <pre class="code-block"><span class="comment">// снаружи, в corporation:</span>
+<span class="keyword">val</span> workers = <span class="type">WorkersRepository</span>.workers
+workers.<span class="function">add</span>(<span class="type">Consultant</span>(<span class="num">0</span>, <span class="string">" "</span>, <span class="num">0</span>, <span class="num">0</span>))   <span class="comment">// ← мусорный объект попал в репозиторий!</span></pre>
+                <div class="idea-box">
+                    Этот «левый» консультант реально добавится в данные репозитория и при выходе сохранится в файл. Инкапсуляция пробита: снаружи несанкционированно меняем внутренние данные. Причина — <strong>отдаём тот же объект, а не копию.</strong>
+                </div>
+            </div>
+
+            <!-- Первый шаг — копия -->
+            <div class="section">
+                <h2>🩹 Первый шаг: отдавать копию через get()</h2>
+                <div class="idea-box">
+                    Решение — при обращении снаружи возвращать <strong>копию</strong> коллекции, а не оригинал. Для этого переопределяем геттер и вызываем <span class="inline-code">toMutableList()</span> — он создаёт новую коллекцию-копию.
+                </div>
+                <pre class="code-block"><span class="keyword">val</span> workers
+    <span class="keyword">get</span>() = field.<span class="function">toMutableList</span>()   <span class="comment">// копия: внешние изменения не трогают оригинал</span></pre>
+                <div class="problem-card">
+                    <h3>Но появляется новая проблема</h3>
+                    Переопределённый геттер вызывается <strong>и снаружи, и внутри</strong>. Значит, когда репозиторий внутри себя делает <span class="inline-code">workers.add(...)</span>, он добавляет элемент <strong>в копию</strong>, а оригинал не меняется. Регистрация нового сотрудника перестаёт работать — он будто не добавляется.
+                </div>
+                <div class="idea-box">
+                    Нужно развести: <strong>внутри</strong> работать с настоящей коллекцией, <strong>наружу</strong> отдавать копию. Для этого и придуман <strong>backing field</strong>.
+                </div>
+            </div>
+
+            <!-- Backing field -->
+            <div class="section">
+                <h2>🎯 Решение: Backing Field (внутреннее поле)</h2>
+                <div class="solution-card">
+                    <h3>Два поля вместо одного</h3>
+                    Заводим <strong>приватное</strong> поле с настоящей изменяемой коллекцией (имя с подчёркиванием <span class="inline-code">_workers</span>) — с ним работаем внутри. И <strong>публичное</strong> <span class="inline-code">workers</span> с переопределённым геттером, который отдаёт копию наружу.
+                </div>
+                <pre class="code-block"><span class="keyword">object</span> <span class="type">WorkersRepository</span> {
+
+    <span class="keyword">private</span> <span class="keyword">val</span> fileEmployees = <span class="type">File</span>(<span class="string">"employee_cards.txt"</span>)
+
+    <span class="comment">// backing field — приватное, изменяемое, работаем с ним ВНУТРИ</span>
+    <span class="keyword">private</span> <span class="keyword">val</span> <span class="field">_workers</span> = <span class="function">loadAllEmployees</span>()
+
+    <span class="comment">// публичное — наружу отдаём КОПИЮ, неизменяемую</span>
+    <span class="keyword">val</span> workers
+        <span class="keyword">get</span>() = <span class="field">_workers</span>.<span class="function">toList</span>()
+
+    <span class="keyword">fun</span> <span class="function">registerNewEmployee</span>(worker: <span class="type">Worker</span>) {
+        <span class="field">_workers</span>.<span class="function">add</span>(worker)        <span class="comment">// внутри — с настоящей коллекцией</span>
+    }
+
+    <span class="keyword">fun</span> <span class="function">fireEmployee</span>(id: <span class="type">Int</span>) {
+        <span class="keyword">for</span> (worker <span class="keyword">in</span> <span class="field">_workers</span>) {
+            <span class="keyword">if</span> (worker.id == id) {
+                <span class="field">_workers</span>.<span class="function">remove</span>(worker)
+                <span class="keyword">break</span>
+            }
+        }
+    }
+    <span class="comment">// ... все внутренние обращения — к _workers</span>
+}</pre>
+                <div class="idea-box">
+                    🔑 <strong>Подчёркивание <span class="inline-code">_</span></strong> в имени — не требование языка, а соглашение. Так любой, кто читает код, сразу понимает: <span class="inline-code">_workers</span> — это внутреннее поле, а наружу работают с <span class="inline-code">workers</span> без подчёркивания.
+                </div>
+            </div>
+
+            <!-- toList vs toMutableList -->
+            <div class="section">
+                <h2>📋 toList vs toMutableList — что отдавать наружу</h2>
+                <div class="compare-grid">
+                    <div class="bad-box">
+                        <div class="label">toMutableList() — копия изменяемая</div>
+                        <div style="color:#333; font-size:0.92em;">Снаружи нельзя испортить оригинал, НО разработчик подумает, что в копию можно добавлять, и удивится, что в репозитории ничего не меняется.</div>
+                    </div>
+                    <div class="good-box">
+                        <div class="label">toList() — копия неизменяемая ✅</div>
+                        <div style="color:#333; font-size:0.92em;">Наружу честно говорим: «это только для чтения». Добавить нельзя в принципе. Самый правильный способ отдавать данные.</div>
+                    </div>
+                </div>
+                <div class="idea-box">
+                    Отдавать наружу изменяемую коллекцию — плохая идея: непонятно, зачем её менять, и легко поймать баг. Поэтому наружу отдают <strong>неизменяемую копию</strong> через <span class="inline-code">toList()</span>. Это сигнал «бери и читай, менять нельзя».
+                </div>
+            </div>
+
+            <!-- get() vs присваивание -->
+            <div class="section">
+                <h2>⚠️ Почему именно get(), а не присваивание</h2>
+                <div class="idea-box">
+                    Частый вопрос: можно ли вместо геттера просто присвоить копию один раз?
+                </div>
+                <div class="compare-grid">
+                    <div class="bad-box">
+                        <div class="label">❌ Присваивание — НЕ работает</div>
+                        <div class="inline-code">val workers = _workers.toList()</div>
+                    </div>
+                    <div class="good-box">
+                        <div class="label">✅ Геттер — работает</div>
+                        <div class="inline-code">val workers<br>&nbsp;&nbsp;get() = _workers.toList()</div>
+                    </div>
+                </div>
+                <div class="deep-card">
+                    <h3>В чём разница</h3>
+                    <p>
+                        <strong>Присваивание</strong> <span class="dc-inline">val workers = _workers.toList()</span> выполнится <strong>один раз</strong> при создании объекта. Получится копия с 4 сотрудниками, и она <strong>застынет</strong>. Добавишь нового в <span class="dc-inline">_workers</span> — <span class="dc-inline">workers</span> об этом не узнает, там навсегда останутся те же 4.
+                    </p>
+                    <p>
+                        <strong>Геттер</strong> <span class="dc-inline">get() = _workers.toList()</span> выполняется <strong>каждый раз</strong> при обращении к <span class="dc-inline">workers</span>. Каждый раз делается свежая копия актуального <span class="dc-inline">_workers</span> → всегда видны последние данные.
+                    </p>
+                    <p>
+                        Это ровно то различие «свойство застывает / геттер пересчитывает», что было в теме вычисляемых свойств (площадь прямоугольника в 4.2). Тот же принцип.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Иерархия -->
+            <div class="section">
+                <h2>🧬 Как связаны List и MutableList</h2>
+                <div class="hierarchy">
+                    <div class="h-level">
+                        <div class="ht">List</div>
+                        <div class="hd">интерфейс, неизменяемые коллекции (только чтение)</div>
+                    </div>
+                    <div class="h-arrow">↑ наследует</div>
+                    <div class="h-level">
+                        <div class="ht">MutableList</div>
+                        <div class="hd">интерфейс, + методы изменения (add, remove)</div>
+                    </div>
+                    <div class="h-arrow">↑ реализует</div>
+                    <div class="h-level">
+                        <div class="ht">ArrayList</div>
+                        <div class="hd">конкретная реализация (её создаёт mutableListOf)</div>
+                    </div>
+                </div>
+                <div class="idea-box">
+                    <span class="inline-code">List</span> наверху — в нём только методы чтения. <span class="inline-code">MutableList</span> наследует его и добавляет методы изменения. <span class="inline-code">mutableListOf()</span> создаёт <span class="inline-code">ArrayList</span>. Поэтому любую изменяемую коллекцию можно привести к неизменяемому виду через <span class="inline-code">toList()</span> — детальнее иерархию разберём в разделе «Профессиональный уровень».
+                </div>
+            </div>
+
+            <!-- ДЗ -->
+            <div class="section">
+                <h2>📦 ДЗ: backing field для ProductCardRepository</h2>
+                <pre class="code-block"><span class="keyword">object</span> <span class="type">ProductCardRepository</span> {
+
+    <span class="keyword">private</span> <span class="keyword">val</span> fileProductCard = <span class="type">File</span>(<span class="string">"product_cards.txt"</span>)
+    <span class="keyword">private</span> <span class="keyword">val</span> <span class="field">_productsCards</span> = <span class="function">loadAllCards</span>()      <span class="comment">// внутреннее изменяемое</span>
+    <span class="keyword">val</span> productsCards
+        <span class="keyword">get</span>() = <span class="field">_productsCards</span>.<span class="function">toList</span>()              <span class="comment">// наружу — неизменяемая копия</span>
+
+    <span class="keyword">fun</span> <span class="function">registerNewItem</span>(card: <span class="type">ProductCard</span>) {
+        <span class="field">_productsCards</span>.<span class="function">add</span>(card)
+    }
+
+    <span class="keyword">fun</span> <span class="function">removeProductCard</span>(name: <span class="type">String</span>) {
+        <span class="keyword">for</span> (card <span class="keyword">in</span> <span class="field">_productsCards</span>) {
+            <span class="keyword">if</span> (card.name == name) {
+                <span class="field">_productsCards</span>.<span class="function">remove</span>(card)
+                <span class="keyword">break</span>
+            }
+        }
+    }
+    <span class="comment">// saveChanges и loadAllCards тоже работают с _productsCards</span>
+}</pre>
+                <div class="idea-box">
+                    🧹 <strong>Мелочь для чистки:</strong> в <span class="inline-code">saveChanges</span>, в ветке <span class="inline-code">is FoodCard</span>, осталась мёртвая строка <span class="inline-code">(productCard as FoodCard).caloric</span> — она ничего не делает, и приведение <span class="inline-code">as</span> не нужно (работает смарт-каст). Можно удалить эту строку, оставив только <span class="inline-code">content.append("${productCard.caloric}%")</span>.
+                </div>
+            </div>
+
+            <!-- Итог -->
+            <div class="section">
+                <h2>📊 Что важно из урока</h2>
+                <div class="key-points">
+                    <ul>
+                        <li><span class="inline-code">val</span> у коллекции защищает <strong>ссылку</strong>, но не <strong>содержимое</strong> (add/remove работают)</li>
+                        <li>Отдавать наружу тот же экземпляр коллекции = дыра в инкапсуляции</li>
+                        <li><strong>Backing field</strong>: приватное <span class="inline-code">_workers</span> (работаем внутри) + публичное <span class="inline-code">workers</span> с геттером-копией</li>
+                        <li>Подчёркивание <span class="inline-code">_</span> — соглашение «это внутреннее поле»</li>
+                        <li>Наружу отдаём <span class="inline-code">toList()</span> (неизменяемую копию), не <span class="inline-code">toMutableList()</span></li>
+                        <li>Только <span class="inline-code">get()</span>, не присваивание — иначе копия застынет на момент создания</li>
+                        <li>Иерархия: <span class="inline-code">List</span> ← <span class="inline-code">MutableList</span> ← <span class="inline-code">ArrayList</span></li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="footer">
+            <h2 style="color: #3b4252;">🏁 Итог</h2>
+            <div class="footer-note">
+                <h3>Настоящая инкапсуляция</h3>
+                Этот урок показывает, что инкапсуляция — не только <span class="inline-code">private</span> и <span class="inline-code">val</span>. Можно всё «защитить» формально и всё равно оставить дыру: отдать наружу живую ссылку на изменяемые данные.
+                <br><br>
+                <strong>Backing field</strong> — стандартный приём против этого: внутри работаем с настоящей коллекцией, наружу отдаём неизменяемую копию. Ты будешь встречать его постоянно — это один из самых практичных паттернов работы со свойствами.
+            </div>
+            <p style="margin-top: 20px; color: #88909e;">Kotlin 4.6 | Backing Field | 2026</p>
+        </div>
+    </div>
+</body>
+</html>

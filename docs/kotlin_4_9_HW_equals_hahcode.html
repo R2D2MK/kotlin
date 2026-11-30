@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kotlin 4.9 HW — User и Account</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #e8eaed;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 920px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #3b4252 0%, #5e81ac 100%);
+            color: #eceff4;
+            padding: 38px 30px;
+            text-align: center;
+        }
+        .header h1 { font-size: 2.0em; margin-bottom: 10px; }
+        .header p { font-size: 1.1em; opacity: 0.85; }
+
+        .content { padding: 40px 30px; }
+        .section { margin-bottom: 35px; }
+
+        .section h2 {
+            color: #3b4252;
+            font-size: 1.5em;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #88c0d0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .section h3 { color: #5e81ac; font-size: 1.12em; margin: 18px 0 10px; }
+
+        .idea-box {
+            background: #eceff4;
+            border-left: 4px solid #5e81ac;
+            padding: 18px;
+            margin: 15px 0;
+            border-radius: 4px;
+            color: #2e3440;
+            line-height: 1.6;
+        }
+
+        .code-block {
+            background: #2b2b2b;
+            color: #a9b7c6;
+            padding: 22px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'JetBrains Mono', 'Consolas', 'Courier New', monospace;
+            font-size: 0.87em;
+            line-height: 1.6;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3);
+            white-space: pre;
+            tab-size: 4;
+        }
+        .code-block .keyword { color: #cc7832; font-weight: bold; }
+        .code-block .string { color: #6a8759; }
+        .code-block .comment { color: #808080; font-style: italic; }
+        .code-block .function { color: #ffc66d; }
+        .code-block .type { color: #a9b7c6; }
+        .code-block .num { color: #6897bb; }
+
+        .inline-code {
+            background: #e5e9f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #bf616a;
+            font-size: 0.9em;
+        }
+
+        .warn-card {
+            background: #f7eef0;
+            border: 1px solid #bf616a;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .warn-card h3 { color: #bf616a; margin: 0 0 8px; }
+
+        .solution-card {
+            background: #edf3ed;
+            border: 1px solid #a3be8c;
+            border-radius: 8px;
+            padding: 18px;
+            margin: 15px 0;
+        }
+        .solution-card h3 { color: #5a7a4f; margin: 0 0 8px; }
+
+        .table-wrapper { overflow-x: auto; margin: 20px 0; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+        }
+        table th {
+            background: #4c566a;
+            color: #eceff4;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+        table td { padding: 12px; border-bottom: 1px solid #e5e9f0; vertical-align: top; }
+        table tr:hover { background: #f5f7fa; }
+        table .mono { font-family: 'Consolas', monospace; color: #bf616a; }
+
+        .key-points {
+            background: #eceff4;
+            border-left: 4px solid #5e81ac;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .key-points h3 { color: #3b4252; margin-bottom: 12px; margin-top: 0; }
+        .key-points ul { list-style: none; padding-left: 0; }
+        .key-points li {
+            padding: 8px 0;
+            padding-left: 28px;
+            position: relative;
+            color: #2e3440;
+            line-height: 1.5;
+        }
+        .key-points li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #5e81ac;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .deep-card {
+            background: #313845;
+            color: #d8dee9;
+            border-radius: 8px;
+            padding: 22px;
+            margin: 15px 0;
+        }
+        .deep-card h3 { color: #88c0d0; margin: 0 0 12px; font-size: 1.12em; }
+        .deep-card p { line-height: 1.7; margin-bottom: 10px; }
+        .deep-card .dc-inline {
+            background: rgba(255,255,255,0.1);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', monospace;
+            color: #ebcb8b;
+        }
+
+        .footer {
+            background: #eceff4;
+            padding: 30px;
+            text-align: center;
+            color: #4c566a;
+            border-top: 1px solid #d8dee9;
+        }
+        .footer-note {
+            background: white;
+            border: 1px solid #5e81ac;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            color: #3b4252;
+            line-height: 1.7;
+            text-align: left;
+        }
+        .footer-note h3 { margin-bottom: 10px; text-align: center; color: #5e81ac; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>👥 ДЗ: User и Account</h1>
+            <p>Kotlin 4.9 — equals и hashCode по нужным полям</p>
+        </div>
+
+        <div class="content">
+
+            <div class="section">
+                <h2>📋 Условие</h2>
+                <div class="idea-box">
+                    Переопределить <span class="inline-code">equals</span> и <span class="inline-code">hashCode</span> в двух классах:
+                    <br><br>
+                    • <strong>User</strong> (userId, name, email) — равны, если одинаковый <span class="inline-code">userId</span><br>
+                    • <strong>Account</strong> (accountId, userId, email) — равны, если совпадают <span class="inline-code">accountId</span> И <span class="inline-code">email</span>
+                    <br><br>
+                    Класс <span class="inline-code">Customer</span> дан как готовый образец (равенство по customerId + email + address).
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>✅ Решение</h2>
+                <div class="solution-card">
+                    <h3>Ключ — согласованность equals и hashCode</h3>
+                    В каждом классе оба метода работают по <strong>одному набору полей</strong>: User — по <span class="inline-code">userId</span>, Account — по <span class="inline-code">accountId</span> + <span class="inline-code">email</span>.
+                </div>
+                <pre class="code-block"><span class="keyword">class</span> <span class="type">User</span>(<span class="keyword">val</span> userId: <span class="type">Int</span>, <span class="keyword">val</span> name: <span class="type">String</span>, <span class="keyword">val</span> email: <span class="type">String</span>) {
+    <span class="keyword">override</span> <span class="keyword">fun</span> <span class="function">equals</span>(other: <span class="type">Any</span>?): <span class="type">Boolean</span> {
+        <span class="keyword">if</span> (<span class="keyword">this</span> === other) <span class="keyword">return</span> <span class="keyword">true</span>       <span class="comment">// та же ссылка — сразу true</span>
+        <span class="keyword">if</span> (other !<span class="keyword">is</span> <span class="type">User</span>) <span class="keyword">return</span> <span class="keyword">false</span>    <span class="comment">// не тот тип — false (безопасно)</span>
+        <span class="keyword">return</span> userId == other.userId          <span class="comment">// смарт-каст: сравниваем по userId</span>
+    }
+
+    <span class="keyword">override</span> <span class="keyword">fun</span> <span class="function">hashCode</span>(): <span class="type">Int</span> {
+        <span class="keyword">return</span> userId                          <span class="comment">// то же поле, что в equals</span>
+    }
+}
+
+<span class="keyword">class</span> <span class="type">Account</span>(<span class="keyword">val</span> accountId: <span class="type">String</span>, <span class="keyword">val</span> userId: <span class="type">Int</span>, <span class="keyword">val</span> email: <span class="type">String</span>) {
+    <span class="keyword">override</span> <span class="keyword">fun</span> <span class="function">equals</span>(other: <span class="type">Any</span>?): <span class="type">Boolean</span> {
+        <span class="keyword">if</span> (<span class="keyword">this</span> === other) <span class="keyword">return</span> <span class="keyword">true</span>
+        <span class="keyword">if</span> (other !<span class="keyword">is</span> <span class="type">Account</span>) <span class="keyword">return</span> <span class="keyword">false</span>
+        <span class="keyword">return</span> accountId == other.accountId && email == other.email
+    }
+
+    <span class="keyword">override</span> <span class="keyword">fun</span> <span class="function">hashCode</span>(): <span class="type">Int</span> {
+        <span class="keyword">var</span> result = accountId.<span class="function">hashCode</span>()      <span class="comment">// те же 2 поля, что в equals</span>
+        result = <span class="num">31</span> * result + email.<span class="function">hashCode</span>()
+        <span class="keyword">return</span> result
+    }
+}</pre>
+                <div class="idea-box">
+                    Обрати внимание: <span class="inline-code">userId</span> у Account есть в конструкторе, но <strong>не участвует</strong> ни в equals, ни в hashCode — по условию он не влияет на равенство. Учитываем только то, что делает объекты «одинаковыми» по смыслу задачи.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🐛 Ошибка 1: equals и hashCode по разным полям</h2>
+                <div class="warn-card">
+                    <h3>Первая версия — рассогласование</h3>
+                    В первой версии equals у User сравнивал только <span class="inline-code">userId</span>, а hashCode считал по <span class="inline-code">userId + name + email</span>. Это нарушает контракт: два юзера с одинаковым userId, но разными именами были бы «равны» по equals, но с разными хэшами.
+                </div>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr><th>Класс</th><th>equals по</th><th>hashCode должен по</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr><td>User</td><td class="mono">userId</td><td class="mono">userId</td></tr>
+                            <tr><td>Account</td><td class="mono">accountId, email</td><td class="mono">accountId, email</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="deep-card">
+                    <h3>Почему набор полей обязан совпадать</h3>
+                    <p>
+                        Hash-коллекции (Set, Map) сначала ищут элемент по <span class="dc-inline">hashCode</span>, и только при совпадении хэшей вызывают <span class="dc-inline">equals</span>.
+                    </p>
+                    <p>
+                        Если equals считает объекты равными, а hashCode даёт им разные числа — коллекция раскидает их по разным «корзинам», до equals дело не дойдёт, и два «равных» объекта попадут как разные. Дубликат просочится в Set.
+                    </p>
+                    <p>
+                        <strong>Контракт:</strong> равны по equals → обязаны иметь равный hashCode. Отсюда требование одного набора полей.
+                    </p>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>🐛 Ошибка 2: потеря проверки типа</h2>
+                <div class="warn-card">
+                    <h3>other as User без страховки → ClassCastException</h3>
+                    При чистке кода была убрана проверка типа, остался <span class="inline-code">other as User</span> — принудительное приведение. На чужом объекте (например, строке) это уронило бы программу: <span class="inline-code">"текст" as User</span> → исключение.
+                </div>
+                <div class="idea-box">
+                    <strong>Решение</strong> (как в образце Customer): <span class="inline-code">if (other !is User) return false</span>. Не тот тип — спокойно возвращаем <span class="inline-code">false</span>, без падения. После <span class="inline-code">!is</span> срабатывает <strong>смарт-каст</strong>, и <span class="inline-code">as</span> не нужен вообще.
+                    <br><br>
+                    🔑 Правило на будущее: <span class="inline-code">as</span> (принудительное приведение) опасно. Предпочитай <span class="inline-code">is</span> / <span class="inline-code">!is</span> со смарт-кастом — компилятор сам защитит от падения.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>📊 Что закрепил</h2>
+                <div class="key-points">
+                    <ul>
+                        <li>equals и hashCode — по одному и тому же набору полей</li>
+                        <li>Учитываем только поля, определяющие равенство «по смыслу» (userId у Account — нет)</li>
+                        <li>Проверка типа через <span class="inline-code">!is</span> безопасна и даёт смарт-каст</li>
+                        <li><span class="inline-code">as</span> без проверки → риск ClassCastException; предпочитать <span class="inline-code">is</span>/<span class="inline-code">!is</span></li>
+                        <li><span class="inline-code">this === other</span> в начале — оптимизация для той же ссылки</li>
+                        <li>Контракт: равны по equals → равный hashCode (иначе Set/Map ломаются)</li>
+                    </ul>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="footer">
+            <h2 style="color: #3b4252;">🏁 Итог</h2>
+            <div class="footer-note">
+                <h3>Две классические ошибки — и обе дожаты</h3>
+                Это ДЗ провело через два самых частых промаха с equals/hashCode: рассогласование полей и небезопасное приведение <span class="inline-code">as</span>. Оба — любимые вопросы на собеседованиях, и оба ты прошёл, а не обошёл.
+                <br><br>
+                Финальный код читается как образец <span class="inline-code">Customer</span>: проверка ссылки → проверка типа → сравнение нужных полей, и hashCode по тем же полям. В теме 4.10 (<span class="inline-code">data class</span>) всё это язык сгенерирует сам — но теперь ты знаешь, что именно он генерирует и почему.
+            </div>
+            <p style="margin-top: 20px; color: #88909e;">Kotlin 4.9 HW | User / Account | Файл: less_4_9_HW | 2026</p>
+        </div>
+    </div>
+</body>
+</html>
