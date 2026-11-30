@@ -6,3 +6,10 @@ build/
 out/
 .kotlin/
 local.properties
+
+
+# IntelliJ IDEA files
+.idea/
+*.iml
+*.iws
+*.ipr
