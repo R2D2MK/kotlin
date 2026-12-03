@@ -1,12 +1,12 @@
 package corporation
 
 open class ProductCard(
-    val name: String = "noName",
-    val brand: String = "noBrand",
-    val price: Int = 0
+    val name: String,
+    val brand: String,
+    val price: Int
 ) {
 
     open fun printInfo() {
-        print("Name: ${this.name} Brand: ${this.brand} Price: ${this.price} ")
+        print("Name: $name Brand: $brand Price: $price ")
     }
 }

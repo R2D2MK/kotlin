@@ -6,6 +6,12 @@ fun main() {
     val operationCodes = files.OperationCode.entries
     val file = File("todo_list.txt")
 
+    fun registerItem() {
+        print("Enter a new item: ")
+        val item = readln()
+        file.appendText("$item\n")
+    }
+
     fun showTasks() {
         val content = file.readText().trim()
         val items = content.split("\n")
@@ -13,14 +19,6 @@ fun main() {
             println("$index - $task")
         }
     }
-
-    fun registerTask() {
-        print("Enter a new item: ")
-        val item = readln()
-        file.appendText("$item\n")
-    }
-
-
     while (true) {
         print("Enter the operation code. ")
         for ((index, code) in operationCodes.withIndex()) {
@@ -35,7 +33,7 @@ fun main() {
         val operationCode = operationCodes[operationIndex]
         when (operationCode) {
             files.OperationCode.EXIT -> break
-            files.OperationCode.REGISTER_NEW_ITEM -> registerTask()
+            files.OperationCode.REGISTER_NEW_ITEM -> registerItem()
             files.OperationCode.SHOW_ALL_ITEMS -> showTasks()
         }
     }
