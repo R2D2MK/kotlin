@@ -1,2 +1,1 @@
-Chips%Lays%100%400%FOOD
-Sneakers%Nike%3000%40.0%SHOE
+Chips%Lays%400%400%FOOD
